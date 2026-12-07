@@ -2,7 +2,7 @@
 
 **Play now:** https://modudao2025-maker.github.io/gnome-survival/ (desktop and mobile browsers, Korean / English)
 
-**Demo video (2 min 16 s, Korean + English subtitles):** https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/b43ba9d1-89fb-4439-88f6-9694cc29a6cd.mp4
+**Demo video (2 min 5 s, Korean + English subtitles):** https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/8f0c1135-2986-4e59-bb54-9cef8f2accf7.mp4
 
 A rift has torn open across space, and the Hollow Legion is pouring through. You are the last **Rift Runner** of the gnome fleet. Survive the swarm, evolve your weapons, follow the beacon route, take down the system boss at 13:00, and hold out until the Terminators arrive at 20:00.
 
