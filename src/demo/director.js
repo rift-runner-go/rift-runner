@@ -37,6 +37,14 @@ const S=D.S={
    frame(i){D.heal();if(i>170)D.dlgAuto(30)}},
  boss:{setup(){D.shut();const r=R;r.hordeNext=9999;r.horde=null;r.t=bossT()-1.2;D.noLv=true},
    frame(i){D.heal();D.dlgAuto(20);const r=R;if(r.cine&&i>=125)r.cine=null;const b=r.foes.find(e=>e.b);if(b){const d=Math.hypot(b.x-r.p.x,b.y-r.p.y);if(d>330)return D.steer(b.x,b.y,1.5,25)}D.steer(null,null,1,60)}},
+ gcoin:{setup(){D.shut();const r=R;D.noLv=true;r.hordeNext=9999;try{if(!seenLoot.includes(7))seenLoot.push(7)}catch{}P.gLocalU=Math.max(P.gLocalU||0,1200000);D.gr=r.gRun||0;qBan=null;r.loot=r.loot.filter(v=>v.k!==5);const a=bearing();for(let k=0;k<6;k++){const d=70+k*55,o=Math.sin(k*1.3)*26;drop(r.p.x+Math.cos(a)*d-Math.sin(a)*o,r.p.y+Math.sin(a)*d+Math.cos(a)*o,7)}r.foes=r.foes.filter(e=>Math.hypot(e.x-r.p.x,e.y-r.p.y)>220)},
+   frame(i){D.heal();D.dlgAuto(25);const r=R;if((r.gRun||0)!==(D.gr||0)){D.gr=r.gRun||0;qBanner(L('G 코인 +0.1 G','G coin +0.1 G'),L(`이 기기 G 잔액 ${fmtG(gLocal())}`,`Device G balance ${fmtG(gLocal())}`),'#4ff0d0',1.6)}const g=r.loot.filter(v=>v.k===7).sort((a,b)=>Math.hypot(a.x-r.p.x,a.y-r.p.y)-Math.hypot(b.x-r.p.x,b.y-r.p.y))[0];if(g)return D.steer(g.x,g.y,3,4);D.steer()}},
+ revive:{setup(){D.shut();const r=R;r.noRevive=false;r.localRevives=0;P.gLocalU=Math.max(P.gLocalU||0,1500000);D.noLv=true;finish(false)},
+   frame(i){if(i===125){const b=[...document.querySelectorAll('#pop button')].find(b=>!b.disabled&&/G/.test(b.textContent)&&!/End|종료/.test(b.textContent));if(b)b.click()}if(i>125&&mode==='play'){D.heal();D.steer()}}},
+ hangar:{setup(){D.shut();try{close()}catch{}R=null;mode='home';home();window.scrollTo(0,0);let k=-1;for(let i=0;i<ships.length;i++){try{const s=hullState(i);if(s.buy&&!s.ok&&i!==VAULT){k=i;break}}catch{}}D.hk=k;if(k>=0){hullView=k;deck()}const el=$('hullInfo');D.hy=el?Math.max(0,el.getBoundingClientRect().top+window.scrollY-120):0},
+   frame(i,n){if(i<100){const k=Math.min(1,i/60);window.scrollTo(0,Math.round(ease(k)*D.hy))}if(i===110){shopView=0;shop()}}},
+ wallet:{setup(){try{close()}catch{}mode='home';UIS.open=true;UIS.tab='shop';uiSave();home();const t=document.querySelector('.hub-tabs');D.gy=t?Math.max(0,t.getBoundingClientRect().top+window.scrollY-14):0;window.scrollTo(0,D.gy)},
+   frame(i,n){if(i===125){const b=document.querySelector('.hub-tabs button[data-k="chain"]');if(b)b.click();window.scrollTo(0,D.gy)}}},
  result:{setup(){D.shut();const r=R;try{z6().pace[r.stage]={k:[],kills:1480,t:900}}catch{}r.kills=1612;r.comboBest=187;r.cleared=true;r.noRevive=true;finish(true)},
    frame(i,n){const p=document.getElementById('pop');if(p&&i>45){p.scrollTop=Math.round(ease(Math.min(1,(i-45)/(n-75)))*Math.min(p.scrollHeight-p.clientHeight,420))}}}
 };

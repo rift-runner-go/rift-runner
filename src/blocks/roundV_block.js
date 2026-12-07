@@ -5,6 +5,7 @@ const uiSave=()=>{try{localStorage.setItem(UI_KEY,JSON.stringify(UIS))}catch{}};
 /* 첫 출격을 끝냈거나(어떤 결과든) 이미 진행 기록이 있으면 모든 메뉴 열림 */
 const uiVeteran=()=>UIS.open||(P.wins|0)>0||(P.open|0)>0||(P.cash|0)>0||(Array.isArray(P.best)&&P.best.some(x=>x>0))||(typeof lbLocal==='function'&&lbLocal().length>0);
 {const base=finish;finish=function(...a){const res=base(...a);try{if(R&&R.ended&&!R.uiCounted){R.uiCounted=true;UIS.open=true;if(!drill)UIS.runs=(UIS.runs|0)+1;uiSave()}}catch{}return res}}
+const HUB_NAMES={mis:['임무','Missions'],refit:['정비 상점','Refit shop'],rank:['랭킹','Ranking'],chain:['온체인','On-chain'],modes:['특별 모드','Modes'],shop:['G 상점·지갑','G shop · wallet'],evo:['진화 설계도','Evolutions'],save:['기록 지키기','Backup'],lore:['세계관','Story']};
 const HUB_TABS=[['mis','🎖',L('임무','Missions')],['rank','🏆',L('랭킹','Ranking')],['chain','⛓',L('온체인','On-chain')],['modes','🎮',L('특별 모드','Modes')],['shop','💎',L('G 상점·지갑','G shop · wallet')],['evo','🧬',L('진화 설계도','Evolutions')],['save','🛡',L('기록 지키기','Backup')],['lore','📜',L('세계관','Story')]];
 function homeLayout(){const h=$('home');if(!h||mode!=='home'||h.hidden)return;const sec=h.querySelector('section');if(!sec)return;const gl=sec.querySelector('#golaunch');if(!gl)return;
   const vet=uiVeteran();h.classList.toggle('fresh',!vet);
@@ -20,7 +21,7 @@ function homeLayout(){const h=$('home');if(!h||mode!=='home'||h.hidden)return;co
   if(!vet){hub.innerHTML=`<button class="hub-more">${L('☰ 메뉴 모두 보기 (첫 출격 후 자동으로 열려요)','☰ Show all menus (opens after your first flight)')}</button>`;hub.querySelector('button').onclick=()=>{UIS.open=true;uiSave();home()};
     for(const k in parts)for(const el of parts[k])if(el&&el!==hub){el.classList.add('hub-hide')}return}
   if(!HUB_TABS.some(t=>t[0]===UIS.tab))UIS.tab='mis';
-  hub.innerHTML=`<div class="hub-tabs">${HUB_TABS.map(([k,i,n])=>`<button data-k="${k}" class="${UIS.tab===k?'on':''}"><span>${i}</span>${n}</button>`).join('')}</div><div class="hub-body"></div>`;
+  hub.innerHTML=`<div class="hub-tabs">${HUB_TABS.map(([k,i,n])=>`<button data-k="${k}" class="${UIS.tab===k?'on':''}"><span>${i}</span>${HUB_NAMES[k]?L(...HUB_NAMES[k]):n}</button>`).join('')}</div><div class="hub-body"></div>`;
   const body=hub.querySelector('.hub-body');for(const k in parts)for(const el of parts[k])if(el){el.classList.remove('hub-hide');body.append(el);el.dataset.hub=k;el.style.display=k===UIS.tab?'':'none'}
   if(UIS.tab==='lore'){const lo=h.querySelector('#lore');if(lo)lo.classList.add('open')}
   hub.querySelectorAll('.hub-tabs button').forEach(b=>b.onclick=()=>{UIS.tab=b.dataset.k;uiSave();hub.querySelectorAll('.hub-tabs button').forEach(x=>x.classList.toggle('on',x===b));body.querySelectorAll('[data-hub]').forEach(el=>el.style.display=el.dataset.hub===UIS.tab?'':'none');if(UIS.tab==='rank'&&typeof lbLoad==='function'){lbCache=null;lbErr='';lbLoad()}if(UIS.tab==='chain')chainBox(h.querySelector('#chainbox'),true)})}
