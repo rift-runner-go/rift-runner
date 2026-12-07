@@ -13,7 +13,7 @@ function homeLayout(){const h=$('home');if(!h||mode!=='home'||h.hidden)return;co
   let hero=h.querySelector('#hero');if(!hero){hero=document.createElement('div');hero.id='hero';sec.prepend(hero)}
   hero.innerHTML=`${vet?'':`<p class="hero-p">${L('노움 조종사가 되어 리프트에서 쏟아지는 적을 버텨내세요. <b>이동만 하면 무기는 자동으로 쏩니다.</b>','Survive the swarm pouring out of the rift. <b>Just move — weapons fire on their own.</b>')}<br><small>${(isMob()||COARSE)?L('화면을 끌어서 이동','Drag to move'):L('WASD / 방향키로 이동 · P 일시정지','WASD / arrows to move · P to pause')}</small></p>`}`;
   hero.append(gl);const nav=sec.querySelector('#launch');if(nav)hero.append(nav);
-  if(window.adena&&!COARSE){const ch=document.createElement('label');ch.className='chalt';ch.innerHTML=`<input type="checkbox" ${OPTS.chainRun?'checked':''}> ⛓ ${L('온체인 도전 (랭킹 + G 보상)','On-chain run (ranking + G reward)')} <small>${L('출격할 때 Adena 승인 1번 · 끝나면 랭킹 등록과 테스트 GNOT 보상 받기 가능','One Adena approval at launch · then submit your rank and claim a test-GNOT reward')}</small><span id="chainst"></span>`;ch.querySelector('input').onchange=ev=>optSet('chainRun',ev.target.checked);gl.after(ch)}
+  if(walletUI()){const ch=document.createElement('label');ch.className='chalt';ch.innerHTML=`<input type="checkbox" ${OPTS.chainRun?'checked':''}> ⛓ ${L('온체인 도전 (랭킹 + G 보상)','On-chain run (ranking + G reward)')} <small>${L('출격할 때 Adena 승인 1번 · 끝나면 랭킹 등록과 테스트 GNOT 보상 받기 가능','One Adena approval at launch · then submit your rank and claim a test-GNOT reward')}</small><span id="chainst"></span>`;ch.querySelector('input').onchange=ev=>optSet('chainRun',ev.target.checked);gl.after(ch)}
   /* 2) 보조 패널들을 탭 허브로 */
   let cbx=h.querySelector('#chainbox');if(!cbx){cbx=document.createElement('div');cbx.id='chainbox'}chainBox(cbx);
   const parts={chain:[cbx],mis:[sec.querySelector('#meta'),sec.querySelector('label'),sec.querySelector('label+small')],rank:[h.querySelector('#rankc')],modes:[sec.querySelector('#modes')],shop:[h.querySelector('#gpanel')],evo:[[...h.children].find(s=>s.tagName==='SECTION'&&s.querySelector('#recipes'))],save:[h.querySelector('#bkup')],lore:[h.querySelector('#lore')]};
@@ -61,7 +61,7 @@ function chainBox(box,force){if(!box)return;const row=([k,ic,pf,name,desc,q])=>{
 {const base=gRender;gRender=function(...a){const res=base(...a);try{const hd=$('gpanel')&&$('gpanel').querySelector('b');if(hd&&!hd.querySelector('.onc')&&SHOP.onyx.realm)hd.insertAdjacentHTML('beforeend',`<a class="onc" href="${CHAIN_WEB+SHOP.onyx.realm.replace(/^gno\.land/,'')}" target="_blank" rel="noopener">⛓ ${L('온체인','on-chain')}</a>`)}catch{}return res}}
 
 /* 온체인 랭킹 도전: 출격 직전에 StartRun 트랜잭션 → 확인되면 출격 */
-{const base=launch;launch=function(training,...a){if(training||!OPTS.chainRun||!window.adena||COARSE)return base(training,...a);
+{const base=launch;launch=function(training,...a){if(training||!OPTS.chainRun||!walletUI())return base(training,...a);
   const st=t=>{const e=document.getElementById('chainst');if(e)e.textContent=t};
   (async()=>{try{if(!acct.addr){st(' · '+L('지갑 연결 중…','Connecting wallet…'));await walletConnect(false);if(!acct.addr)throw Error(acct.err||'NO_WALLET')}
     st(' · '+L('Adena 승인 대기…','Waiting for Adena…'));const v=await lbStartRun();st(' · ✅ '+L('체인에 출격 기록됨','Run opened on-chain'));base(training,...a);if(R&&v!=='v1')R.chainRun=true}

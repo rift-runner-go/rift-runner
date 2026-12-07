@@ -4,7 +4,7 @@
    · 결과창: [G 보상 받기] → 체인이 시간·한도를 확인해 배정
    · G 상점: 모은 보상 · 내 주간 한도 · 이번 주 남은 전체 할당 · [출금]
    체인에서 확인된 값만 보여줌. 조회 실패·미배포면 기능을 숨김 */
-const RW_REALM='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward',RW_G=1e6,RW_MIN=1e6,RW_RUNCAP=1e5;
+let RW_REALM='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward';const RW_G=1e6,RW_MIN=1e6,RW_RUNCAP=1e5;
 let rwOK=null,rwInfo=null,rwMsg='',rwAt=0;
 const rwFmt=u=>(u/RW_G).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+' G';
 async function rwQ(expr){return await chainQ('vm/qeval',RW_REALM+'.'+expr)}
@@ -24,7 +24,7 @@ async function rwClaim(r){const sec=Math.floor(r.t),before=(await rwLoad()).earn
 async function rwWithdraw(){const before=(await rwLoad()).earned;if(before<RW_MIN)throw Error(L('1 G 이상 모여야 출금할 수 있어요','You need at least 1 G to withdraw'));await chainTxN([[RW_REALM,'Withdraw',[]]]);let info=null;if(!await chainWait(async()=>{info=await rwLoad();return info.earned===0}))throw Error('NOT_CONFIRMED');return before}
 const rwWhy=e=>{const s=String(e&&e.message||e);if(/no open run/i.test(s))return L('체인에 출격 기록이 없어요','No on-chain run');if(/claimed time/i.test(s))return L('체인 시간보다 긴 기록이라 거절됐어요','Rejected: longer than the real run');if(/below the withdraw/i.test(s))return L('1 G 이상 모여야 출금할 수 있어요','Need at least 1 G');return lbWhy(e)};
 /* 결과창: G 보상 받기 */
-{const base=finish;finish=function(...a){const res=base(...a);try{const r=R;if(r&&r.ended&&r.rwRun&&rwOK&&!r.rwShown&&window.adena&&!COARSE&&!r.revived){r.rwShown=true;const d=$('pop');if(d&&$('dlg').open){const w=document.createElement('div');w.className='rk-end rw-end';
+{const base=finish;finish=function(...a){const res=base(...a);try{const r=R;if(r&&r.ended&&r.rwRun&&rwOK&&!r.rwShown&&walletUI()&&!r.revived){r.rwShown=true;const d=$('pop');if(d&&$('dlg').open){const w=document.createElement('div');w.className='rk-end rw-end';
     const est=Math.min(RW_RUNCAP,Math.floor(r.t)*10000/60);w.innerHTML=`💰 ${L('플레이 보상','Play reward')} <small>${L(`생존 1분당 0.01 G · 한 판 최대 0.1 G · 예상 ${rwFmt(Math.floor(est))} (주간 할당이 남아 있을 때)`,`0.01 G per minute · max 0.1 G per run · est. ${rwFmt(Math.floor(est))} (while the weekly pool lasts)`)}</small><span class="rk-m"></span>`;d.append(w);const m=w.querySelector('.rk-m');
     button(w,L('💰 G 보상 받기','💰 Claim G reward'),async ev=>{const bt=ev&&ev.target;if(bt)bt.disabled=true;try{m.textContent=' · '+L('지갑 승인 대기…','Waiting for wallet…');const {got,info}=await rwClaim(r);m.textContent=' · ✅ '+(got>0?L(`+${rwFmt(got)} 배정 · 모은 보상 ${rwFmt(info.earned)}`,`+${rwFmt(got)} granted · total ${rwFmt(info.earned)}`):L('이번 주 할당이 모두 소진됐어요 (0 G)','This week\'s allocation is used up (0 G)'))+L(` · 이번 주 남은 전체 할당 ${rwFmt(info.week)}`,` · pool left this week ${rwFmt(info.week)}`)}catch(err){m.textContent=' · ⚠ '+rwWhy(err);if(bt)bt.disabled=false}})}}}catch(err){console.error(err)}return res}}
 /* G 상점: 보상 현황 + 출금 */
