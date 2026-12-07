@@ -8,7 +8,7 @@ try{if(localStorage.getItem('gnome.rift.v2')==='1')v2Apply()}catch{}
 async function v2Detect(){if(V2ON)return true;try{await Promise.all([V2R.shop,V2R.rank,V2R.reward].map(r=>rpcGet('vm/qeval',`${r}.PhoneOf("x")`)));v2Apply();try{localStorage.setItem('gnome.rift.v2','1')}catch{}return true}catch{return false}}
 function walletUI(){return !!window.adena&&(!COARSE||!!window.adena.__phone)}
 /* 서명 묶음(공식 gno-js-client 번들)은 필요할 때만 받아 SHA-256을 확인한 뒤 실행 */
-const GP_URL='https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/b1b03409-75c6-4df9-b1ff-424ae0238c47.js',GP_SHA='f946b064717ca85b4bb86f03d728dd2aa2d7da4512a847cfefea1dcb1231c480';
+const GP_URL='https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/00771bb1-6190-46b7-a09c-fd2bbeb7fed4.js',GP_SHA='d0aad519b895433fa2a98d6d74acf809449dc6a6a91d6bc37734ceaaa2298e6e';
 let gpP=null;function gpLoad(){return gpP||(gpP=(async()=>{if(window.GnoPhone)return window.GnoPhone;const r=await fetch(GP_URL,{cache:'force-cache'});if(!r.ok)throw Error('SIGNER_HTTP_'+r.status);const buf=await r.arrayBuffer(),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!==GP_SHA)throw Error('SIGNER_HASH_MISMATCH');
     const u=URL.createObjectURL(new Blob([buf],{type:'text/javascript'}));await new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(Error('SIGNER_LOAD_FAILED'));document.head.append(s)});if(!window.GnoPhone)throw Error('SIGNER_MISSING');return window.GnoPhone})().catch(e=>{gpP=null;throw e}))}
 /* ---- 폰 열쇠 (이 기기 브라우저에만 저장) ---- */
