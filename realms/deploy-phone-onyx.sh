@@ -37,6 +37,7 @@ for R in gnomeshop2 riftrank2 riftreward2; do
 done
 
 echo "== reward pool: sending $POOL test GNOT to riftreward2"
+echo "   (waiting 25s so the node has the new realm ready)"; sleep 25
 gnokey maketx call -pkgpath "gno.land/r/$ADDR/riftreward2" -func Fund -send "${POOL}000000ugnot" \
   -gas-fee 1000000ugnot -gas-wanted 20000000 -broadcast -chainid "$CHAIN" -remote "$REMOTE" "$KEY"
 
