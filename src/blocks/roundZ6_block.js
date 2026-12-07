@@ -125,9 +125,12 @@ const pactIc=(x,px=40)=>zaIc(PACTS.indexOf(x),x.ic,px);
 {const base=pactMenu;pactMenu=function(...a){const res=base(...a);try{if(ZA.ok){const r=R;document.querySelectorAll('#pop .pacts .card').forEach((b,k)=>{const x=pactOf(r.pactOffer[k]),s=b.querySelector('.sicon');if(x&&s)s.innerHTML=pactIc(x,44)})}}catch{}return res}}
 {const base=codex;codex=function(...a){const res=base(...a);try{if(ZA.ok){const z=z6();document.querySelectorAll('#pop .cdx .ci').forEach((el,k)=>{const x=PACTS[k];if(x&&z.found[x.id]){const b=el.querySelector('b');b.innerHTML=pactIc(x,34)+' '+L(x.ko,x.en)+(z.won[x.id]?' ★':'')}})}}catch{}return res}}
 {const base=home;home=function(...a){const res=base(...a);try{if(ZA.ok){const t=$('home').querySelectorAll('#launch .z6t .tic');if(t[0])t[0].innerHTML=zaIc(8,'🌀',34);if(t[1])t[1].innerHTML=zaIc(9,'📖',34)}}catch{}return res}}
-{const base=drawFoeArt;drawFoeArt=function(e,p,...a){if(e&&e.gg&&ZA.ok){const s=96,ph=e.ph||0,run=e.run!==false,hop=Math.abs(Math.sin(ph)),land=1-hop,face=(e.gvx||0)>0?-1:1;
-  const lift=run?hop*15:hop*3,sq=run?land*.14:land*.05,lean=run?.16:0,wad=run?Math.sin(ph)*.11:Math.sin(ph)*.04;
-  c.save();c.globalAlpha=.35*(1-hop*.5);c.fillStyle='#000';c.beginPath();c.ellipse(e.x,e.y+s*.36,s*.26*(1-hop*.25),s*.08*(1-hop*.25),0,0,T);c.fill();c.restore();
+const RUNS={ok:false,img:null};{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{RUNS.ok=true;RUNS.img=im};im.src='https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/7678a9bf-3979-4e97-b570-1517bdd0f0f3.webp'}
+{const base=drawFoeArt;drawFoeArt=function(e,p,...a){if(e&&e.gg&&(RUNS.ok||ZA.ok)){const ph=e.ph||0,run=e.run!==false,hop=Math.abs(Math.sin(ph)),land=1-hop;
+  c.save();c.globalAlpha=.35*(1-hop*.4);c.fillStyle='#000';c.beginPath();c.ellipse(e.x,e.y+34,26*(1-hop*.2),8*(1-hop*.2),0,0,T);c.fill();c.restore();
+  if(RUNS.ok){/* 달리기 4프레임(오른쪽 보기 기본) — 두 걸음에 한 바퀴 */const s=104,f=run?Math.floor(ph/(Math.PI/2))%4:0,face=(e.gvx||0)<0?-1:1,lift=run?hop*5:Math.abs(Math.sin((R?R.t:0)*4))*2,sq=run?land*.05:0;
+    c.save();c.translate(e.x,e.y+36-lift);c.rotate(run?face*.06:0);c.scale(face*(1+sq),1-sq);c.drawImage(RUNS.img,f*256,0,256,256,-s/2,-s,s,s);c.restore();return true}
+  const s=96,face=(e.gvx||0)>0?-1:1,lift=run?hop*15:hop*3,sq=run?land*.14:land*.05,lean=run?.16:0,wad=run?Math.sin(ph)*.11:Math.sin(ph)*.04;
   c.save();c.translate(e.x,e.y+s*.36-lift);c.rotate((lean*-face)+wad);c.scale(face*(1+sq),1-sq);c.drawImage(ZA.img,640,0,256,256,-s/2,-s*.92,s,s);c.restore();return true}return base(e,p,...a)}}
 
 {const base=questGuide;questGuide=function(...a){const res=base(...a);try{const r=R;if(!ZA.ok||!r||!r.route)return res;const b=rtNext(r);if(!b||!b.q)return res;const q=b.q;let list=[],k=0;if(q.tp==='cells'){list=q.cells.filter(o=>!o.got);k=0}else if(q.tp==='chase'){list=q.dr?[q.dr]:[];k=1}else if(q.tp==='pylons'){list=q.pyl.filter(o=>!o.on);k=2}
