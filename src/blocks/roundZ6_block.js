@@ -107,3 +107,16 @@ function codex(){const z=z6(),d=modal(L('🌀 균열 도감','🌀 Rift Codex'),
 .z6box .ml{margin:4px 0}.z6box .ml.ok{color:#ffe08a;font-weight:800}.z6box .ml.near{color:#ffb39a;font-weight:800}
 .cdx .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 10px}.cdx .ci{border:1px solid #3d5a8a;border-radius:12px;padding:8px 10px;background:#0c1830;text-align:left}.cdx .ci small{display:block;color:#a9c3e6;line-height:1.45;margin-top:3px}.cdx .ci.won{border-color:#ffd27a;box-shadow:0 0 12px #ffd27a44}.cdx .ci.lock{opacity:.55}
 #launch button.z6t.hot{border-color:#c89bff;box-shadow:0 0 14px #c89bff55}`;document.head.append(st)}
+/* ---- 8) 생성 이미지 시트(ZA): 계약·타일 아이콘 10칸(128px) · 골드 러너(256px) · 과제 목표 3종(128px) — 못 불러오면 이모지/코드 그림 유지 ---- */
+const ZA={ok:false,img:null,url:'https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/5ab9137e-5e65-4d50-a968-ddf0e78a36d1.webp'};
+const zaIc=(i,fb,px=40)=>ZA.ok?`<i class="zic" style="width:${px}px;height:${px}px;background-size:${896*px/128}px ${384*px/128}px;background-position:-${(i%5)*px}px -${Math.floor(i/5)*px}px"></i>`:fb;
+{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{ZA.ok=true;ZA.img=im;const st=document.createElement('style');st.textContent=`.zic{display:inline-block;vertical-align:middle;background-image:url(${ZA.url});background-repeat:no-repeat;border-radius:22%;flex:none}.sicon .zic,.tic .zic{display:block}`;document.head.append(st);
+    PACTS.forEach((x,i)=>{x.em=x.ic;x.pic=i});try{if(mode==='home'&&!$('dlg').open)home()}catch{}};im.src=ZA.url}
+const pactIc=(x,px=40)=>zaIc(PACTS.indexOf(x),x.ic,px);
+{const base=pactMenu;pactMenu=function(...a){const res=base(...a);try{if(ZA.ok){const r=R;document.querySelectorAll('#pop .pacts .card').forEach((b,k)=>{const x=pactOf(r.pactOffer[k]),s=b.querySelector('.sicon');if(x&&s)s.innerHTML=pactIc(x,44)})}}catch{}return res}}
+{const base=codex;codex=function(...a){const res=base(...a);try{if(ZA.ok){const z=z6();document.querySelectorAll('#pop .cdx .ci').forEach((el,k)=>{const x=PACTS[k];if(x&&z.found[x.id]){const b=el.querySelector('b');b.innerHTML=pactIc(x,34)+' '+L(x.ko,x.en)+(z.won[x.id]?' ★':'')}})}}catch{}return res}}
+{const base=home;home=function(...a){const res=base(...a);try{if(ZA.ok){const t=$('home').querySelectorAll('#launch .z6t .tic');if(t[0])t[0].innerHTML=zaIc(8,'🌀',34);if(t[1])t[1].innerHTML=zaIc(9,'📖',34)}}catch{}return res}}
+{const base=drawFoeArt;drawFoeArt=function(e,p,...a){if(e&&e.gg&&ZA.ok){const s=74,bob=Math.sin((R?R.t:0)*14)*3;c.save();c.translate(e.x,e.y+bob);if((e.gvx||0)>0)c.scale(-1,1);c.drawImage(ZA.img,640,0,256,256,-s/2,-s/2,s,s);c.restore();return true}return base(e,p,...a)}}
+{const base=ggTick;ggTick=function(r,dt){const g0=r.foes.find(e=>e.gg),x0=g0?g0.gx:0;const res=base(r,dt);if(g0&&g0.gx!==x0)g0.gvx=g0.gx-x0;return res}}
+{const base=questGuide;questGuide=function(...a){const res=base(...a);try{const r=R;if(!ZA.ok||!r||!r.route)return res;const b=rtNext(r);if(!b||!b.q)return res;const q=b.q;let list=[],k=0;if(q.tp==='cells'){list=q.cells.filter(o=>!o.got);k=0}else if(q.tp==='chase'){list=q.dr?[q.dr]:[];k=1}else if(q.tp==='pylons'){list=q.pyl.filter(o=>!o.on);k=2}
+    for(const o of list){const s=k===1?46:50;c.drawImage(ZA.img,k*128,256,128,128,o.x-s/2,o.y-s/2+(k===1?Math.sin(r.t*5)*3:0),s,s)}}catch{}return res}}
