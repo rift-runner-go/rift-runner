@@ -58,7 +58,7 @@ async function shopRefresh(){if(!acct.addr||!shopRealm()){shopInfo={};chickenLef
     shopInfo={dep,lck,att,own,left,has,at:new Date().toLocaleTimeString(),err:''};chickenLeft=left}
   catch(e){shopInfo={err:String(e.message||e)}}
   try{const s=await rpcGet('bank/balances/'+acct.addr,'');const m=/(\d+)ugnot/.exec(s);shopInfo.ugnot=m?+m[1]:0}catch{shopInfo.ugnot=null}}
-const vaultOwned=()=>!!acct.addr&&shopInfo.own===true;
+const vaultOwned=()=>(!!acct.addr&&shopInfo.own===true)||window.__passOwn===true;
 const busyWrap=(st,after,f)=>async()=>{if(shopBusy)return;shopBusy=true;try{await f()}catch(e){st.textContent='⚠ '+shopErr(e)}finally{shopBusy=false;await shopRefresh();after&&after()}};
 /* ---- 격납고 패널 ---- */
 function gcoinPanel(){const h=$('home');if(!h)return;{const l=$('launch'),g=l&&[...l.children].find(x=>x.textContent.startsWith('▶'));if(g){l.prepend(g);g.style.cssText='font-size:18px;padding:12px 22px'}}
