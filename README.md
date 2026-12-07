@@ -2,7 +2,9 @@
 
 **Play now:** https://modudao2025-maker.github.io/gnome-survival/ (desktop and mobile browsers, Korean / English)
 
-A rift has torn open across space, and the Hollow Legion is pouring through. You are the last **Rift Runner** of the gnome fleet. Survive the swarm, evolve your weapons, defeat each system's master within 15 minutes, and seal the rift before the planet collapses at 26 minutes.
+**Demo video (1 min 51 s, Korean + English subtitles):** https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/5c05b027-111c-4368-a1fb-8b9452d40e41.mp4
+
+A rift has torn open across space, and the Hollow Legion is pouring through. You are the last **Rift Runner** of the gnome fleet. Survive the swarm, evolve your weapons, follow the beacon route, take down the system boss at 13:00, and hold out until the Terminators arrive at 20:00.
 
 Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks).
 
@@ -11,11 +13,15 @@ Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks).
 A survivors-style shooter built with plain HTML5 canvas and JavaScript. It needs no install and no build step.
 
 - **6 star systems**, each with its own map, music, and boss
-- **Weapons and accessories:** carry up to 5 weapons and 7 accessories
+- **Weapons and accessories:** carry up to 6 weapons and 7 accessories, each accessory paired with a weapon
 - **Free weapon evolution:** max out a weapon together with its matching accessory, then open a treasure chest to evolve it
-- **Events:** mid-bosses, commanders, rescue transports, meteor invasions, hidden rift sectors with the Portal Lord, and the Phoenix core
-- **Mini-games:** Monster Race (at 3 min) and a 1:1 Tetris battle (at 7 min)
-- **Meta progression:** hangar of 25+ ships, maintenance shop, daily missions, ranks, and grenades
+- **Beacon route:** follow a glowing route across the map; each beacon opens a random task (recover energy cells, tag drones, hold a zone, hunt marked elites) and lighting beacons back-to-back builds a **route chain** bonus
+- **Tension every minute:** a 10-second **horde wave** every minute, and every 5 minutes a new **phase** with new enemy types, a darker sector and faster music
+- **Rift Pacts:** at 3:00, 7:00 and 11:00 the rift offers three deals — each boon comes with a price (e.g. +30% damage / −25% max HP), or refuse
+- **Gold Runner:** a rare treasure thief that flees dropping coins; catch it within 26 s for a gold-and-vault burst
+- **Events:** monster nests, commanders with their own skills, escort freighters, meteor fields, hidden rift sectors, jackpot vaults, and a laser-firing system boss
+- **Mini-games:** a vertical obstacle race and a 1:1 Tetris duel against a monster
+- **Meta progression:** hangar of 25+ ships, maintenance shop, daily missions, pilot ranks, grenades, **race-your-best** pace tracking, the **Daily Rift** (a seeded run with two fixed pacts), and a **Rift Codex** of pacts that unlocks ship trails
 - **Mobile:** fullscreen landscape mode, touch joystick, and an adjustable battle camera
 - **Saves:** local save with JSON export and import
 
@@ -43,7 +49,7 @@ flowchart LR
 | [`.../evolution`](https://onyx.testnets.gno.land/r/g18c4h2v6pa78pqk2kyvcrm633lty2fxddem4mz6/evolution) | Evolution rule check. The game reads it through a public RPC query before it allows the first blueprint evolution. | ✅ deployed |
 | [`.../gnomeshop`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop) | Account shop: test-GNOT deposit/withdraw, special ship purchase (`Buy`, `Owns`), revive tokens, attendance, and **wallet save** (`Save` / `SaveOf`, each address stores its own save). 1 G = 1,000,000 ugnot. | ✅ deployed · deposit and purchase tested on-chain |
 | [`.../riftrank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank) | Leaderboard v2: runs opened on-chain (`StartRun`), results checked against chain time (`Submit`), best run per wallet (`Top`, `RankOf`). | see in-game ⛓ tab |
-| `.../riftreward` (source in `realms/riftreward`, **not deployed yet**) | Testnet reward pool: `StartRun` → `Claim` (capped by chain time, per-run cap, per-wallet weekly cap, global weekly pool) → `Withdraw` test GNOT above a threshold. Testnet GNOT only, no cash value. | — |
+| [`.../riftreward`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward) | Testnet reward pool: `StartRun` → `Claim` (capped by chain time, per-run cap, per-wallet weekly cap, global weekly pool) → `Withdraw` test GNOT above a threshold. Testnet GNOT only, no cash value. | ✅ deployed · pool funded with 150 test GNOT |
 | [`.../gnomerank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomerank) | Leaderboard v1 (fallback): best run per wallet. | ✅ deployed |
 
 - **Wallet:** [Adena](https://adena.app) is a browser extension, so wallet features work in desktop Chrome. On phones the game runs fully without a wallet.
@@ -78,6 +84,7 @@ flowchart LR
 
 **GNOME SURVIVAL: 리프트 러너**는 우주에 열린 대균열에서 쏟아지는 공허 군단을 막아내는 노움 비행단의 마지막 조종사 이야기입니다. 브라우저와 휴대폰에서 바로 플레이할 수 있습니다.
 
-- **그노랜드 연동:** 무기 진화 판정은 Onyx 테스트넷에 배포되어 있습니다. 테스트 GNOT 상점 realm은 소스와 테스트를 포함하고 있으며, Onyx에 배포하는 중입니다.
+- **플레이:** 이동만 하면 무기는 자동 발사됩니다. 비콘 항로와 무작위 과제, 1분마다 대군 몰아치기, 5분마다 단계 고조, 3·7·11분 균열의 계약, 골드 러너 추격, 13분 성계 보스, 20분 터미네이터까지 이어집니다.
+- **그노랜드 연동:** Onyx 테스트넷에 진화 규칙(evolution), 상점·지갑 세이브(gnomeshop), 랭킹(riftrank·gnomerank), 보상 풀(riftreward, 테스트 GNOT 150개 충전)이 배포되어 있습니다. 테스트 GNOT만 쓰며 현금 가치는 없습니다.
 - **지갑:** 지갑 기능은 PC 크롬의 Adena에서 사용합니다. 휴대폰에서는 지갑 없이 모든 플레이가 가능합니다.
 - **저작권:** © 2026 Suno. 무단 복제와 재배포를 금지합니다.
