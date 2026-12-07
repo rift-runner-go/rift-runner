@@ -42,9 +42,18 @@ function ggTick(r,dt){if(!r.ggAt){r.ggAt=[150+rand(170),470+rand(200)];r.ggI=0}c
   if(!g&&r.ggLive){const q=r.ggLive;r.ggLive=null;if(!q.esc)ggCatch(r,q)}
   if(!g){if(r.ggI<r.ggAt.length&&r.t>=r.ggAt[r.ggI]){if(z6Busy(r)){r.ggAt[r.ggI]=r.t+6;return}r.ggI++;const n0=r.foes.length;spawn3(1);g=r.foes[n0];if(!g)return;const a=rand(T);g.gg=true;g.nk=null;g.x=g.gx=p.x+Math.cos(a)*380;g.y=g.gy=p.y+Math.sin(a)*380;g.hp=g.max=Math.round(g.max*2.4);g.gt=r.t+26;g.gc=0;g.gw=rand(T);
       kick(.5,[60,40,60]);try{play('Chest_Appear',.5,.2)}catch{}qBanner(L('💰 골드 러너 출현!','💰 Gold Runner!'),L('26초 안에 쫓아가 잡으세요 — 금화를 흘리며 달아납니다','Catch it within 26 s — it flees, dropping coins'),'#ffd84a',3)}return}
-  const dx=g.gx-p.x,dy=g.gy-p.y,d=Math.hypot(dx,dy)||1,sp=d<240?150:d<480?112:d<640?60:0,a=Math.atan2(dy,dx)+Math.sin(r.t*1.7+g.gw)*.9;g.gx+=Math.cos(a)*sp*dt;g.gy+=Math.sin(a)*sp*dt;g.x=g.gx;g.y=g.gy;g.slow=0;
+  const dx=g.gx-p.x,dy=g.gy-p.y,d=Math.hypot(dx,dy)||1,sp=d<240?150:d<480?112:d<640?60:0;
+  /* 달리기: 몇 걸음마다 방향을 홱 트는 지그재그 + 발을 디딜 때마다 튀어 나가는 속도 */
+  g.jt=(g.jt||0)-dt;if(g.jt<=0||g.ha==null){g.jt=.45+rand(.55);g.ha=Math.atan2(dy,dx)+(rand(2)-1)*(d<240?1.15:.8)}
+  if(g.hd==null)g.hd=g.ha;let da=g.ha-g.hd;da=Math.atan2(Math.sin(da),Math.cos(da));g.hd+=da*Math.min(1,dt*9);
+  g.ph=(g.ph||0)+dt*(sp>0?7+sp/30:2.5);const surge=sp>0?.55+.75*Math.abs(Math.sin(g.ph)):0;
+  g.gx+=Math.cos(g.hd)*sp*surge*dt;g.gy+=Math.sin(g.hd)*sp*surge*dt;g.x=g.gx;g.y=g.gy;g.slow=0;g.gvx=Math.abs(Math.cos(g.hd))>.15?Math.cos(g.hd):g.gvx;g.run=sp>0;
+  const stp=Math.floor(g.ph/Math.PI);if(stp!==g.stp){g.stp=stp;if(sp>0){const side=stp%2?1:-1,nx=-Math.sin(g.hd),ny=Math.cos(g.hd);GGF.push({x:g.x+nx*side*7,y:g.y+20+ny*side*4,t:r.t,a:g.hd});for(let k=0;k<4;k++){const aa=g.hd+Math.PI+(rand(2)-1)*.9,v=30+rand(50);GGF.push({x:g.x,y:g.y+22,vx:Math.cos(aa)*v,vy:Math.sin(aa)*v-20,t:r.t,sp:1})}}}
   g.gc-=dt;if(g.gc<=0){g.gc=.9;drop(g.x,g.y,6)}r.ggLive={x:g.x,y:g.y};
   if(r.t>g.gt){r.ggLive=null;const i=r.foes.indexOf(g);if(i>=0)r.foes.splice(i,1);effect(g.x,g.y,60,'#ffd84a');r.notice=L('💨 골드 러너가 균열 속으로 달아났습니다','💨 The Gold Runner slipped away');r.until=r.t+3}}
+const GGF=[];
+function ggFxTick(r,dt){for(const q of GGF)if(q.sp){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-3*dt;q.vy*=1-3*dt}for(let i=GGF.length-1;i>=0;i--){const q=GGF[i];if(r.t-q.t>(q.sp?.55:1.4)||r.t<q.t)GGF.splice(i,1)}if(GGF.length>120)GGF.splice(0,GGF.length-120)}
+function ggFootDraw(r){if(!GGF.length||OPTS.calm)return;c.save();c.globalCompositeOperation='lighter';for(const q of GGF){const k=(r.t-q.t)/(q.sp?.55:1.4),a=Math.max(0,1-k);if(q.sp){c.globalAlpha=a;c.fillStyle='#ffe9a0';c.beginPath();c.arc(q.x,q.y,1.6+2*(1-a),0,T);c.fill()}else{c.globalAlpha=.55*a;const g=c.createRadialGradient(q.x,q.y,0,q.x,q.y,9);g.addColorStop(0,'rgba(255,226,120,.95)');g.addColorStop(1,'rgba(255,200,60,0)');c.fillStyle=g;c.beginPath();c.ellipse(q.x,q.y,9,5,q.a,0,T);c.fill();c.globalAlpha=.9*a;c.fillStyle='#fff6cf';c.beginPath();c.ellipse(q.x,q.y,2.6,1.6,q.a,0,T);c.fill()}}c.restore()}
 function ggCatch(r,q){const n=60+20*phaseOf(r.t);gain(n);xpAdd(10);for(let k=0;k<8;k++){const a=k*T/8;drop(q.x+Math.cos(a)*34,q.y+Math.sin(a)*34,6)}drop(q.x,q.y,5);r.ggN=(r.ggN||0)+1;if(!drill){z6().gg++;try{save()}catch{}}
   kick(1,[120,60,220]);try{play('Jp_Burst',.6,1)||play('Rare_Reward',.6,.1)}catch{}try{if(!OPTS.calm)fireworks(1.4)}catch{}qBanner(L('💰 골드 러너 포획!','💰 Gold Runner caught!'),L(`골드 +${n} ₿ · 보물상자 · 금화 8닢`,`+${n} ₿ · treasure chest · 8 coins`),'#ffd84a',3.2)}
 function ggDraw(r){const g=r.foes.find(e=>e.gg);if(!g)return;const t=r.t,left=Math.max(0,g.gt-t);c.save();c.globalCompositeOperation='lighter';const rg=c.createRadialGradient(g.x,g.y,2,g.x,g.y,46);rg.addColorStop(0,'rgba(255,216,74,.75)');rg.addColorStop(1,'rgba(255,216,74,0)');c.fillStyle=rg;c.beginPath();c.arc(g.x,g.y,46,0,T);c.fill();
@@ -76,8 +85,8 @@ function dailyPacts(){let h=0;for(const ch of dayKey())h=(h*33+ch.charCodeAt(0))
 function dailyGo(){Z6D=true;try{launch(false)}finally{Z6D=false}}
 {const base=launch;launch=function(training,...a){const before=R;const res=base(training,...a);try{TR.length=0;if(Z6D&&!training&&R&&R!==before){const r=R;r.daily=dayKey();for(const id of dailyPacts())pactApply(r,id,true);r.notice=L('🌀 오늘의 균열 · 계약 2개를 안고 출격','🌀 Daily Rift · flying with two pacts');r.until=4;stamp()}}catch(err){console.error(err)}return res}}
 /* ---- 연결: 전투 틱 · 그리기 ---- */
-{const base=battleTick;battleTick=function(dt,...a){const res=base(dt,...a);try{const r=R;if(r&&mode==='play'){trailTick(r);if(!drill&&runDur()===CAMPAIGN){(r.pace??=[])[Math.floor(r.t/30)]=r.kills;ggTick(r,dt);pactTick(r);const s=r.pact;if(s){if(s.storm&&r.hordeNext>r.t+30)r.hordeNext=r.t+30;if(s.blood){s.bk??=r.kills;if(r.kills-s.bk>=60){s.bk+=60;const p=r.p,h0=p.hp;p.hp=Math.min(p.max,p.hp+4);try{healLog(L('피의 수확','Blood Harvest'),p.hp-h0)}catch{}}}}}}}catch(err){console.error(err)}return res}}
-{const base=routeDraw;routeDraw=function(...a){try{const r=R;if(r&&(mode==='play'||mode==='pause'))trailDraw(r)}catch{}return base(...a)}}
+{const base=battleTick;battleTick=function(dt,...a){const res=base(dt,...a);try{const r=R;if(r&&mode==='play'){trailTick(r);ggFxTick(r,dt);if(!drill&&runDur()===CAMPAIGN){(r.pace??=[])[Math.floor(r.t/30)]=r.kills;ggTick(r,dt);pactTick(r);const s=r.pact;if(s){if(s.storm&&r.hordeNext>r.t+30)r.hordeNext=r.t+30;if(s.blood){s.bk??=r.kills;if(r.kills-s.bk>=60){s.bk+=60;const p=r.p,h0=p.hp;p.hp=Math.min(p.max,p.hp+4);try{healLog(L('피의 수확','Blood Harvest'),p.hp-h0)}catch{}}}}}}}catch(err){console.error(err)}return res}}
+{const base=routeDraw;routeDraw=function(...a){try{const r=R;if(r&&(mode==='play'||mode==='pause')){trailDraw(r);ggFootDraw(r)}}catch{}return base(...a)}}
 {const base=warningArt;warningArt=function(...a){const res=base(...a);try{const r=R;if(r)ggDraw(r)}catch{}return res}}
 {const base=alertBanner;alertBanner=function(...a){const res=base(...a);try{const r=R;if(r&&mode==='play'&&!drill){ggHud(r);chipHud(r)}}catch(err){console.error(err)}return res}}
 /* ---- 6) 결과 화면: 기록 비교 · 계약 · 그놈 · 오늘의 균열 ---- */
@@ -116,7 +125,10 @@ const pactIc=(x,px=40)=>zaIc(PACTS.indexOf(x),x.ic,px);
 {const base=pactMenu;pactMenu=function(...a){const res=base(...a);try{if(ZA.ok){const r=R;document.querySelectorAll('#pop .pacts .card').forEach((b,k)=>{const x=pactOf(r.pactOffer[k]),s=b.querySelector('.sicon');if(x&&s)s.innerHTML=pactIc(x,44)})}}catch{}return res}}
 {const base=codex;codex=function(...a){const res=base(...a);try{if(ZA.ok){const z=z6();document.querySelectorAll('#pop .cdx .ci').forEach((el,k)=>{const x=PACTS[k];if(x&&z.found[x.id]){const b=el.querySelector('b');b.innerHTML=pactIc(x,34)+' '+L(x.ko,x.en)+(z.won[x.id]?' ★':'')}})}}catch{}return res}}
 {const base=home;home=function(...a){const res=base(...a);try{if(ZA.ok){const t=$('home').querySelectorAll('#launch .z6t .tic');if(t[0])t[0].innerHTML=zaIc(8,'🌀',34);if(t[1])t[1].innerHTML=zaIc(9,'📖',34)}}catch{}return res}}
-{const base=drawFoeArt;drawFoeArt=function(e,p,...a){if(e&&e.gg&&ZA.ok){const s=74,bob=Math.sin((R?R.t:0)*14)*3;c.save();c.translate(e.x,e.y+bob);if((e.gvx||0)>0)c.scale(-1,1);c.drawImage(ZA.img,640,0,256,256,-s/2,-s/2,s,s);c.restore();return true}return base(e,p,...a)}}
-{const base=ggTick;ggTick=function(r,dt){const g0=r.foes.find(e=>e.gg),x0=g0?g0.gx:0;const res=base(r,dt);if(g0&&g0.gx!==x0)g0.gvx=g0.gx-x0;return res}}
+{const base=drawFoeArt;drawFoeArt=function(e,p,...a){if(e&&e.gg&&ZA.ok){const s=80,ph=e.ph||0,run=e.run!==false,hop=Math.abs(Math.sin(ph)),land=1-hop,face=(e.gvx||0)>0?-1:1;
+  const lift=run?hop*11:hop*3,sq=run?land*.14:land*.05,lean=run?.16:0,wad=run?Math.sin(ph)*.11:Math.sin(ph)*.04;
+  c.save();c.globalAlpha=.35*(1-hop*.5);c.fillStyle='#000';c.beginPath();c.ellipse(e.x,e.y+s*.36,s*.26*(1-hop*.25),s*.08*(1-hop*.25),0,0,T);c.fill();c.restore();
+  c.save();c.translate(e.x,e.y+s*.36-lift);c.rotate((lean*-face)+wad);c.scale(face*(1+sq),1-sq);c.drawImage(ZA.img,640,0,256,256,-s/2,-s*.92,s,s);c.restore();return true}return base(e,p,...a)}}
+
 {const base=questGuide;questGuide=function(...a){const res=base(...a);try{const r=R;if(!ZA.ok||!r||!r.route)return res;const b=rtNext(r);if(!b||!b.q)return res;const q=b.q;let list=[],k=0;if(q.tp==='cells'){list=q.cells.filter(o=>!o.got);k=0}else if(q.tp==='chase'){list=q.dr?[q.dr]:[];k=1}else if(q.tp==='pylons'){list=q.pyl.filter(o=>!o.on);k=2}
     for(const o of list){const s=k===1?46:50;c.drawImage(ZA.img,k*128,256,128,128,o.x-s/2,o.y-s/2+(k===1?Math.sin(r.t*5)*3:0),s,s)}}catch{}return res}}
