@@ -53,6 +53,7 @@ flowchart LR
 | [`.../gnomerank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomerank) | Leaderboard v1 (fallback): best run per wallet. | ✅ deployed |
 
 - **Wallet:** [Adena](https://adena.app) is a browser extension, so wallet features work in desktop Chrome. On phones the game runs fully without a wallet.
+- **Mobile Pass:** phones have no Adena, so the PC wallet signs a one-time proof into its on-chain save (`gnomeshop.Save` stores only the SHA-256 of a random key) and shows a QR. The phone scans it, checks the key against `SaveOf(address)` on-chain, and links the account **read-only**: hull ownership, rank, rewards, and loading the on-chain save. Nothing is signed on the phone.
 - **Safety:** mainnet is disabled in the client. Only Onyx test GNOT is used. Test GNOT and G have **no cash value**.
 - **Honesty:** the game never shows a local calculation or a failed query as an on-chain success. Every write waits until the chain confirms it.
 - **Leaderboard v2 (`riftrank`):** with *On-chain ranking run* on, the game opens the run on-chain (`StartRun`) at launch. `Submit` is rejected if the claimed survival time is longer than the real chain time (+30 s) or the kill count is impossible. It is not full anti-cheat (the client still reports the score), but it blocks the easy fakes. If `riftrank` is not deployed, the game falls back to v1 `gnomerank`.
