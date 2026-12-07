@@ -21,8 +21,9 @@ function pkShim(){window.adena={__phone:true,AddEstablish:async()=>({status:'suc
       PK.bal=null;return {status:'success',data:{hash:String(r)}}}
     catch(e){const m=String((e&&e.message)||e);return {status:'failure',type:'TX_FAILED',message:/phone keys cannot/i.test(m)?L('출금은 PC의 Adena에서만 됩니다','Withdrawals only work in Adena on the PC'):/not initialized|insufficient (funds|coins)/i.test(m)?L('폰 열쇠의 수수료가 떨어졌어요 — PC의 휴대폰 패스에서 충전해 주세요','The phone key is out of gas — top it up from Mobile Pass on the PC'):m}}}}}
 async function pkBalance(){if(!PK)return null;try{const G=await gpLoad();PK.bal=Number(await G.balance(shopRpc(),PK.addr));return PK.bal}catch{return null}}
-const pkOwnerOf=async addr=>asStr(await rpcGet('vm/qeval',`${V2R.shop}.OwnerOf(${qs(addr)})`));
-const pkPhoneOf=async owner=>asStr(await rpcGet('vm/qeval',`${V2R.shop}.PhoneOf(${qs(owner)})`));
+/* 빈 문자열은 노드가 `( string)`로 돌려주기도 함 */const asStrE=s=>/^\(\s*string\)$/.test(String(s).trim())?'':asStr(String(s).trim());
+const pkOwnerOf=async addr=>asStrE(await rpcGet('vm/qeval',`${V2R.shop}.OwnerOf(${qs(addr)})`));
+const pkPhoneOf=async owner=>asStrE(await rpcGet('vm/qeval',`${V2R.shop}.PhoneOf(${qs(owner)})`));
 const adOk=r=>r&&r.status==='success',adRej=r=>r&&/REJECT/i.test((r.type||'')+(r.message||''));
 async function adSend(messages,gasWanted){let r=await adena.DoContract({messages,gasFee:1000000,gasWanted});if(adOk(r))return;if(adRej(r))throw Error('REJECTED');
   /* 한 번에 묶어 보내기가 안 되면 하나씩 */if(messages.length>1){for(const m of messages){r=await adena.DoContract({messages:[m],gasFee:1000000,gasWanted:20000000});if(!adOk(r))throw Error(adRej(r)?'REJECTED':(r&&(r.message||r.type))||'TX_FAILED')}return}throw Error((r&&(r.message||r.type))||'TX_FAILED')}
@@ -30,7 +31,7 @@ const mCall=(pkg,func,args)=>({type:'/vm.m_call',value:{caller:acct.addr,send:''
 /* PC: 폰 열쇠를 만들고, 수수료 3 GNOT 송금 + 세 계약에 대리 등록을 한 번의 승인으로 */
 async function pkMake(msg){if(!window.adena||window.adena.__phone||!acct.addr)throw Error('NO_WALLET');chainOk();msg(L('서명 도구 준비 중…','Loading the signer…'));const G=await gpLoad(),k=await G.newKey();
   msg(L('지갑 승인 대기… (수수료용 3 GNOT 송금 + 대리 등록)','Waiting for wallet approval… (3 GNOT for gas + delegate link)'));await adSend([mSend(k.addr,PK_FUND),mCall(V2R.shop,'Link',[k.addr]),mCall(V2R.rank,'Link',[k.addr]),mCall(V2R.reward,'Link',[k.addr])],60000000);
-  msg(L('체인 기록 확인 중…','Confirming on chain…'));const ok=await chainWait(async()=>(await Promise.all([V2R.shop,V2R.rank,V2R.reward].map(async r=>asStr(await rpcGet('vm/qeval',`${r}.OwnerOf(${qs(k.addr)})`))))).every(o=>o===acct.addr));if(!ok)throw Error('NOT_CONFIRMED');
+  msg(L('체인 기록 확인 중…','Confirming on chain…'));const ok=await chainWait(async()=>(await Promise.all([V2R.shop,V2R.rank,V2R.reward].map(async r=>asStrE(await rpcGet('vm/qeval',`${r}.OwnerOf(${qs(k.addr)})`))))).every(o=>o===acct.addr));if(!ok)throw Error('NOT_CONFIRMED');
   return location.origin+location.pathname+'#phone='+k.priv}
 /* 휴대폰: QR의 열쇠를 받아 체인에서 주인을 확인하고, 이 브라우저의 지갑으로 씀 */
 async function pkClaim(priv){if(!/^[0-9a-f]{64}$/.test(priv))throw Error(L('폰 열쇠 링크 형식이 올바르지 않아요','Malformed phone key link'));if(!await v2Detect())throw Error(L('새 계약이 아직 배포되지 않았어요','The v2 realms are not deployed yet'));const G=await gpLoad(),addr=await G.addrOf(priv),owner=await pkOwnerOf(addr);
