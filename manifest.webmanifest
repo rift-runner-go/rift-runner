@@ -1,7 +1,7 @@
 {
-  "name": "GNOME SURVIVAL: Rift Runner",
+  "name": "Rift Runner",
   "short_name": "Rift Runner",
-  "description": "Survivors-style space shooter on Gno.land. Plays in the browser, no install needed.",
+  "description": "Survivors-style space shooter. Plays in the browser, no install needed. Gamepad and TV remote supported.",
   "start_url": "./?pwa=1",
   "scope": "./",
   "display": "fullscreen",
@@ -10,7 +10,17 @@
   "theme_color": "#070c1c",
   "lang": "ko",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
