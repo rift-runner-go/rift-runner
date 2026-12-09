@@ -25,7 +25,7 @@ os.makedirs('gpics',exist_ok=True);pages=[]
 for k,(sc,fr,num,ko,en,dko,den) in enumerate(P):
     im=Image.new('RGB',(W,H),(7,12,26));d=ImageDraw.Draw(im)
     d.rectangle([0,0,W,118],fill=(11,20,40));d.rectangle([0,117,W,119],fill=(125,255,230))
-    d.ellipse([36,24,106,94],fill=(255,214,110));f=font(34 if len(num)<2 else 30,'Black');d.text((71,59),num,font=f,fill=(10,14,30),anchor='mm')
+    d.ellipse([36,24,106,94],fill=(255,214,110));f=font(34 if len(num)<2 else 30,'Black');bb=d.textbbox((0,0),num,font=f);d.text((71-(bb[0]+bb[2])/2,59-(bb[1]+bb[3])/2),num,font=f,fill=(10,14,30))
     d.text((130,20),ko,font=font(40,'Black'),fill=(255,230,150));d.text((132,72),en,font=font(26,'Medium'),fill=(170,230,255))
     d.text((W-250,42),'%d / %d'%(k+1,len(P)),font=font(24,'Medium'),fill=(120,150,190))
     shot=Image.open('f/%s/%04d.jpg'%(sc,fr)).convert('RGB').resize((1180,646))
