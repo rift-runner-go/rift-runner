@@ -45,3 +45,7 @@ function gpSetBox(){try{const pop=$('pop');if(mode==='settings'&&$('dlg').open&&
     box.innerHTML=`<b>🎮 ${L('게임패드','Gamepad')}</b> · ${p?`<span style="color:#6dffb0">${L('연결됨','connected')}</span> <small>${gwEsc(p.id.slice(0,40))}</small>`:`<span style="color:#ffb3a0">${L('안 보임','not detected')}</span> <small>${L('패드를 연결한 뒤 버튼을 아무거나 한 번 눌러 주세요','connect the pad, then press any button')}</small>`}<br><small>${L('스틱/방향: 이동·메뉴 이동 · A(✕): 선택 · B(○): 뒤로 · START: 일시정지 · 따로 켤 필요 없이 자동으로 됩니다','Stick/D-pad: move & menus · A: select · B: back · START: pause · works automatically')}</small>`;
     pop.prepend(box);const row=document.createElement('div');row.className='zjnav';box.append(row);button(row,'🔍 '+L('패드 점검 화면 열기','Open pad check'),()=>{location.href=location.pathname+'?pad=1'})}}catch(e){console.error(e)}}
 setInterval(gpSetBox,400);
+/* 소리 켜기: 원래는 화면을 누를 때만 소리가 켜졌음 → TV 리모컨·키보드 버튼으로도 켜지게 */
+addEventListener('keydown',()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended'&&!audioHold)ac.resume().catch(()=>{});try{sfxLoad()}catch{}try{if(typeof MEL!=='undefined'&&MEL.paused&&typeof musicSync==='function'){musicRetry=0;musicWait=false;musicSync()}}catch{}}catch{}},{capture:true});
+/* 패드만 쓰는 경우: 브라우저 규칙상 패드 버튼만으로는 소리를 켤 수 없음 → 안내 */
+setInterval(()=>{try{if(gpPad()&&!P.mute&&(!ac||ac.state!=='running')&&!GPD.sndTip){GPD.sndTip=1;gpToast(L('🔈 소리를 켜려면 화면을 한 번 클릭하거나 키보드·리모컨 버튼을 한 번 눌러 주세요','🔈 To turn sound on, click the screen once or press a keyboard/remote key once'))}}catch{}},2000);
