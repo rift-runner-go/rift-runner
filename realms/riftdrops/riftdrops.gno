@@ -7,6 +7,9 @@
 //     The game reads the active drops from this realm and lets them fall in play.
 //   - The realm enforces the total supply (when it is used up, nobody can claim
 //     more) and one claim per address per drop.
+//   - Optional verification: a drop can require an admin-verified wallet. The admin
+//     checks a Telegram ID or phone number off-chain and stores only an opaque tag,
+//     so one person cannot claim with many wallets, and no personal data is on-chain.
 //   - The admin sees who claimed, marks a reward as delivered (e.g. a gifticon
 //     sent by message), or revokes a claim (the slot goes back to the pool).
 //
@@ -57,6 +60,9 @@ var (
 	ErrReq       = errors.New("no such open request")
 	ErrPayAmount = errors.New("attach exactly the requested amount of ugnot")
 	ErrCreditID  = errors.New("credit id already used")
+	ErrVerify    = errors.New("this reward needs a verified account: ask the admin to verify your wallet")
+	ErrTag       = errors.New("bad verification tag")
+	ErrTagUsed   = errors.New("this identity is already linked to another wallet")
 )
 
 type Drop struct {
@@ -66,6 +72,7 @@ type Drop struct {
 	Claimed int
 	Chance  int // per 1,000,000 per normal enemy kill (boss = x500)
 	Active  bool
+	Verify  bool // claim only from admin-verified wallets (one wallet per person)
 }
 
 type Claim struct {
@@ -94,6 +101,9 @@ var (
 	creditID = map[string]bool{}
 	cashOpen bool
 	reqs     []*Req
+	tagOf    = map[string]string{} // addr -> opaque identity tag (keyed hash made by the admin; never a phone number or ID)
+	addrOf   = map[string]string{} // tag -> addr
+	tagHas   = map[string]string{} // drop|tag -> addr that claimed (one per person even after a wallet change)
 )
 
 func init() {
@@ -132,7 +142,7 @@ func cleanText(s string, max int) (string, error) {
 
 // ---- core (testable) ----
 
-func addDrop(by, id, name string, supply, chance int) error {
+func addDrop(by, id, name string, supply, chance int, verify bool) error {
 	if !isAdmin(by) {
 		return ErrAdmin
 	}
@@ -149,12 +159,12 @@ func addDrop(by, id, name string, supply, chance int) error {
 	if err != nil {
 		return err
 	}
-	drops[id] = &Drop{id, nm, supply, 0, chance, true}
+	drops[id] = &Drop{id, nm, supply, 0, chance, true, verify}
 	order = append(order, id)
 	return nil
 }
 
-func setDrop(by, id string, supply, chance int, active bool) error {
+func setDrop(by, id string, supply, chance int, active, verify bool) error {
 	if !isAdmin(by) {
 		return ErrAdmin
 	}
@@ -165,7 +175,7 @@ func setDrop(by, id string, supply, chance int, active bool) error {
 	if supply < d.Claimed || supply > MaxSupply || chance < 0 || chance > 1_000_000 {
 		return ErrValue
 	}
-	d.Supply, d.Chance, d.Active = supply, chance, active
+	d.Supply, d.Chance, d.Active, d.Verify = supply, chance, active, verify
 	return nil
 }
 
@@ -180,11 +190,21 @@ func claim(addr, id string, now int64) error {
 	if has[id+"|"+addr] {
 		return ErrHas
 	}
+	tag := tagOf[addr]
+	if d.Verify && tag == "" {
+		return ErrVerify
+	}
+	if tag != "" && tagHas[id+"|"+tag] != "" {
+		return ErrHas
+	}
 	if d.Claimed >= d.Supply {
 		return ErrSoldOut
 	}
 	d.Claimed++
 	has[id+"|"+addr] = true
+	if tag != "" {
+		tagHas[id+"|"+tag] = addr
+	}
 	claims[id] = append(claims[id], &Claim{addr, now, false, ""})
 	return nil
 }
@@ -226,11 +246,54 @@ func revoke(by, id, addr string) error {
 		if c.Addr == addr {
 			claims[id] = append(list[:i:i], list[i+1:]...)
 			delete(has, id+"|"+addr)
+			for k, a := range tagHas {
+				if a == addr && strings.HasPrefix(k, id+"|") {
+					delete(tagHas, k)
+				}
+			}
 			drops[id].Claimed--
 			return nil
 		}
 	}
 	return ErrNoClaim
+}
+
+// verify: link a wallet to one identity tag. The tag is an HMAC the admin computes
+// in the browser from a Telegram ID / phone number and a secret only the admin has,
+// so the chain never sees the ID and the tag cannot be reversed by others.
+func verify(by, addr, tag string) error {
+	if !isAdmin(by) {
+		return ErrAdmin
+	}
+	if len(tag) != 64 || !strings.HasPrefix(addr, "g1") || len(addr) != 40 {
+		return ErrTag
+	}
+	for i := 0; i < len(tag); i++ {
+		c := tag[i]
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return ErrTag
+		}
+	}
+	if a, ok := addrOf[tag]; ok && a != addr {
+		return ErrTagUsed
+	}
+	if old := tagOf[addr]; old != "" && old != tag {
+		delete(addrOf, old)
+	}
+	tagOf[addr] = tag
+	addrOf[tag] = addr
+	return nil
+}
+
+func unverify(by, addr string) error {
+	if !isAdmin(by) {
+		return ErrAdmin
+	}
+	if t := tagOf[addr]; t != "" {
+		delete(addrOf, t)
+		delete(tagOf, addr)
+	}
+	return nil
 }
 
 func credit(by, to string, ugnot int64, cid string) error {
@@ -286,14 +349,25 @@ func who(cur realm) string { return cur.Previous().Address().String() }
 
 // ---- admin ----
 
-func AddDrop(cur realm, id, name string, supply, chance int) {
+func AddDrop(cur realm, id, name string, supply, chance int, verify bool) {
 	runtime.AssertOriginCall()
-	must(addDrop(who(cur), id, name, supply, chance))
+	must(addDrop(who(cur), id, name, supply, chance, verify))
 }
 
-func SetDrop(cur realm, id string, supply, chance int, active bool) {
+func SetDrop(cur realm, id string, supply, chance int, active, verify bool) {
 	runtime.AssertOriginCall()
-	must(setDrop(who(cur), id, supply, chance, active))
+	must(setDrop(who(cur), id, supply, chance, active, verify))
+}
+
+// Verify: admin links a wallet to a person (one wallet per person).
+func Verify(cur realm, addr, tag string) {
+	runtime.AssertOriginCall()
+	must(verify(who(cur), addr, tag))
+}
+
+func Unverify(cur realm, addr string) {
+	runtime.AssertOriginCall()
+	must(unverify(who(cur), addr))
 }
 
 func MarkDelivered(cur realm, id, addr, note string) {
@@ -361,6 +435,8 @@ func RequestCashout(cur realm, ugnot int64) int {
 func Admin() string               { return admin }
 func CashoutOpen() bool           { return cashOpen }
 func GOf(addr string) int64       { return gbal[addr] }
+func IsVerified(addr string) bool { return tagOf[addr] != "" }
+func Verified() int               { return len(tagOf) }
 func Has(id, addr string) bool    { return has[id+"|"+addr] }
 
 func Left(id string) int {
@@ -370,16 +446,19 @@ func Left(id string) int {
 	return 0
 }
 
-// Drops: one per line: id|name|supply|claimed|chance|active
+// Drops: one per line: id|name|supply|claimed|chance|active|verify
 func Drops() string {
 	var b strings.Builder
 	for _, id := range order {
 		d := drops[id]
-		a := "0"
+		a, v := "0", "0"
 		if d.Active {
 			a = "1"
 		}
-		b.WriteString(d.ID + "|" + d.Name + "|" + strconv.Itoa(d.Supply) + "|" + strconv.Itoa(d.Claimed) + "|" + strconv.Itoa(d.Chance) + "|" + a + "\n")
+		if d.Verify {
+			v = "1"
+		}
+		b.WriteString(d.ID + "|" + d.Name + "|" + strconv.Itoa(d.Supply) + "|" + strconv.Itoa(d.Claimed) + "|" + strconv.Itoa(d.Chance) + "|" + a + "|" + v + "\n")
 	}
 	return b.String()
 }

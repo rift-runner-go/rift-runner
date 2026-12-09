@@ -19,29 +19,32 @@ func reset() {
 	has = map[string]bool{}
 	gbal = map[string]int64{}
 	creditID = map[string]bool{}
+	tagOf = map[string]string{}
+	addrOf = map[string]string{}
+	tagHas = map[string]string{}
 	cashOpen = false
 	reqs = nil
 }
 
 func TestAdminOnly(t *testing.T) {
 	reset()
-	if addDrop(p1, "chicken", "Chicken voucher", 2, 300) != ErrAdmin {
+	if addDrop(p1, "chicken", "Chicken voucher", 2, 300, false) != ErrAdmin {
 		t.Fatal("players cannot add drops")
 	}
-	if err := addDrop(adm, "chicken", "Chicken voucher", 2, 300); err != nil {
+	if err := addDrop(adm, "chicken", "Chicken voucher", 2, 300, false); err != nil {
 		t.Fatal(err)
 	}
-	if addDrop(adm, "chicken", "again", 2, 300) != ErrExists || addDrop(adm, "Bad-Id", "x", 2, 1) != ErrID {
+	if addDrop(adm, "chicken", "again", 2, 300, false) != ErrExists || addDrop(adm, "Bad-Id", "x", 2, 1, false) != ErrID {
 		t.Fatal("id rules")
 	}
-	if setDrop(p1, "chicken", 5, 1, true) != ErrAdmin {
+	if setDrop(p1, "chicken", 5, 1, true, false) != ErrAdmin {
 		t.Fatal("players cannot change drops")
 	}
 }
 
 func TestSupplyAndOnePerAddress(t *testing.T) {
 	reset()
-	addDrop(adm, "chicken", "Chicken voucher", 1, 300)
+	addDrop(adm, "chicken", "Chicken voucher", 1, 300, false)
 	if err := claim(p1, "chicken", 1); err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +54,7 @@ func TestSupplyAndOnePerAddress(t *testing.T) {
 	if claim(p2, "chicken", 3) != ErrSoldOut {
 		t.Fatal("supply is a hard cap")
 	}
-	if setDrop(adm, "chicken", 0, 300, true) != ErrValue {
+	if setDrop(adm, "chicken", 0, 300, true, false) != ErrValue {
 		t.Fatal("supply cannot go below claimed")
 	}
 	if err := revoke(adm, "chicken", p1); err != nil || Left("chicken") != 1 {
@@ -63,11 +66,11 @@ func TestSupplyAndOnePerAddress(t *testing.T) {
 	if !strings.Contains(Claims("chicken"), p2+"|4|1|sent by DM") {
 		t.Fatal("claims list")
 	}
-	setDrop(adm, "chicken", 5, 300, false)
+	setDrop(adm, "chicken", 5, 300, false, false)
 	if claim(p1, "chicken", 5) != ErrOff {
 		t.Fatal("inactive drop")
 	}
-	if !strings.Contains(Drops(), "chicken|Chicken voucher|5|1|300|0") {
+	if !strings.Contains(Drops(), "chicken|Chicken voucher|5|1|300|0|0") {
 		t.Fatal("drops list: " + Drops())
 	}
 }
@@ -110,8 +113,32 @@ func TestGNotWithdrawableUntilAdminPays(t *testing.T) {
 
 func TestRender(t *testing.T) {
 	reset()
-	addDrop(adm, "chicken", "Chicken voucher", 10, 300)
+	addDrop(adm, "chicken", "Chicken voucher", 10, 300, false)
 	if !strings.Contains(Render(""), "Chicken voucher | 10 / 10") {
 		t.Fatal(Render(""))
+	}
+}
+
+func TestVerifiedOnePerPerson(t *testing.T) {
+	reset()
+	tagA := strings.Repeat("a", 64)
+	addDrop(adm, "chicken", "Chicken voucher", 5, 300, true)
+	if claim(p1, "chicken", 1) != ErrVerify {
+		t.Fatal("unverified wallet cannot claim a verify drop")
+	}
+	if verify(p1, p1, tagA) != ErrAdmin || verify(adm, p1, "PHONE010") != ErrTag {
+		t.Fatal("admin only, tag must be a hash")
+	}
+	if verify(adm, p1, tagA) != nil || claim(p1, "chicken", 2) != nil {
+		t.Fatal("verified wallet claims")
+	}
+	if verify(adm, p2, tagA) != ErrTagUsed {
+		t.Fatal("same person cannot verify a second wallet")
+	}
+	if unverify(adm, p1) != nil || verify(adm, p2, tagA) != nil || !IsVerified(p2) || IsVerified(p1) {
+		t.Fatal("admin can move a person to a new wallet")
+	}
+	if claim(p2, "chicken", 3) != ErrHas {
+		t.Fatal("same person, new wallet: still one per person")
 	}
 }
