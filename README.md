@@ -20,7 +20,8 @@ A survivors-style shooter built with plain HTML5 canvas and JavaScript. It needs
 - **Rift Pacts:** at 3:00, 7:00 and 11:00 the rift offers three deals — each boon comes with a price (e.g. +30% damage / −25% max HP), or refuse
 - **Gold Runner:** a rare treasure thief that flees dropping coins; catch it within 26 s for a gold-and-vault burst
 - **Events:** monster nests, commanders with their own skills, escort freighters, meteor fields, hidden rift sectors, jackpot vaults, and a laser-firing system boss
-- **Mini-games:** a vertical obstacle race and a 1:1 Tetris duel against a monster
+- **Mini-games that change by stage:** a vertical monster race (6 courses, each with its own rivals, track shape and obstacle mix), a meteor field (rocks that fly straight, weave, hunt you, split or slide by stage) and a 1:1 Tetris duel (a different rival and rule each stage: ion-storm garbage, abyss plunges, crystal rows, faster drops)
+- **Original soundtrack:** 15 tracks (6 maps, 6 bosses, hangar, ending, game over) and 84 sound effects for weapons, monsters, bosses, chests, evolution, beacons and meteors
 - **Meta progression:** hangar of 25+ ships, maintenance shop, daily missions, pilot ranks, grenades, **race-your-best** pace tracking, the **Daily Rift** (a seeded run with two fixed pacts), and a **Rift Codex** of pacts that unlocks ship trails
 - **Mobile:** fullscreen landscape mode, touch joystick, and an adjustable battle camera
 - **Saves:** local save with JSON export and import
@@ -50,10 +51,11 @@ flowchart LR
 | [`.../gnomeshop`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop) | Account shop: test-GNOT deposit/withdraw, special ship purchase (`Buy`, `Owns`), revive tokens, attendance, and **wallet save** (`Save` / `SaveOf`, each address stores its own save). 1 G = 1,000,000 ugnot. | ✅ deployed · deposit and purchase tested on-chain |
 | [`.../riftrank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank) | Leaderboard v2: runs opened on-chain (`StartRun`), results checked against chain time (`Submit`), best run per wallet (`Top`, `RankOf`). | see in-game ⛓ tab |
 | [`.../riftreward`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward) | Testnet reward pool: `StartRun` → `Claim` (capped by chain time, per-run cap, per-wallet weekly cap, global weekly pool) → `Withdraw` test GNOT above a threshold. Testnet GNOT only, no cash value. | ✅ deployed · pool funded with 150 test GNOT |
+| [`.../gnomeshop2`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop2) · [`riftrank2`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank2) · [`riftreward2`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2) | v2 of the shop, leaderboard and reward pool with **phone keys**: the owner wallet links one phone key (`Link` / `Unlink`); the phone key plays on the owner's account but cannot withdraw. | ✅ deployed |
 | [`.../gnomerank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomerank) | Leaderboard v1 (fallback): best run per wallet. | ✅ deployed |
 
 - **Wallet:** [Adena](https://adena.app) is a browser extension, so wallet features work in desktop Chrome. On phones the game runs fully without a wallet.
-- **Mobile Pass:** phones have no Adena, so the PC wallet signs a one-time proof into its on-chain save (`gnomeshop.Save` stores only the SHA-256 of a random key) and shows a QR. The phone scans it, checks the key against `SaveOf(address)` on-chain, and links the account **read-only**: hull ownership, rank, rewards, and loading the on-chain save. Nothing is signed on the phone.
+- **Connect your phone (📱 button in the top bar):** phones have no Adena, so each phone gets its own key. The PC wallet signs `gnomeshop2.Link(phone)` once; after that the phone signs its own game transactions on the owner's account. A phone key **can never withdraw**, and the owner can `Unlink` at any time. The key lives in the phone browser and can be backed up to the player's own Google Drive (app data folder), encrypted with a PIN (PBKDF2-SHA256 + AES-GCM), so clearing the browser does not lose it. The PC keeps showing the pairing QR until the phone is linked.
 - **Safety:** mainnet is disabled in the client. Only Onyx test GNOT is used. Test GNOT and G have **no cash value**.
 - **Honesty:** the game never shows a local calculation or a failed query as an on-chain success. Every write waits until the chain confirms it.
 - **Leaderboard v2 (`riftrank`):** with *On-chain ranking run* on, the game opens the run on-chain (`StartRun`) at launch. `Submit` is rejected if the claimed survival time is longer than the real chain time (+30 s) or the kill count is impossible. It is not full anti-cheat (the client still reports the score), but it blocks the easy fakes. If `riftrank` is not deployed, the game falls back to v1 `gnomerank`.
@@ -73,7 +75,9 @@ flowchart LR
 
 - **Design and direction:** Suno
 - **Code:** written with Claude (Anthropic)
-- **Art, music, sound, and video:** generated with Higgsfield (paid plan) and Google Gemini for this project
+- **Art and video:** generated with Higgsfield (Nano Banana, Seedance) and Google Gemini for this project
+- **Music:** 15 original tracks made with MakeSong
+- **Sound effects:** 84 effects made with ElevenLabs
 
 ## License
 
@@ -86,6 +90,8 @@ flowchart LR
 **GNOME SURVIVAL: 리프트 러너**는 우주에 열린 대균열에서 쏟아지는 공허 군단을 막아내는 노움 비행단의 마지막 조종사 이야기입니다. 브라우저와 휴대폰에서 바로 플레이할 수 있습니다.
 
 - **플레이:** 이동만 하면 무기는 자동 발사됩니다. 비콘 항로와 무작위 과제, 1분마다 대군 몰아치기, 5분마다 단계 고조, 3·7·11분 균열의 계약, 골드 러너 추격, 13분 성계 보스, 20분 터미네이터까지 이어집니다.
+- **미니게임·사운드:** 레이스·운석·테트리스가 스테이지마다 코스·참가자·규칙이 바뀝니다. 배경음 15곡(MakeSong), 효과음 84종(ElevenLabs).
+- **휴대폰으로 연결:** PC 지갑이 휴대폰 키를 한 번 연결(Link)하면 휴대폰에서도 직접 서명합니다. 휴대폰 키는 출금할 수 없고, 구글 드라이브에 PIN으로 암호화해 백업할 수 있습니다.
 - **그노랜드 연동:** Onyx 테스트넷에 진화 규칙(evolution), 상점·지갑 세이브(gnomeshop), 랭킹(riftrank·gnomerank), 보상 풀(riftreward, 테스트 GNOT 150개 충전)이 배포되어 있습니다. 테스트 GNOT만 쓰며 현금 가치는 없습니다.
 - **지갑:** 지갑 기능은 PC 크롬의 Adena에서 사용합니다. 휴대폰에서는 지갑 없이 모든 플레이가 가능합니다.
 - **저작권:** © 2026 Suno. 무단 복제와 재배포를 금지합니다.
