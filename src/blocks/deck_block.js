@@ -2,7 +2,7 @@
 /* --- 필드 아이템 이름표: 배열 순서가 드롭 번호(k)와 어긋나 있던 7·8·9번을 실제 줍기 처리(collect)와 맞춤 --- */
 {const find=s=>lootInfo.find(x=>x&&x[2]&&x[2].startsWith(s));const gc=find('G 코인'),ch=find('치킨'),zp=find('라이트닝');
  lootInfo[1]=['◆','#b07cff','보라 경험 코어','Violet XP core'];lootInfo.length=7;
- lootInfo.push(gc||['G','#34dec4','G 코인','G coin'],ch||['🍗','#ffb36b','치킨 교환권 [데모]','Chicken voucher [demo]'],zp||['⚡','#bfe8ff','라이트닝','Lightning'],['◉','#b98bff','회수 블랙홀','Recall black hole'])}
+ lootInfo.push(gc||['G','#34dec4','G 코인','G coin'],ch||['🍗','#ffb36b','GA 쿠폰 · 치킨 [데모]','GA coupon · Chicken [demo]'],zp||['⚡','#bfe8ff','라이트닝','Lightning'],['◉','#b98bff','회수 블랙홀','Recall black hole'])}
 const G_COIN_U=100000; // G 코인 1개 = 0.1 G (정수 ugnot). 제안값
 const FIELD=[ // k: [효과 한 줄 ko, en]
  ['경험치 +1','+1 XP'],['경험치 +3','+3 XP'],['체력 +40 (정비 강화로 증가)','Restore 40 HP (more with refits)'],['6초 무적','6 s invulnerability'],

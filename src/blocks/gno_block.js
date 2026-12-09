@@ -3,7 +3,7 @@
    - 읽기 전용 질의(abci_query vm/qeval). 지갑·서명·송금 없음. 다른 진화 규칙은 그대로.
    - 응답이 없거나 실패하면 '조회 실패'로 따로 처리(진화 불가로 취급하지 않음). */
 const GNO_SRC={
-  onyx:{rpc:'https://rpc.onyx.testnets.gno.land',realm:'gno.land/r/g18c4h2v6pa78pqk2kyvcrm633lty2fxddem4mz6/evolution',ko:'Onyx 테스트넷 (onyx-1)',en:'Onyx testnet (onyx-1)'},
+  onyx:{rpc:'https://rpc.onyx.testnets.gno.land',realm:'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution',ko:'Onyx 테스트넷 (onyx-1)',en:'Onyx testnet (onyx-1)'},
   node:{rpc:'http://127.0.0.1:26657',realm:'gno.land/r/demo/evolution',ko:'내 PC의 Gno 노드',en:'Gno node on my PC'}};
 const PAGE_LOCAL=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 let gnoMode='off';try{gnoMode=localStorage.getItem('gnome.rift.gnomode')||'off';const u=localStorage.getItem('gnome.rift.gnonode');if(u&&/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(u))GNO_SRC.node.rpc=u}catch{}

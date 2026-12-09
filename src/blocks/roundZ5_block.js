@@ -33,7 +33,7 @@ function doneTake(k){const r=R;if(!r||!r.choice||mode!=='pick')return;const pm=p
   else if(k==='stat'){const o=['atkx','spdx','critx'][Math.floor(Math.random()*3)];if(!drill)pm[o]=Math.round((pm[o]+.1)*10)/10;if(o==='atkx')r.permAtk=(r.permAtk||0)+.001;else if(o==='spdx')r.permSpd=(r.permSpd||0)+.001;else r.permCrit=(r.permCrit||0)+.001;
     const nmx={atkx:L('공격력','Damage'),spdx:L('이동 속도','Speed'),critx:L('치명타','Crit')}[o];msg=L(`영구 ${nmx} +0.1% (누적 +${pm[o].toFixed(1)}%)`,`Permanent ${nmx} +0.1% (total +${pm[o].toFixed(1)}%)`)}
   else if(k==='gold'){gain(40);msg='+40 ₿'}
-  else if(k==='g'){const u=10000;r.gRunU=(r.gRunU||0)+u;if(!drill){P.gLocalU=(P.gLocalU||0)+u}msg=L('G +0.01 (이 기기 게스트 G)','G +0.01 (guest G on this device)')}
+  else if(k==='g'){const u=drill?10000:zvFarm(10000);r.gRunU=(r.gRunU||0)+u;if(!drill){P.gLocalU=(P.gLocalU||0)+u}msg=u?L('G +0.01 (이 기기 게스트 G)','G +0.01 (guest G on this device)'):L('오늘 G 파밍 한도 도달 — 내일 다시 모여요','Daily G limit reached — more tomorrow')}
   try{save()}catch{}r.offers=null;r.choice=false;close();mode='play';r.notice='✦ '+msg;r.until=r.t+3;play('Rare_Reward',.45,.2)||sfx('pick');stamp();ui()}
 /* ---- 3) 몬스터 궤적 표시 정리: 긴 조준선·돌진 경로선 대신 몬스터 몸에 짧은 경고 표시만 ---- */
 function aimPip(x,y,ang,rad,col){const r=R,k=.5+.5*Math.sin(r.t*18);c.save();c.globalAlpha=.55+.4*k;c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(x,y,rad+6+2*k,0,T);c.stroke();

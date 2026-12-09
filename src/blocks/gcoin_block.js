@@ -6,17 +6,17 @@
    - 가격·차감 내역·잔액·소유권·횟수·한정 수량은 realm이 결정. 브라우저는 요청하고 다시 읽어 표시만 함. */
 const VAULT=21,UG=1e6,VAULT_UG=1e6,REVIVE_UG=2e5,REVIVE_MAX=2;
 const fmtG=u=>(u/UG).toFixed(3).replace(/\.?0+$/,'')+' G'; // 1 G · 0.2 G · 0.05 G 처럼 읽기 쉽게 (내부는 정수 ugnot)
-const LIMITED=[{id:'chicken_demo',ko:'치킨 교환권 [데모]',en:'Chicken voucher [demo]',supply:10}]; // 피자·제휴 코인은 같은 형식으로 나중에 추가 가능 (실제 제휴·교환·출금 약속 없음)
+const LIMITED=[{id:'chicken_demo',ko:'GA 쿠폰 · 치킨 [데모]',en:'GA coupon · Chicken [demo]',supply:10}]; // 피자·제휴 코인은 같은 형식으로 나중에 추가 가능 (실제 제휴·교환·출금 약속 없음)
 const G_NOTE=['G는 게임 안에서 Onyx 테스트 GNOT를 표시하는 단위입니다 (1 G = 1,000,000 ugnot). 메인넷은 지원하지 않습니다.','G is the in-game unit for Onyx test GNOT (1 G = 1,000,000 ugnot). Mainnet is not supported.'];
 const FARM_NOTE=['이 빌드에는 파밍 검증 서비스가 없어, 게임에서 주운 G 코인과 교환권은 [데모] 발견 기록이며 지급되지 않습니다.','This build has no farming verification service: G coins and vouchers found in play are [demo] records and are not paid out.'];
 const DEMO_NOTE=['해커톤 데모 전용 · 현금 가치 없음 · 실제 제휴·교환·출금 약속 없음','Hackathon demo only · no cash value · no real partner, exchange or withdrawal promise'];
-lootInfo[6][0]='₿';lootInfo[6][1]='#ffd24a';lootInfo[6][2]='골드';lootInfo[6][3]='Gold';lootInfo.push(['G','#34dec4','G 코인 [데모]','G coin [demo]'],['🍗','#ffc45c','치킨 교환권 [데모]','Chicken voucher [demo]']);
+lootInfo[6][0]='₿';lootInfo[6][1]='#ffd24a';lootInfo[6][2]='골드';lootInfo[6][3]='Gold';lootInfo.push(['G','#34dec4','G 코인 [데모]','G coin [demo]'],['🍗','#ffc45c','GA 쿠폰 · 치킨 [데모]','GA coupon · Chicken [demo]']);
 Object.assign(P,{gGuest:Number.isInteger(P.gGuest)&&P.gGuest>=0?P.gGuest:0});
 ships.push(['프리즘 금고선','Prism Vault']);spec.push(['기본 HP 120 · 속도 205 · 계정 구매 기체','Base HP 120 · speed 205 · account hull']);palette.push('#3fe6c8');shipPath.push(shipPath[0]);fixed.push(0);
 /* ---- 게임 안 발견 (데모) ---- */
 let chickenLeft=null; // realm에서 읽은 남은 수량 (모르면 null)
 function gcoinPick(){const r=R;r.gRun=(r.gRun||0)+1;if(!drill){P.gGuest=(P.gGuest||0)+1;save()}r.notice=L('희귀 G 코인 발견 [데모]','Rare G coin found [demo]');r.until=r.t+2;sfx('coin')}
-function chickenPick(){const r=R;if(r.chicken)return;r.chicken=true;r.notice=L('치킨 교환권 [데모] 발견! 결과 화면에서 수령 시도','Chicken voucher [demo] found! Try claiming on the result screen');r.until=r.t+4;play('Rare_Reward',.5,.3)}
+function chickenPick(){const r=R;if(r.chicken)return;r.chicken=true;r.notice=L('GA 쿠폰 · 치킨 [데모] 발견! 결과 화면에서 수령 시도','GA coupon · Chicken [demo] found! Try claiming on the result screen');r.until=r.t+4;play('Rare_Reward',.5,.3)}
 const chickenAllowed=()=>!!R&&!R.chicken&&!R.chickenDrop&&chickenLeft!==0;
 function gDrops(e,boss){if(boss){for(let i=0;i<3;i++)drop(e.x+(i-1)*14,e.y+8,7)}else drop(e.x+10,e.y,7);if(chickenAllowed()&&Math.random()<(boss?.5:e.m?.02:.0003)){R.chickenDrop=true;drop(e.x-10,e.y,8)}}
 function rareDrop(e){if(Math.random()<.0015)drop(e.x+10,e.y,7);if(chickenAllowed()&&Math.random()<.0003){R.chickenDrop=true;drop(e.x-10,e.y,8)}}

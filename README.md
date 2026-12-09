@@ -13,7 +13,8 @@ Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks).
 > ### ⏱ 30-second summary for judges
 > - **Play with no wallet, no install** — a full survivors-style shooter (6 systems, bosses, evolutions, mini-games, 15 original tracks). Wallet only when you want trust.
 > - **Ranked Rift — replay-verified scores.** Same daily seed for everyone, fixed 60-tick simulation. The score is stored on-chain *with its full input recording*; anyone presses **Check** and the browser re-runs the run tick by tick and must land on the same time and kills. The realm itself checks the day's seed, that the run was opened on-chain, and that the claimed time fits real chain time. Realm: [`realms/riftreplay`](./realms/riftreplay) · in game: `?ranked=1`.
-> - **Community drops** — any community admin can run limited rewards (e.g. 10 chicken gifticons) from one admin page: total supply and **one per person** (optional verified wallets: Telegram ID / phone checked off-chain, only a keyed hash on-chain) are enforced by the realm, so once they are gone nothing more drops. G stays a game balance with **no withdraw function**; cash-out only happens if the admin opens it and pays from the admin's own wallet. [`realms/riftdrops`](./realms/riftdrops) · [COMMUNITY.md](./COMMUNITY.md)
+> - **GA coupon drops** — any community admin can run limited coupons by type (**🍗 chicken**, **☕ coffee**, each with its own supply and chance, one coupon per run at most) from one admin page: total supply and **one per person** (optional verified wallets: Telegram ID / phone checked off-chain, only a keyed hash on-chain) are enforced by the realm, so once they are gone nothing more drops. G stays a game balance with **no withdraw function** and a **daily farming cap of 3 G** (30 G coins, resets at midnight KST); cash-out only happens if the admin opens it and pays from the admin's own wallet. [`realms/riftdrops`](./realms/riftdrops) · [COMMUNITY.md](./COMMUNITY.md)
+> - **Play anywhere** — browser, Telegram Mini App (`t.me/RiftRunnerGameBot/play`), and TV / PC with a **gamepad** (A fire-confirm, X grenade, Y map, START pause; big-UI mode for TVs).
 > - **One-click game wallet** — create a 12-word wallet in the browser in one tap (or install Adena); phone keys can sign for a PC wallet.
 > - **Also on-chain:** free evolution rules (`evolution`), account shop + wallet saves with locked rewards (`gnomeshop2`), capped rewards (`riftreward2`), leaderboard (`riftrank3`). Onyx testnet, no cash value.
 > - **Where to look:** [`/realms`](./realms) (each with `gno test`), the **⛓ On-chain** tab in the game, demo video above.
@@ -77,12 +78,13 @@ flowchart LR
 
 - **Client:** a single `index.html` (HTML5 canvas, vanilla JavaScript) plus `/assets` (sprites, music, sound effects, boss videos)
 - **Smart contracts:** Gno (`/realms`)
-- **Hosting:** GitHub Pages
+- **Hosting:** Vercel (main) and GitHub Pages (mirror); Telegram Mini App wraps the same page
 
 ## Controls
 
 - **PC:** WASD / arrow keys to move, P to pause, G for a grenade. Race: ←→ steer, ↑ gas, Space brake, Shift drift, Ctrl item.
 - **Mobile:** touch joystick, on-screen buttons, and a 💣 button.
+- **Gamepad (Xbox-style / standard):** left stick or D-pad to move, A confirm, B back, X grenade, Y or SELECT map, START pause. Settings shows a button guide; `?pad=1` opens a pad check.
 
 ## Credits
 
@@ -105,6 +107,8 @@ flowchart LR
 - **플레이:** 이동만 하면 무기는 자동 발사됩니다. 비콘 항로와 무작위 과제, 1분마다 대군 몰아치기, 5분마다 단계 고조, 3·7·11분 균열의 계약, 골드 러너 추격, 13분 성계 보스, 20분 터미네이터까지 이어집니다.
 - **미니게임·사운드:** 레이스·운석·테트리스가 스테이지마다 코스·참가자·규칙이 바뀝니다. 배경음 15곡(MakeSong), 효과음 84종(ElevenLabs).
 - **휴대폰으로 연결:** PC 지갑이 휴대폰 키를 한 번 연결(Link)하면 휴대폰에서도 직접 서명합니다. 휴대폰 키는 출금할 수 없고, 구글 드라이브에 PIN으로 암호화해 백업할 수 있습니다.
+- **어디서나 플레이:** 브라우저, 텔레그램 미니앱(t.me/RiftRunnerGameBot/play), 게임패드로 TV·PC (X 폭탄, Y 지도, START 일시정지, TV용 큰 화면 모드).
+- **GA 쿠폰 드롭:** 관리자가 종목별(🍗 치킨 · ☕ 커피) 수량·확률을 정하고, 1인 1장·전체 수량을 체인이 지킵니다. G코인은 출금 불가이며 하루 최대 3 G까지만 모을 수 있습니다(한국 시간 자정 초기화).
 - **그노랜드 연동:** Onyx 테스트넷에 진화 규칙(evolution), 상점·지갑 세이브(gnomeshop), 랭킹(riftrank·gnomerank), 보상 풀(riftreward, 테스트 GNOT 150개 충전)이 배포되어 있습니다. 테스트 GNOT만 쓰며 현금 가치는 없습니다.
 - **지갑:** 지갑 기능은 PC 크롬의 Adena에서 사용합니다. 휴대폰에서는 지갑 없이 모든 플레이가 가능합니다.
 - **저작권:** © 2026 Suno. 무단 복제와 재배포를 금지합니다.
