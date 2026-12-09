@@ -1,4 +1,4 @@
-// Package riftrank3: GNOME SURVIVAL 랭킹 v3 (Onyx 테스트넷).
+// Package riftrank3: Rift Runner 랭킹 v3 (Onyx 테스트넷).
 //
 // 순위 기준 (위가 먼저):
 //   1. 보스를 쓰러뜨린 시간 (빠를수록 위 · 못 쓰러뜨리면 그 아래)
@@ -249,7 +249,7 @@ func Count() int { return len(best) }
 
 func Render(_ string) string {
 	var b strings.Builder
-	b.WriteString("# GNOME SURVIVAL · Rift Runner leaderboard v3 (Onyx testnet)\n\n")
+	b.WriteString("# Rift Runner leaderboard v3 (Onyx testnet)\n\n")
 	b.WriteString("Ranked by boss clear time, then survival time, then kills + mini-game points · runs opened on-chain (StartRun) and checked against chain time · one best run per address · no prizes, no cash value.\n\n")
 	b.WriteString("| # | pilot | boss clear | sector | time | kills+mini |\n|---|---|---|---|---|---|\n")
 	for i, e := range sorted() {
