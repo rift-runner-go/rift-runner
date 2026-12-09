@@ -3,14 +3,14 @@
 function z6(){const m=metaGet();const z=m.z6&&typeof m.z6==='object'?m.z6:(m.z6={});z.found??={};z.won??={};z.gg??=0;z.pace??={};z.drTotal??=0;z.dr??={day:'',best:0,done:false};z.trail??='';return z}
 /* ---- 1) 균열 계약: 3:00 · 7:00 · 11:00에 '이득 + 대가'가 붙은 계약 3장 중 하나 (거절 가능) ---- */
 const PACTS=[
- {id:'glass',ic:'🗡',ko:'유리 대포',en:'Glass Cannon',gko:'공격력 +30%',gen:'Damage +30%',rko:'최대 체력 -25%',ren:'Max HP -25%'},
- {id:'greed',ic:'💰',ko:'탐욕의 인장',en:'Seal of Greed',gko:'골드 획득 2배',gen:'Gold ×2',rko:'적 이동 속도 +12%',ren:'Enemies move 12% faster'},
- {id:'scholar',ic:'📘',ko:'학자의 서약',en:'Scholar’s Oath',gko:'경험치 +35%',gen:'XP +35%',rko:'받는 피해 +20%',ren:'Damage taken +20%'},
- {id:'iron',ic:'🛡',ko:'강철 심장',en:'Iron Heart',gko:'최대 체력 +40%',gen:'Max HP +40%',rko:'이동 속도 -10%',ren:'Move speed -10%'},
- {id:'gale',ic:'🌪',ko:'질풍',en:'Gale',gko:'이동 속도 +15%',gen:'Move speed +15%',rko:'공격력 -10%',ren:'Damage -10%'},
- {id:'blood',ic:'🩸',ko:'피의 수확',en:'Blood Harvest',gko:'적 60마리 처치마다 체력 +4',gen:'Heal 4 HP per 60 kills',rko:'받는 피해 +12%',ren:'Damage taken +12%'},
- {id:'storm',ic:'🌊',ko:'폭풍의 눈',en:'Eye of the Storm',gko:'경험치 +25%',gen:'XP +25%',rko:'대군 몰아치기가 30초마다 옴',ren:'Hordes arrive every 30 s'},
- {id:'dice',ic:'🎲',ko:'도박사의 주사위',en:'Gambler’s Dice',gko:'절반 확률로 공격력 +45%',gen:'50%: Damage +45%',rko:'절반 확률로 공격력 -15%',ren:'50%: Damage -15%'}];
+ {id:'glass',ic:'🔪',ko:'피의 칼날',en:'Bloodblade',gko:'공격력 +30%',gen:'Damage +30%',rko:'최대 체력 -25%',ren:'Max HP -25%'},
+ {id:'greed',ic:'🪙',ko:'마몬의 금화',en:'Mammon’s Coin',gko:'골드 획득 2배',gen:'Gold ×2',rko:'적 이동 속도 +12%',ren:'Enemies move 12% faster'},
+ {id:'scholar',ic:'📕',ko:'금단의 마도서',en:'Forbidden Grimoire',gko:'경험치 +35%',gen:'XP +35%',rko:'받는 피해 +20%',ren:'Damage taken +20%'},
+ {id:'iron',ic:'⛓️',ko:'저주받은 갑주',en:'Cursed Armor',gko:'최대 체력 +40%',gen:'Max HP +40%',rko:'이동 속도 -10%',ren:'Move speed -10%'},
+ {id:'gale',ic:'🦇',ko:'지옥의 날개',en:'Hellwings',gko:'이동 속도 +15%',gen:'Move speed +15%',rko:'공격력 -10%',ren:'Damage -10%'},
+ {id:'blood',ic:'🩸',ko:'영혼 수확',en:'Soul Harvest',gko:'적 60마리 처치마다 체력 +4',gen:'Heal 4 HP per 60 kills',rko:'받는 피해 +12%',ren:'Damage taken +12%'},
+ {id:'storm',ic:'🔥',ko:'지옥문 개방',en:'Open the Hellgate',gko:'경험치 +25%',gen:'XP +25%',rko:'대군 몰아치기가 30초마다 옴',ren:'Hordes arrive every 30 s'},
+ {id:'dice',ic:'🎲',ko:'악마의 주사위',en:'Devil’s Dice',gko:'절반 확률로 공격력 +45%',gen:'50%: Damage +45%',rko:'절반 확률로 공격력 -15%',ren:'50%: Damage -15%'}];
 const PACT_T=[180,420,660],pactOf=id=>PACTS.find(x=>x.id===id);
 function pactState(r){return r.pact??={ids:[],xp:1,gold:1,dmgIn:1,foeSpd:1,blood:0,storm:false}}
 function pactApply(r,id,quiet){const s=pactState(r),p=r.p,x=pactOf(id);if(!x||s.ids.includes(id))return '';s.ids.push(id);let extra='';
@@ -72,8 +72,8 @@ function chipHud(r){const rows=[];const pd=paceDiff(r);if(pd)rows.push(pd.over?[
 const TRAILS=[{id:'',ko:'없음',en:'None',cko:'기본',cen:'Default',ok:()=>true},
  {id:'comet',ko:'청록 혜성',en:'Teal Comet',cko:'파일럿 계급 3 달성',cen:'Reach pilot rank 3',ok:()=>metaGet().rank>=3},
  {id:'gold',ko:'황금 가루',en:'Gold Dust',cko:'골드 러너 3마리 포획',cen:'Catch 3 Gold Runners',ok:()=>z6().gg>=3},
- {id:'flame',ko:'균열 불꽃',en:'Rift Flame',cko:'계약 5종 발견',cen:'Discover 5 pacts',ok:()=>Object.keys(z6().found).length>=5},
- {id:'prism',ko:'프리즘',en:'Prism',cko:'오늘의 균열 3회 완주',cen:'Finish 3 Daily Rifts',ok:()=>z6().drTotal>=3}];
+ {id:'flame',ko:'지옥 불꽃',en:'Hellfire',cko:'악마의 유혹 5종 발견',cen:'Discover 5 temptations',ok:()=>Object.keys(z6().found).length>=5},
+ {id:'prism',ko:'프리즘',en:'Prism',cko:'오늘의 도전 3회 완주',cen:'Finish 3 daily challenges',ok:()=>z6().drTotal>=3}];
 const TR=[];
 function trailTick(r){const p=r.p,l=TR[TR.length-1];if(!l||Math.hypot(l.x-p.x,l.y-p.y)>7)TR.push({x:p.x,y:p.y,t:r.t});while(TR.length&&(r.t-TR[0].t>.7||r.t<TR[0].t||TR.length>60))TR.shift()}
 function trailDraw(r){const id=z6().trail;if(!id||TR.length<3||OPTS.calm)return;c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
@@ -85,7 +85,7 @@ function dailyPacts(){let h=0;for(const ch of dayKey())h=(h*33+ch.charCodeAt(0))
 function dailyGo(){Z6D=true;try{launch(false)}finally{Z6D=false}}
 {const base=launch;launch=function(training,...a){const before=R;const res=base(training,...a);try{TR.length=0;if(Z6D&&!training&&R&&R!==before){const r=R;r.daily=dayKey();for(const id of dailyPacts())pactApply(r,id,true);r.notice=L('🌀 오늘의 도전 · 악마의 유혹 2개를 안고 출격','🌀 Daily challenge · flying with two temptations');r.until=4;stamp()}}catch(err){console.error(err)}return res}}
 /* ---- 연결: 전투 틱 · 그리기 ---- */
-{const base=battleTick;battleTick=function(dt,...a){const res=base(dt,...a);try{const r=R;if(r&&mode==='play'){trailTick(r);ggFxTick(r,dt);if(!drill&&runDur()===CAMPAIGN){(r.pace??=[])[Math.floor(r.t/30)]=r.kills;ggTick(r,dt);pactTick(r);const s=r.pact;if(s){if(s.storm&&r.hordeNext>r.t+30)r.hordeNext=r.t+30;if(s.blood){s.bk??=r.kills;if(r.kills-s.bk>=60){s.bk+=60;const p=r.p,h0=p.hp;p.hp=Math.min(p.max,p.hp+4);try{healLog(L('피의 수확','Blood Harvest'),p.hp-h0)}catch{}}}}}}}catch(err){console.error(err)}return res}}
+{const base=battleTick;battleTick=function(dt,...a){const res=base(dt,...a);try{const r=R;if(r&&mode==='play'){trailTick(r);ggFxTick(r,dt);if(!drill&&runDur()===CAMPAIGN){(r.pace??=[])[Math.floor(r.t/30)]=r.kills;ggTick(r,dt);pactTick(r);const s=r.pact;if(s){if(s.storm&&r.hordeNext>r.t+30)r.hordeNext=r.t+30;if(s.blood){s.bk??=r.kills;if(r.kills-s.bk>=60){s.bk+=60;const p=r.p,h0=p.hp;p.hp=Math.min(p.max,p.hp+4);try{healLog(L('영혼 수확','Soul Harvest'),p.hp-h0)}catch{}}}}}}}catch(err){console.error(err)}return res}}
 {const base=routeDraw;routeDraw=function(...a){try{const r=R;if(r&&(mode==='play'||mode==='pause')){trailDraw(r);ggFootDraw(r)}}catch{}return base(...a)}}
 {const base=warningArt;warningArt=function(...a){const res=base(...a);try{const r=R;if(r)ggDraw(r)}catch{}return res}}
 {const base=alertBanner;alertBanner=function(...a){const res=base(...a);try{const r=R;if(r&&mode==='play'&&!drill){ggHud(r);chipHud(r)}}catch(err){console.error(err)}return res}}
