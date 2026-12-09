@@ -6,7 +6,7 @@ function miniAsk(kind,label){const r=R;mode='miniask';keys.clear();const d=modal
   const row=document.createElement('div');row.className='minirow';d.append(row);
   button(row,L('▶ 참가','▶ Play'),()=>{if(mode!=='miniask'||R!==r)return;mode='race';close();keys.clear();mmOpen(kind,{campaign:true,onEnd:raceReward})},'go');
   button(row,L('건너뛰기 · 전투 계속','Skip · keep fighting'),()=>{if(mode!=='miniask'||R!==r)return;mode='play';close();keys.clear();r.p.inv=Math.max(r.p.inv,1.5);r.notice=L('미니게임을 건너뛰었습니다','Mini-game skipped');r.until=r.t+2.5;stamp();ui()})}
-$('dlg').addEventListener('close',()=>{if(mode==='miniask'&&R)mode='play'});
+$('dlg').addEventListener('close',()=>{if(mode==='miniask'&&R&&!$('dlg').open)mode='play'});
 {const st=document.createElement('style');st.textContent=`#pop .miniinfo{line-height:1.55;font-size:14px}#pop .miniinfo small{color:#9fb4cc}#pop .minirow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}#pop .minirow button{padding:12px 18px;font-size:16px;border-radius:12px}#pop .minirow button.go{font-weight:800;min-width:150px}`;document.head.append(st)}
 raceGateTick=function(dt){const r=R;if(!r||drill||r.ended||r.practice||r.met&&r.met.practice)return;r.ev.mini??=0;const idx=r.ev.mini;if(idx>=MINI_AT.length)return;const [at,kind,label]=MINI_AT[idx];
   if(r.t<(r.miniDue??at))return;const busy=r.met||r.hid||r.cmdId||r.esc||r.boss&&!r.bossDown||r.bossWarned&&!r.bossDown;

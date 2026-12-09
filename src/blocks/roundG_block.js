@@ -21,7 +21,7 @@ function boonApply(k){const r=R,p=r.p;if(k==='hull'){p.max+=40;p.hp+=40}else if(
 function boonMenu(){const r=R;if(!r||r.boon||drill)return;mode='boon';keys.clear();const d=modal(L('출격 특전 · 하나를 고르세요','Launch perk · pick one'),L('이번 출격에만 적용됩니다.','Applies to this flight only.'));const st=document.createElement('div');st.className='vertical';d.append(st);
   const pool=BOONS.slice().sort(()=>Math.random()-.5).slice(0,3);for(const b of pool)button(st,`<span class="sicon">${b[1]}</span><span><b>${L(b[2],b[4])}</b><small>${L(b[3],b[5])}</small></span>`,()=>{if(mode!=='boon'||R!==r)return;boonApply(b[0]);close();mode='play';r.notice=L('특전: ','Perk: ')+L(b[2],b[4]);r.until=r.t+3;stamp();ui()},'card')}
 {const base=launch;launch=function(training,...a){const res=base(training,...a);if(R&&!training&&!drill&&R.t<1&&mode==='play')boonMenu();return res}}
-$('dlg').addEventListener('close',()=>{if(mode==='boon'&&R){mode='play'}});
+$('dlg').addEventListener('close',()=>{if(mode==='boon'&&R&&!$('dlg').open){mode='play'}});
 
 /* --- 3) 괴물 소리 (합성음 · 음소거 설정을 따름): 대형 등장 으르렁 · 중간보스/지휘관/보스 포효 · 군집 울음 · 대형 처치 단말마 --- */
 const monLast={};
