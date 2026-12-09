@@ -66,8 +66,7 @@ card(BASE,TTL,CD+'/title.jpg')
 card(ENDB,[("PLAY NOW",26,(255,214,110),'Bold'),("modudao2025-maker.github.io/gnome-survival",30,(235,245,255),'Bold'),("",6,(0,0,0),'Bold'),("github.com/modudao2025-maker/gnome-survival",20,(170,200,230),'Medium'),("Realms on Gno.land Onyx testnet · Korean / English",20,(170,200,230),'Medium'),("G = in-game unit for Onyx test GNOT · no cash value",20,(120,240,210),'Medium')],CD+'/end.jpg')
 SD='sc_'+KIND;os.makedirs(SD,exist_ok=True)
 VF=("[0:v]format=yuv420p,split[a][b];[a]scale=1280:720,boxblur=24:2,eq=brightness=-0.32:saturation=0.8[bg];"
-    "[b]scale=1060:580[g];[bg][g]overlay=110:70[v0];[v0]drawbox=x=0:y=0:w=1280:h=70:color=0x050a16@0.88:t=fill,drawbox=x=0:y=650:w=1280:h=70:color=0x050a16@0.88:t=fill,"
-    "drawbox=x=110:y=69:w=1060:h=1:color=0x7dffe6@0.35:t=fill,drawbox=x=110:y=650:w=1060:h=1:color=0x7dffe6@0.35:t=fill")
+    "[b]scale=1280:700[g];[bg][g]overlay=0:10")
 t=0;starts={}
 only=os.environ.get('ONLY')
 for name,n in SC:
@@ -85,8 +84,8 @@ open('list_%s.txt'%KIND,'w').write(''.join("file '%s/%s.mp4'\n"%(SD,n) for n,_ i
 def ts(x):h=int(x//3600);m=int(x%3600//60);s=x%60;return '%d:%02d:%05.2f'%(h,m,s)
 ass=["[Script Info]","ScriptType: v4.00+","PlayResX: 1280","PlayResY: 720","WrapStyle: 2","",
 "[V4+ Styles]","Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-"Style: KO,Noto Sans KR,38,&H0080E6FF,&H00FFFFFF,&H00000000,&H90000000,1,0,0,0,100,100,0.5,0,1,3,1.5,8,30,30,12,1",
-"Style: EN,Noto Sans KR,27,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,1,0,0,0,100,100,0,0,1,2.5,1,2,30,30,18,1","",
+"Style: KO,Noto Sans KR,34,&H0080E6FF,&H00FFFFFF,&H64000000,&H64000000,1,0,0,0,100,100,0.5,0,3,8,0,2,40,40,74,1",
+"Style: EN,Noto Sans KR,27,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,1,0,0,0,100,100,0,0,3,7,0,2,40,40,26,1","",
 "[Events]","Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
 for name,n in SC:
     s0=starts[name];dur=n/FPS;L=SUB[name];seg=dur/len(L)
