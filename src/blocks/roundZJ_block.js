@@ -3,8 +3,8 @@ const ZJ_CDN='https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJi
 const ZJ_VID=ZJ_CDN+'efd2b471-97cd-4df2-89e0-d4435267e239.mp4';
 let ZJ_PDF=ZJ_CDN+'8cc44234-82ba-4bd9-8636-9f495c56b377.pdf';
 let ZJ_PICS=['b44f994f-6a27-448c-94c6-ef0c5f6313bf','903aa2cc-e7b3-4b58-8a17-d1b66a85b44a','f3e75904-cfbf-4773-95dd-fce8f468ebb8','880b937a-335a-477c-8d1e-064860c2e897','4c4522d7-6a79-4233-9a00-3c111f5f7bb4','6609910e-f4c6-4c34-9065-02088d249623','da0b383c-e295-4ef6-bb58-97a2376058c3','784baeb5-ab4b-4fa5-9a6f-5bd43e16af9f','af17c821-8200-49a0-8fb7-0e41dbd2a26b','0d33a508-7dfe-4e20-a7a2-2a10e475f462','d4e4f4fc-a02a-4d50-8062-b8d3d199a517'];
-{const s=document.createElement('style');s.textContent=`.zjv{width:100%;max-height:62vh;background:#000;border-radius:10px;display:block}
-.zjpic{width:100%;max-height:60vh;object-fit:contain;background:#070c1a;border-radius:10px;display:block}
+{const s=document.createElement('style');s.textContent=`.zjv{width:100%;max-height:54vh;background:#000;border-radius:10px;display:block}
+.zjpic{width:100%;max-height:50vh;object-fit:contain;background:#070c1a;border-radius:10px;display:block}
 .zjnav{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}.zjnav span{min-width:64px;text-align:center;opacity:.8}
 #dlg:has(.zjv),#dlg:has(.zjpic){max-width:min(980px,96vw)!important;width:min(980px,96vw)}`;document.head.append(s)}
 function zjStop(){try{document.querySelectorAll('.zjv').forEach(v=>v.pause())}catch{}}
