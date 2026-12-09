@@ -2,7 +2,7 @@
    웨이브: 한 웨이브만큼 몰려옴 → 다 쓸어내면 'WAVE CLEAR' → 잠깐 서서히 채워지다가 → 다음 웨이브.
    난이도: 일반 몬스터는 체력·방어가 낮고(빨리 녹음) 대신 아프게 때림. 내 무기 피해도 조금 올림.
           중보스·보스·지휘관·이벤트 적은 그대로. 플레이 상황(체력, 처치 속도)을 보고 강도를 스스로 조절(0.75~1.3). */
-const ZG_REG=e=>e&&!e.b&&!e.m&&!e.legend&&!e.cmd&&!e.carrier&&!e.frt&&!e.raid&&!e.warden&&!e.metBoss&&!e.gg&&!e.nk&&!e.bounty&&!e.escort&&!e.rtMark&&e.role!=='warden'&&e.role!=='hole';
+const ZG_REG=e=>e&&!e.hidW&&!e.b&&!e.m&&!e.legend&&!e.cmd&&!e.carrier&&!e.frt&&!e.raid&&!e.warden&&!e.metBoss&&!e.gg&&!e.nk&&!e.bounty&&!e.escort&&!e.rtMark&&e.role!=='warden'&&e.role!=='hole';
 const ZG_HP=.7,ZG_HIT=1.15,ZG_DMG=1.3;
 function zgOn(r){return r&&!drill&&R===r&&!r.practice}
 function zgRegs(r){let n=0;for(const e of r.foes)if(e.hp>0&&ZG_REG(e))n++;return n}

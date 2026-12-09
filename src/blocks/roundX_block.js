@@ -28,7 +28,7 @@ function routeMake(r){const p=r.p,ang=rand(T);let x=p.x,y=p.y,a=ang;const pts=[]
   r.route={ang,pts,props,i:0,x0:p.x,y0:p.y}}
 const rtZoneName=i=>i<RT_ZONES.length?RT_ZONES[i]:[`심층 ${i-RT_ZONES.length+1}구역`,`Deep sector ${i-RT_ZONES.length+1}`];
 const rtTint=i=>RT_TINT[i%RT_TINT.length];
-const rtActive=r=>!!r&&!!r.route&&!drill&&!r.hid&&!r.met&&!r.ended;
+const rtActive=r=>!!r&&!!r.route&&!drill&&!r.hid&&!r.met&&!r.ended&&!r.bossWarned;
 const rtNext=r=>r.route.pts[r.route.i]||null;
 function rtZone(r){return r&&r.route?r.route.i:0}
 function rtLight(r,b,i){b.lit=true;r.route.i=i+1;const p=r.p,zn=rtZoneName(i+1);let rew='';b.q=null;r.rtQ=null;rtExtend(r);
@@ -42,9 +42,9 @@ function rtLight(r,b,i){b.lit=true;r.route.i=i+1;const p=r.p,zn=rtZoneName(i+1);
   r.zoneBan={t:r.t+4.2,name:zn,n:i+2};r.fmNext=Math.max(r.fmNext||0,r.t+14)}
 function routeTick(dt){const r=R;if(!r||drill)return;if(!r.route){routeMake(r);return}
   if(r.zoneBan&&r.t>=r.zoneBan.t&&mode==='play'){const z=r.zoneBan;r.zoneBan=null;try{qBanner(L(`제 ${z.n} 구역 · ${z.name[0]}`,`Sector ${z.n} · ${z.name[1]}`),L('다음 비콘으로 전진하세요 · 도착하면 점화 임무가 주어집니다','Push on to the next beacon · a lighting task waits there'),rtTint(z.n-1),3.4)}catch{}}
+  /* 최종 보스 약화 적용 (보스 등장 후 1번 · 항로가 꺼져도 적용) */
+  if(r&&r.route&&!drill&&r.boss&&r.routeCut&&!r.routeCutDone){const e=r.foes.find(f=>f.b&&f.hp>0);if(e){r.routeCutDone=true;e.hp*=1-r.routeCut;e.max*=1-r.routeCut}}
   if(!rtActive(r))return;const p=r.p,b=rtNext(r);
-  /* 최종 보스 약화 적용 (보스 등장 후 1번) */
-  if(r.boss&&r.routeCut&&!r.routeCutDone){const e=r.foes.find(f=>f.b&&f.hp>0);if(e){r.routeCutDone=true;e.hp*=1-r.routeCut;e.max*=1-r.routeCut}}
   /* 보급 포드 줍기 */
   for(const q of r.route.props)if(q.k==='pod'&&!q.used&&Math.abs(q.x-p.x)<40&&Math.abs(q.y-p.y)<40){q.used=true;const g=Math.round(25+r.t*.05),h=Math.round(p.max*.08);p.hp=Math.min(p.max,p.hp+h);r.earned=(r.earned||0)+g;for(let k=0;k<3;k++)drop(q.x+rtRnd(-30,30),q.y+rtRnd(-30,30),1);r.notice=L(`✚ 수리 포드 · 체력 +${h} · 골드 +${g} ₿`,`✚ Repair pod · HP +${h} · +${g} ₿`);r.until=r.t+3;try{play('Chest_Open',.3,.2)}catch{}}
   if(!b)return;const d=Math.hypot(b.x-p.x,b.y-p.y);

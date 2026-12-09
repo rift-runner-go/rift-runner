@@ -35,6 +35,9 @@ if os.path.isdir(VNEW):
     for fn in sorted(os.listdir(VNEW)):
         if fn.endswith('.mp4'):
             data=open(f'{VNEW}/{fn}','rb').read();open(f'{OUT}/assets/video/{fn}','wb').write(data);written['assets/video/'+fn]=len(data)
+# Gno.land 로고
+if os.path.exists('/home/claude/scripts/gno-logo.png'):
+    data=open('/home/claude/scripts/gno-logo.png','rb').read();open(OUT+'/assets/gno-logo.png','wb').write(data);written['assets/gno-logo.png']=len(data)
 assert html.count("'__MUSIC_MAP__'")==1
 html=html.replace("'__MUSIC_MAP__'",json.dumps(json.dumps(MMAP,sort_keys=True)),1)
 import hashlib

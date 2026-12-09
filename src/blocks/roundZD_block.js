@@ -29,17 +29,17 @@ function r_notice(S){try{R.notice='☄ '+L('운석 패턴: '+S.ko,'Meteor patter
     if(add.length){m.rocks=m.rocks.filter(k=>!k.gone2).concat(add);try{play('Z_crack',.3,.2)||play('Damage_Impact',.2,.2)}catch{}}}}catch{}return base(dt)}}
 /* ---------- 테트리스 ---------- */
 const TT_STAGE=[
-  {ko:'기본 규칙',en:'Standard rules',rv:[['집게 대장','Claw boss'],.48,'u9_06'],g:1},
-  {ko:'이온 폭풍 — 25초마다 서로 방해 줄 1개',en:'Ion storm — +1 garbage to both every 25 s',rv:[['폭풍 해파리','Storm jelly'],.55,'u9_08'],g:1,storm:25},
-  {ko:'심연 급강하 — 20초마다 5초간 빠르게 떨어짐',en:'Abyss plunge — 5 s fast drops every 20 s',rv:[['심연의 눈','Abyss eye'],.6,'u9_04'],g:1,surge:20},
-  {ko:'수정 무덤 — 수정 줄 4개를 안고 시작',en:'Crystal tomb — start with 4 crystal rows',rv:[['수정 갑각왕','Crystal shell king'],.64,'u9_17'],g:1,pre:4},
-  {ko:'용광로 — 블록이 더 빨리 떨어짐',en:'Forge — pieces fall faster',rv:[['대장장이 군주','Forge lord'],.7,'u9_41'],g:1.45},
-  {ko:'흑요석 왕좌 — 수정 줄 2개 + 폭풍 + 빠른 낙하',en:'Obsidian throne — 2 crystal rows + storm + speed',rv:[['촉수 군주','Tentacle lord'],.78,'u9_45'],g:1.3,storm:30,pre:2}];
+  {sh:['기본 규칙','Standard'],ko:'기본 규칙',en:'Standard rules',rv:[['집게 대장','Claw boss'],.48,'u9_06'],g:1},
+  {sh:['이온 폭풍','Ion storm'],ko:'이온 폭풍 — 25초마다 서로 방해 줄 1개',en:'Ion storm — +1 garbage to both every 25 s',rv:[['폭풍 해파리','Storm jelly'],.55,'u9_08'],g:1,storm:25},
+  {sh:['심연 급강하','Abyss plunge'],ko:'심연 급강하 — 20초마다 5초간 빠르게 떨어짐',en:'Abyss plunge — 5 s fast drops every 20 s',rv:[['심연의 눈','Abyss eye'],.6,'u9_04'],g:1,surge:20},
+  {sh:['수정 무덤','Crystal tomb'],ko:'수정 무덤 — 수정 줄 4개를 안고 시작',en:'Crystal tomb — start with 4 crystal rows',rv:[['수정 갑각왕','Crystal shell king'],.64,'u9_17'],g:1,pre:4},
+  {sh:['용광로','Forge'],ko:'용광로 — 블록이 더 빨리 떨어짐',en:'Forge — pieces fall faster',rv:[['대장장이 군주','Forge lord'],.7,'u9_41'],g:1.45},
+  {sh:['흑요석 왕좌','Obsidian throne'],ko:'흑요석 왕좌 — 수정 줄 2개 + 폭풍 + 빠른 낙하',en:'Obsidian throne — 2 crystal rows + storm + speed',rv:[['촉수 군주','Tentacle lord'],.78,'u9_45'],g:1.3,storm:30,pre:2}];
 function ttPre(b,n){for(let k=0;k<n;k++){const hole=Math.floor(Math.random()*TT_C);b.grid.shift();const row=Array(TT_C).fill(TT_GARB);row[hole]=0;b.grid.push(row)}}
 {const base=ttNew;ttNew=function(...a){const st=base(...a);try{const S=TT_STAGE[ZD_ST()],rv=st.boards[1];st.zd=S;st.zdT=0;st.zdS=0;
     rv.name=nm(S.rv[0]);rv.skill=S.rv[1];rv.art=S.rv[2];
     if(S.pre)for(const b of st.boards)ttPre(b,S.pre);
-    st.fx.push({b:st.me,t:2.6,txt:'⚙ '+L(S.ko,S.en)})}catch{}return st}}
+    st.fx.push({b:st.me,t:2.6,txt:'⚙ '+L(S.sh[0],S.sh[1])})}catch{}return st}}
 {const base=ttStep;ttStep=function(st,dt){try{const S=st.zd;if(S&&st.t>=0&&!st.over){st.zdT+=dt;
     let g=S.g||1;if(S.surge){const ph=st.zdT%S.surge;if(ph>S.surge-5){g*=2.2;if(!st.zdS){st.zdS=1;st.fx.push({b:st.me,t:1.2,txt:L('🌀 급강하!','🌀 PLUNGE!')})}}else st.zdS=0}
     if(g>1)for(const b of st.boards)if(!b.dead)b.drop+=dt*(g-1);

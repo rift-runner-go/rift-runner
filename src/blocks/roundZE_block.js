@@ -48,7 +48,7 @@ function zeQuestPanel(r,b){const q=b.q,p=r.p,mob=isMob(),d=Math.hypot(p.x-b.x,p.
   else if(q.tp==='guard'){const hp=q.g&&q.g.hp>0?Math.ceil(100*q.g.hp/q.g.max):0;k=1-hp/100;big=L(`☠ 수호체 처치 · 체력 ${hp}%`,`☠ Defeat the warden · HP ${hp}%`);sub=L('쓰러뜨리면 비콘이 점화됩니다','Defeat it to light the beacon')}
   /* 마지막 5초 째깍 */
   if(num!=null&&!warn){if(num<=5&&num>0&&num!==zeTick){zeTick=num;try{zplay('click',.45,.2)}catch{}}}else zeTick=-1;
-  const y0=H*(mob?.12:.11),fs=mob?17:22;c.save();c.textAlign='center';
+  const fs=mob?17:22,y0=hudLane(mob?62:76);c.save();c.textAlign='center';
   const pulse=num!=null&&num<=5&&!warn?1+.12*Math.max(0,Math.sin(r.t*T*1)):1;
   c.font=`900 ${fs}px system-ui`;const w=Math.max(c.measureText(big).width,(c.font=`700 ${fs*.6}px system-ui`,c.measureText(sub).width))+(num!=null?(mob?70:90):0)+40,h=mob?62:76,x0=W/2-w/2;
   c.globalAlpha=.92;c.fillStyle=warn?'#2a0a10e8':'#061226e8';c.strokeStyle=warn?(Math.sin(r.t*10)>0?'#ff6b7a':'#ff6b7a66'):'#7dffe6';c.lineWidth=2;c.beginPath();c.roundRect(x0,y0,w,h,16);c.fill();c.stroke();
@@ -60,7 +60,7 @@ function zeCheerDraw(r){const ch=r.zeCheer;if(!ch)return;const t=r.t-ch.t;if(t>2
   const s=t<.25?.4+2.6*t:t<.4?1.05-(t-.25)*.3:1,a=t>1.7?1-(t-1.7)/.5:1;c.save();c.globalAlpha=Math.max(0,a);c.translate(W/2,H*.4);c.scale(s,s);c.textAlign='center';c.textBaseline='middle';
   const fs=mob?54:84;c.font=`900 italic ${fs}px system-ui`;c.lineWidth=mob?8:12;c.strokeStyle='#04121e';c.strokeText(ch.txt,0,0);const g=c.createLinearGradient(0,-fs/2,0,fs/2);g.addColorStop(0,'#fffbe0');g.addColorStop(.5,'#ffd84a');g.addColorStop(1,'#ff9a2e');c.fillStyle=g;c.fillText(ch.txt,0,0);
   c.font=`900 ${mob?16:22}px system-ui`;c.lineWidth=5;c.strokeText(ch.sub,0,fs*.72);c.fillStyle='#bffff3';c.fillText(ch.sub,0,fs*.72);c.restore()}
-{const base=routeHud;routeHud=function(...a){const res=base(...a);try{const r=R;if(r&&r.route&&(mode==='play'||mode==='pause')){const b=rtNext(r);if(b&&b.q&&r.t-(b.q.t0||0)>3.4)zeQuestPanel(r,b);zeCheerDraw(r)}}catch(e){console.error(e)}return res}}
+{const base=routeHud;routeHud=function(...a){const res=base(...a);try{const r=R;if(r&&r.route&&(mode==='play'||mode==='pause')){const b=rtNext(r);if(b&&b.q&&r.t-(b.q.t0||0)>3.9)zeQuestPanel(r,b);zeCheerDraw(r)}}catch(e){console.error(e)}return res}}
 {const base=rtLight;rtLight=function(r,b,i,...a){const hadQ=!!(b&&b.q);const tp=b&&b.q&&b.q.tp,t0=b&&b.q?b.q.t0:0;const res=base(r,b,i,...a);
   try{if(r&&hadQ){const ch=r.chain||1,fast=r.t-t0<14;const txt=ch>=3?'PERFECT!!':ch>=2||fast?'EXCELLENT!!':'GREAT!!';r.zeCheer={t:r.t,txt,sub:L(`비콘 ${i+1} 점화 완료!`,`Beacon ${i+1} lit!`)+(ch>=2?L(` · 연속 ${ch}`,` · chain ${ch}`):'')};zplay('clear',.5,1);zplay('u_rare',.4,1,.25);setTimeout(()=>zeVoice('lit',3),500)}}catch{}return res}}
 /* 음성 (ElevenLabs · Aria): 한 파일에서 잘라 씀 · 소리 끄기·언어 설정을 따름 */
@@ -76,7 +76,7 @@ function zeVoice(k,gap=14){try{if(!ac||P.mute||document.hidden)return;const now=
     const hurry=d>420&&r.t-zb.at>12;if(hurry&&!zb.hv){zb.hv=true;zeVoice('hurry',10);try{zplay('warn',.3,3)}catch{}}if(!hurry)zb.hv=false;
     if(d<=200)return res;const ang=Math.atan2(dy,dx),mob=isMob(),t=r.t,dist=Math.min(d-120,(mob?120:170)+Math.sin(t*5)*14);
     c.save();const x=p.x+Math.cos(ang)*dist,y=p.y+Math.sin(ang)*dist;c.translate(x,y);let rot=ang;if(Math.cos(ang)<0)rot+=Math.PI;c.rotate(rot);c.textAlign='center';c.textBaseline='middle';
-    const txt=hurry?'HURRY UP!':'GO! GO!',col=hurry?'#ff6b7a':'#7dffe6',fs=(mob?18:24)*(hurry?1+.1*Math.abs(Math.sin(t*8)):1);c.font=`900 italic ${fs}px system-ui`;c.globalAlpha=.95;c.lineWidth=5;c.strokeStyle='#04121e';
+    const txt=hurry?'HURRY UP!':'GO! GO!',col=hurry?'#ff6b7a':'#7dffe6',br=.5+.5*Math.sin(t*(hurry?9:5)),fs=(mob?18:24)*(1+(hurry?.14:.09)*br);c.font=`900 italic ${fs}px system-ui`;c.globalAlpha=.75+.25*br;c.shadowColor=col;c.shadowBlur=6+14*br;c.lineWidth=5;c.strokeStyle='#04121e';
     const full=txt+(Math.cos(ang)<0?'':'  ▶');const full2=(Math.cos(ang)<0?'◀  ':'')+txt;const s2=Math.cos(ang)<0?full2:full;c.strokeText(s2,0,-fs*.95);c.fillStyle=col;c.fillText(s2,0,-fs*.95);
     c.font=`800 ${mob?11:13}px system-ui`;c.lineWidth=4;const sub=hurry?L('서둘러요! 비콘이 기다려요','Hurry! The beacon is waiting'):L('빛을 따라가세요','Follow the light');c.strokeText(sub,0,fs*1.05);c.fillStyle=hurry?'#ffc2c9':'#bffff3';c.fillText(sub,0,fs*1.05);c.restore()}catch(e){console.error(e)}return res}}
 /* 숨겨진 통로 안내 (글자로만 크게) */

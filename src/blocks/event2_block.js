@@ -29,7 +29,7 @@ function escortDraw(){const r=R,s=r&&r.esc;if(!s)return;const t=r.t;c.save();
   if(Math.sin(t*10)>0){c.fillStyle='#ff4a5a';c.beginPath();c.arc(s.x,s.y-30,5,0,T);c.fill()}
   c.fillStyle='#000a';c.fillRect(s.x-40,s.y+34,80,7);c.fillStyle=s.hp>=60?'#45e3a0':'#ffb347';c.fillRect(s.x-40,s.y+34,80*cl(s.hp/100,0,1),7);c.restore()}
 function escortHud(){const r=R,s=r&&r.esc;if(!s)return;const mob=isMob(),left=Math.hypot(s.tx-s.x,s.ty-s.y)/ESC_SPD;c.save();c.textAlign='center';c.fillStyle='#ffb347';c.font=`bold ${mob?14:17}px system-ui`;
-  c.fillText(L(`호위: 화물선 HP ${Math.max(0,Math.round(s.hp))}% · 도킹까지 약 ${Math.ceil(left)}초 · 달라붙은 약탈자 ${r.foes.filter(e=>e.raid&&e.latch).length}`,`Escort: freighter ${Math.max(0,Math.round(s.hp))}% · dock in ~${Math.ceil(left)}s`),W/2,mob?132:112);
+  c.fillText(L(`호위: 화물선 HP ${Math.max(0,Math.round(s.hp))}% · 도킹까지 약 ${Math.ceil(left)}초 · 달라붙은 약탈자 ${r.foes.filter(e=>e.raid&&e.latch).length}`,`Escort: freighter ${Math.max(0,Math.round(s.hp))}% · dock in ~${Math.ceil(left)}s`),W/2,hudLane(22)+17);
   edgeMark(s,'#ffb347','📡');c.restore()}
 function edgeMark(tg,col,txt){const r=R,vz=VZ||1,dx=tg.x-r.p.x,dy=tg.y-r.p.y;if(Math.abs(dx)*vz<W/2-30&&Math.abs(dy)*vz<H/2-30)return;const a=Math.atan2(dy,dx),ex=cl(W/2+Math.cos(a)*(W/2-34),30,W-30),ey=cl(H/2+Math.sin(a)*(H/2-34),30,H-30);
   c.save();c.translate(ex,ey);c.globalAlpha=.6+.35*Math.sin(r.t*5);c.fillStyle=col;c.beginPath();c.arc(0,0,15,0,T);c.fill();c.rotate(a);c.beginPath();c.moveTo(22,0);c.lineTo(14,-6);c.lineTo(14,6);c.closePath();c.fill();c.rotate(-a);c.globalAlpha=1;c.fillStyle='#061226';c.font='bold 13px system-ui';c.textAlign='center';c.fillText(txt,0,5);c.restore()}
