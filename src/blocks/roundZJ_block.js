@@ -20,5 +20,5 @@ function zjGuide(tab='vid',i=0){zjStop();modal(L('플레이 가이드','How to p
   button(row,L('닫기','Close'),()=>{zjStop();close()},'primary')}
 try{$('dlg').addEventListener('close',zjStop)}catch{}
 {const base=home;home=function(...a){const res=base(...a);try{const nav=$('home').querySelector('#launch');if(nav&&!nav.querySelector('.zjg')){
-  const b=button(nav,`<span class="tic">🎬</span><span class="tt"><b>${L('가이드 영상','Guide video')}</b><small><i class="sep"> · </i>${L('처음이라면 1분 영상 · 사진 가이드','new here? 1-min video · picture guide')}</small></span>`,()=>zjGuide('vid'),'zjg z6t hot');
+  const b=button(nav,`<span class="tic">🎬</span><span class="tt"><b>${L('가이드 영상','Guide video')}</b><small><i class="sep"> · </i>${L('1분 영상 · 사진 안내','1-min video · pictures')}</small></span>`,()=>zjGuide('vid'),'zjg z6t hot');
   const first=nav.querySelector('.z6t');if(first&&first!==b)first.before(b)}}catch(e){console.error(e)}return res}}
