@@ -49,7 +49,7 @@ flowchart LR
 
 | Realm (Onyx testnet) | What it does | Live |
 |---|---|---|
-| [`.../evolution`](https://onyx.testnets.gno.land/r/g18c4h2v6pa78pqk2kyvcrm633lty2fxddem4mz6/evolution) | Evolution rule check. The game reads it through a public RPC query before it allows the first blueprint evolution. | ✅ deployed |
+| [`.../evolution`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution) | Evolution rule check (pure function, no admin, no state). The game reads it through a public RPC query before it allows the first blueprint evolution. | ⏳ moving to the clean deployer key; the earlier copy at [`g18c4h…/evolution`](https://onyx.testnets.gno.land/r/g18c4h2v6pa78pqk2kyvcrm633lty2fxddem4mz6/evolution) stays live and the game switches automatically |
 | [`.../gnomeshop`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop) | Account shop: test-GNOT deposit/withdraw, special ship purchase (`Buy`, `Owns`), revive tokens, attendance, and **wallet save** (`Save` / `SaveOf`, each address stores its own save). 1 G = 1,000,000 ugnot. | ✅ deployed · deposit and purchase tested on-chain |
 | [`.../riftrank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank) | Leaderboard v2: runs opened on-chain (`StartRun`), results checked against chain time (`Submit`), best run per wallet (`Top`, `RankOf`). | see in-game ⛓ tab |
 | [`.../riftreward`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward) | Testnet reward pool: `StartRun` → `Claim` (capped by chain time, per-run cap, per-wallet weekly cap, global weekly pool) → `Withdraw` test GNOT above a threshold. Testnet GNOT only, no cash value. | ✅ deployed · pool funded with 150 test GNOT |

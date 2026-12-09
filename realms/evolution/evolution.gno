@@ -16,7 +16,7 @@ func result(weaponLevel int, accessoryLevel int) string {
 }
 
 func Render(path string) string {
-	return "# GNOME SURVIVAL - Evolution Lab\n\n" +
+	return "# Rift Runner - Evolution Lab\n\n" +
 		"* Pulsar Lance Lv10 + Prism Lens Lv7: " + result(10, 7) + "\n" +
 		"* Pulsar Lance Lv10 + Prism Lens Lv8: " + result(10, 8) + "\n"
 }
