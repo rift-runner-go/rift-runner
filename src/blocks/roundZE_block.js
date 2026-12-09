@@ -37,16 +37,18 @@ setInterval(()=>{try{if(mode==='home')zeAcctPaint()}catch{}},2000);
 @media (max-width:640px){#gtop,#otop{padding:6px 9px!important;font-size:12px!important}}`;document.head.append(st)}
 /* ---------- 비콘 임무: 큰 안내 · 카운트다운 · 완료 감탄 ---------- */
 let zeTick=-1;
-function zeQuestPanel(r,b){const q=b.q,p=r.p,mob=isMob(),d=Math.hypot(p.x-b.x,p.y-b.y);let big='',sub='',warn=false,num=null,k=cl(q.need?q.have/q.need:0,0,1);
+function zeQuestPanel(r,b){const q=b.q,p=r.p,mob=isMob(),d=Math.hypot(p.x-b.x,p.y-b.y);let big='',sub='',warn=false,num=null,k2=null,k=cl(q.need?q.have/q.need:0,0,1);
   const left=Math.max(0,Math.ceil(q.need-q.have));
   if(q.tp==='hold'){const inn=d<180;num=left;if(inn){big=L('📡 신호 유지 중','📡 Holding the signal');sub=L('원 안에 그대로 있으면 점화됩니다','Stay inside the ring to light it')}else{warn=true;big=L('⚠ 빛나는 원 안으로!','⚠ Get inside the glowing ring!');sub=L('원 밖에서는 카운트가 멈춰요','The countdown pauses outside')}}
   else if(q.tp==='defend'){num=left;big=L('🛡 비콘을 지키세요','🛡 Defend the beacon');const hp=Math.max(0,Math.round(q.bhp));warn=hp<40;sub=L(`비콘 내구도 ${hp}% · 비콘에 붙는 적을 먼저 처치`,`Beacon integrity ${hp}% · kill the enemies on it first`)}
   else if(q.tp==='pylons'){const y=q.pyl.filter(o=>!o.on).sort((a,o)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(o.x-p.x,o.y-p.y))[0];if(y&&Math.hypot(y.x-p.x,y.y-p.y)<70){big=L(`⚡ 중계탑 가동 중… ${Math.round(y.p/2.5*100)}%`,`⚡ Powering relay… ${Math.round(y.p/2.5*100)}%`);sub=L('그대로 머무르세요','Stay on it')}else{big=L(`⌖ 중계탑 ${q.have}/3 가동`,`⌖ Relays ${q.have}/3 online`);sub=L('화살표의 중계탑 위에 잠깐 멈춰 있으세요','Hover over the relay the arrow points to')}}
+  else if(q.tp==='dark'){const k=Math.round((q.k||0)*100),left=Math.max(0,Math.ceil(q.lim-(r.t-q.t0)));num=left;warn=left<=10;big=L(`📡 신호 세기 ${k}% ${q.trend>0?'▲':q.trend<0?'▼':'■'}`,`📡 Signal ${k}% ${q.trend>0?'▲':q.trend<0?'▼':'■'}`);k2=q.k||0;sub=q.trend>0?L('강해지고 있어요 · 이 방향 그대로!','Getting stronger · keep going!'):q.trend<0?L('약해지고 있어요 · 방향을 바꿔 보세요','Getting weaker · try another way'):L('움직여서 신호가 강해지는 쪽을 찾으세요','Move to find where it gets stronger')}
   else if(q.tp==='meteor'){const hp=Math.max(0,Math.round(q.bhp));warn=hp<40;big=L(`☄ 운석 요격 ${q.have}/${q.need}`,`☄ Meteors ${q.have}/${q.need}`);sub=L(`비콘 내구도 ${hp}% · 닿기 전에 부수세요`,`Beacon ${hp}% · smash them before impact`)}
   else if(q.tp==='cells'){big=L(`⚡ 에너지 전지 ${q.have}/3`,`⚡ Power cells ${q.have}/3`);sub=L('화살표를 따라가 전지를 주우세요','Follow the arrow and pick them up')}
   else if(q.tp==='marked'){big=L(`◆ 표적 ${q.have}/${q.need} 처치`,`◆ Hunters ${q.have}/${q.need} down`);sub=L('분홍 화살표의 표적을 쫓아 처치','Chase the pink-arrow target')}
   else if(q.tp==='chase'){big=L(`✦ 드론 포획 ${q.have}/3`,`✦ Drone caught ${q.have}/3`);sub=L('도망치는 드론에 몸으로 닿으세요','Touch the fleeing drone')}
   else if(q.tp==='guard'){const hp=q.g&&q.g.hp>0?Math.ceil(100*q.g.hp/q.g.max):0;k=1-hp/100;big=L(`☠ 수호체 처치 · 체력 ${hp}%`,`☠ Defeat the warden · HP ${hp}%`);sub=L('쓰러뜨리면 비콘이 점화됩니다','Defeat it to light the beacon')}
+  if(k2!=null)k=k2;
   /* 마지막 5초 째깍 */
   if(num!=null&&!warn){if(num<=5&&num>0&&num!==zeTick){zeTick=num;try{zplay('click',.45,.2)}catch{}}}else zeTick=-1;
   const fs=mob?17:22,y0=hudLane(mob?62:76);c.save();c.textAlign='center';
