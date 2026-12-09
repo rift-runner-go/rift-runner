@@ -1,10 +1,10 @@
-# GNOME SURVIVAL: Rift Runner
+# Rift Runner
 
 **Play now:** https://modudao2025-maker.github.io/gnome-survival/ (desktop and mobile browsers, Korean / English)
 
-**Demo video (2 min 32 s, English narration + Korean/English subtitles):** https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/f0ead0a0-d0c2-4500-8dbb-8bb5dec82e59.mp4
+**Demo video (2 min 32 s, English narration + Korean/English subtitles):** https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/d5e81023-c8a1-4037-8265-a0780a59aa87.mp4
 
-**How-to-play guide (1 min 14 s):** https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/efd2b471-97cd-4df2-89e0-d4435267e239.mp4 · picture guide (PDF, 11 pages): https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/8cc44234-82ba-4bd9-8636-9f495c56b377.pdf · also in the game: **🎬 Guide video** on the home screen
+**How-to-play guide (1 min 14 s):** https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/3d2a4c54-f593-4e61-bf73-86fb9ace93a5.mp4 · picture guide (PDF, 11 pages): https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/7587a784-52d7-48a0-887c-23e09411a276.pdf · also in the game: **🎬 Guide video** on the home screen
 
 A rift has torn open across space, and the Hollow Legion is pouring through. You are the last **Rift Runner** of the gnome fleet. Survive the swarm, evolve your weapons, follow the beacon route, take down the system boss at 13:00, and hold out until the Terminators arrive at 20:00.
 
@@ -34,7 +34,7 @@ Gno.land runs the parts of the game where **trust matters**: evolution rules, th
 
 ```mermaid
 flowchart LR
-  P[Player · browser] -->|play, no wallet needed| G[GNOME SURVIVAL<br/>HTML5 canvas]
+  P[Player · browser] -->|play, no wallet needed| G[Rift Runner<br/>HTML5 canvas]
   G -->|public RPC query| E[(evolution realm<br/>evolution rules)]
   G -->|Adena wallet tx| S[(gnomeshop realm<br/>deposit · buy · revive · Save)]
   G -->|Adena wallet tx| R[(gnomerank realm<br/>best run per wallet)]
@@ -89,7 +89,7 @@ flowchart LR
 
 ### 한국어 요약
 
-**GNOME SURVIVAL: 리프트 러너**는 우주에 열린 대균열에서 쏟아지는 공허 군단을 막아내는 노움 비행단의 마지막 조종사 이야기입니다. 브라우저와 휴대폰에서 바로 플레이할 수 있습니다.
+**Rift Runner: 리프트 러너**는 우주에 열린 대균열에서 쏟아지는 공허 군단을 막아내는 노움 비행단의 마지막 조종사 이야기입니다. 브라우저와 휴대폰에서 바로 플레이할 수 있습니다.
 
 - **플레이:** 이동만 하면 무기는 자동 발사됩니다. 비콘 항로와 무작위 과제, 1분마다 대군 몰아치기, 5분마다 단계 고조, 3·7·11분 균열의 계약, 골드 러너 추격, 13분 성계 보스, 20분 터미네이터까지 이어집니다.
 - **미니게임·사운드:** 레이스·운석·테트리스가 스테이지마다 코스·참가자·규칙이 바뀝니다. 배경음 15곡(MakeSong), 효과음 84종(ElevenLabs).
