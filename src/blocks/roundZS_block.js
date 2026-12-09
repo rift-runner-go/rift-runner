@@ -3,7 +3,7 @@
    세이브 파일: 내보낼 때 지갑 주소 + 구글 계정 + PIN으로 잠금(PBKDF2-SHA256 → AES-GCM).
    불러올 때 같은 지갑이 연결돼 있고, 같은 구글 계정이고, PIN이 맞아야만 열림. 잠기지 않은 예전 파일은 불러오지 않음.
    (랭킹 보드는 원래 새 프로필로만 뛰고 리플레이로 검증하므로, 세이브를 공유해도 랭킹에는 영향이 없음) */
-const ZS_NAMES=[[/^랭크 균열$|^Ranked Rift$/,'랭킹 보드','Leaderboard','플레이어 랭킹','player rankings'],[/^훈련$|^Training$/,'테스트 비행','Test flight',null,null],[/^오늘의 균열$|^Daily Rift$/,'오늘의 도전','Daily challenge',null,null],[/^균열 도감$|^Rift Codex$/,'계약 컬렉션','Pact collection',null,null]];
+const ZS_NAMES=[[/^랭크 균열$|^Ranked Rift$/,'랭킹 보드','Leaderboard','플레이어 랭킹','player rankings'],[/^훈련$|^Training$/,'테스트 비행','Test flight',null,null],[/^오늘의 균열$|^Daily Rift$/,'오늘의 도전','Daily challenge',null,null],[/^균열 도감$|^Rift Codex$|^계약 컬렉션$/,'악마와의 계약',"Devil's Pacts",null,null]];
 function zsRename(){try{for(const b of document.querySelectorAll('#launch button')){const t=b.querySelector('.tt b')||b.querySelector('b');if(!t)continue;const s=t.textContent.trim();for(const [re,ko,en,sko,sen] of ZS_NAMES){if(re.test(s)){t.textContent=L(ko,en);if(sko){const sm=b.querySelector('.tt small');if(sm)sm.innerHTML=`<i class="sep"> · </i>${L(sko,sen)}`}}}
     if(/^(세이브 불러오기|Import save)/.test(b.textContent.trim())&&!b.dataset.zs){b.dataset.zs=1;b.onclick=e=>{e.preventDefault();zsImport()}}
     if(/^(세이브 내보내기|Export save)/.test(b.textContent.trim())&&!b.dataset.zs){b.dataset.zs=1;b.onclick=e=>{e.preventDefault();zsExport()}}}
