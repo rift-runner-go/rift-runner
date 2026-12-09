@@ -1,0 +1,36 @@
+/* ===== ZT: 게임패드(블루투스/USB) 지원 — TV·미니PC에서 패드로 플레이 =====
+   왼쪽 스틱 / 방향키: 이동 · 메뉴에서는 버튼 사이 이동
+   A(✕): 선택 · B(○): 닫기/뒤로 · START: 일시정지 · 홈 화면에서 A를 누르면 출격 버튼으로 이동 */
+const GPD={on:false,own:false,prev:[],rep:0,dirT:0,name:''};
+{const s=document.createElement('style');s.textContent=`.gpfocus{outline:3px solid #ffd76a!important;outline-offset:2px;box-shadow:0 0 18px #ffd76aaa!important}#gpToast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#101a3a;border:1px solid #ffd76a;color:#ffe9a8;padding:8px 14px;border-radius:10px;z-index:99999;font:600 14px sans-serif;pointer-events:none;transition:opacity .4s}`;document.head.append(s)}
+function gpToast(t){let e=$('gpToast');if(!e){e=document.createElement('div');e.id='gpToast';document.body.append(e)}e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2600)}
+addEventListener('gamepadconnected',e=>{GPD.on=true;GPD.name=e.gamepad.id||'';gpToast(L('🎮 게임패드 연결됨 · 스틱 이동 · A 선택 · B 뒤로 · START 일시정지','🎮 Gamepad connected · stick move · A select · B back · START pause'))});
+addEventListener('gamepaddisconnected',()=>{GPD.on=false;if(GPD.own){joy.on=false;joy.m=0;GPD.own=false}for(const k of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])keys.delete(k);gpToast(L('🎮 게임패드 연결이 끊겼어요','🎮 Gamepad disconnected'))});
+function gpPad(){try{const ps=navigator.getGamepads?navigator.getGamepads():[];for(const p of ps)if(p&&p.connected)return p}catch{}return null}
+function gpCands(){const d=$('dlg'),root=d&&d.open?d:document;return [...root.querySelectorAll('button,a[href],input[type=checkbox],select')].filter(b=>!b.disabled&&b.offsetParent&&b.getBoundingClientRect().width>4&&getComputedStyle(b).visibility!=='hidden')}
+function gpFocus(el){for(const x of document.querySelectorAll('.gpfocus'))x.classList.remove('gpfocus');if(!el)return;el.classList.add('gpfocus');try{el.focus({preventScroll:true})}catch{}el.scrollIntoView({block:'nearest',inline:'nearest'})}
+function gpCur(){const c=gpCands(),f=document.querySelector('.gpfocus');return c.includes(f)?f:null}
+function gpMove(dx,dy){const c=gpCands();if(!c.length)return;const cur=gpCur();if(!cur){const go=c.find(b=>b.matches('.lgo,.primary,.go'))||c[0];gpFocus(go);return}
+  const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+  for(const b of c){if(b===cur)continue;const r=b.getBoundingClientRect(),bx=r.left+r.width/2,by=r.top+r.height/2,vx=bx-ax,vy=by-ay,along=vx*dx+vy*dy;if(along<=4)continue;const side=Math.abs(vx*dy-vy*dx),sc=along+side*2.2;if(sc<bs){bs=sc;best=b}}
+  if(best)gpFocus(best)}
+function gpPress(i,p){return p.buttons[i]&&p.buttons[i].pressed}
+function gpEdge(i,p){const now=gpPress(i,p),was=GPD.prev[i];return now&&!was}
+function gpKey(code){try{const ev=new KeyboardEvent('keydown',{code,key:code==='KeyP'?'p':'Escape',bubbles:true});document.dispatchEvent(ev);window.dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}))}catch{}}
+function gpLoop(t){requestAnimationFrame(gpLoop);const p=gpPad();if(!p){return}
+  if(!GPD.on){GPD.on=true;GPD.name=p.id}
+  const ax=p.axes[0]||0,ay=p.axes[1]||0,dz=.22,du=gpPress(12,p),dd=gpPress(13,p),dl=gpPress(14,p),dr=gpPress(15,p);
+  let sx=Math.abs(ax)>dz?ax:0,sy=Math.abs(ay)>dz?ay:0;if(dl)sx=-1;if(dr)sx=1;if(du)sy=-1;if(dd)sy=1;
+  const playing=mode==='play'&&!($('dlg')&&$('dlg').open);
+  if(playing){/* 이동: 터치 조이스틱과 같은 값으로 넣어서 리플레이 기록도 그대로 됨 */
+    if(sx||sy){const m=Math.min(1,Math.hypot(sx,sy));joy.on=true;joy.x=sx/(Math.hypot(sx,sy)||1)*60*m;joy.y=sy/(Math.hypot(sx,sy)||1)*60*m;joy.m=60*m;GPD.own=true}
+    else if(GPD.own){joy.on=false;joy.m=0;joy.x=joy.y=0;GPD.own=false}
+    for(const x of document.querySelectorAll('.gpfocus'))x.classList.remove('gpfocus')}
+  else{if(GPD.own){joy.on=false;joy.m=0;GPD.own=false}
+    const dir=(sx||sy)?[Math.abs(sx)>=Math.abs(sy)?Math.sign(sx):0,Math.abs(sy)>Math.abs(sx)?Math.sign(sy):0]:null;
+    if(dir){if(t>GPD.dirT){gpMove(dir[0],dir[1]);GPD.dirT=t+(GPD.rep?150:320);GPD.rep=1}}else{GPD.dirT=0;GPD.rep=0}
+    if(gpEdge(0,p)){const f=gpCur();if(f)f.click();else gpMove(0,1)}}
+  if(gpEdge(1,p)){const d=$('dlg');if(d&&d.open){const c=gpCands(),bk=c.find(b=>/닫기|Close|취소|Cancel|뒤로|Back|계속|Resume/.test(b.textContent));if(bk)bk.click();else gpKey('Escape')}}
+  if(gpEdge(9,p)||gpEdge(8,p)){if(mode==='play'&&!($('dlg')&&$('dlg').open)){try{pause()}catch{}}else{const c=gpCands(),r=c.find(b=>/계속|Resume|이어|Continue/.test(b.textContent));if(r)r.click()}}
+  GPD.prev=p.buttons.map(b=>b.pressed)}
+requestAnimationFrame(gpLoop);
