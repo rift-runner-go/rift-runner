@@ -43,7 +43,7 @@ else:
   'g_mini':[("⑥ 미니게임 초대가 오면 참가는 선택","6. Mini-game invites are optional — Play or keep fighting"),("고르는 동안 전투 시간은 멈춥니다","The battle clock pauses while you choose")],
   'g_wallet':[("⑦ 지갑 연결: Adena(Onyx 테스트넷) → G = 테스트 GNOT","7. Connect wallet: Adena on Onyx testnet — G becomes test GNOT"),("구글 연결은 지갑과 짝을 지어 백업용으로 씁니다","Link Google pairs with your wallet for backup")],
   'g_phone':[("⑧ 휴대폰: PC 지갑으로 한 번 연결하면 폰에서도 플레이","8. Phone: link it once from your PC wallet, then play on the phone"),("PC에서 QR을 만들어 폰 카메라로 찍으세요","Make a QR on the PC and scan it with the phone")],
-  'g_chain':[("⑨ ⛓ 온체인 탭에서 realm 상태를 직접 확인","9. Open the ⛓ On-chain tab to check each realm live")],
+  'g_chain':[("⑨ 온체인 탭에서 realm 상태를 직접 확인","9. Open the On-chain tab to check each realm live")],
   'g_save':[("⑩ 세이브는 JSON으로 내보내기·가져오기","10. Export or import your save as JSON anytime")],
   'end':[("{\\fs32}지금 플레이 · modudao2025-maker.github.io/gnome-survival","Testnet only · test GNOT and in-game gold have no cash value")],
   }

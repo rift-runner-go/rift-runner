@@ -40,3 +40,4 @@ S.g_chain={setup(){D.hl(null);try{close()}catch{}mode='home';UIS.open=true;UIS.t
 S.g_save={setup(){D.hl(null);toHome();const b=btnTxt(/Export save|세이브 내보내기/);D.sy=topOf(b)-120;D.hl(b)},frame(i){scrollTo(0,D.sy,i,5,50);if(i===80)D.hl(btnTxt(/Import save|세이브 가져오기/))}};
 })();
 ;D.S.g_route=D.S.route;
+;(()=>{const S=D.S,f0=S.boss.frame,s0=S.boss.setup;S.boss.setup=function(){D.bb=0;return s0.apply(this,arguments)};S.boss.frame=function(i,n){try{const b=R&&R.foes.find(e=>e.b);if(b&&!D.bb){D.bb=1;b.hp=b.max=b.max*10}}catch{}return f0.call(this,i,n)}})();
