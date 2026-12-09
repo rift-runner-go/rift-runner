@@ -26,6 +26,9 @@ const VR_THEMES=[
  {ko:'흑요석 왕좌 결승전',en:'Obsidian Throne Grand Prix',A:280,a:1000,B:140,b:380,w:215,nar:[[1800,2600,50],[4600,5600,60],[8000,9200,55],[11600,12600,60]],bg:['#120a18','#030205'],trk:['34,24,40','50,36,60'],lane:'255,215,120',mix:[.2,.42,.6,.7,.82],per:1.5,sway:60,
   rc:[['흑요석 기사','Obsidian knight','u9_17',.96,1.11],['왕좌 촉수','Throne tendril','u9_45',.94,1.1],['공허 해파리','Void jelly','u9_08',.93,1.1],['왕의 그림자','King\'s shadow','u9_04',.97,1.12]]}];
 let VRT=VR_THEMES[0];
+/* 스테이지별 미니게임 배경 그림 (Higgsfield Nano Banana) — 못 불러오면 예전 배경 */
+const MGBG_URL=['https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/612436a1-d849-4662-adc7-07300ecd895b.webp','https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/4066d4c9-e065-4159-9c1f-5ecfa34de91f.webp','https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/69a67b4d-78a9-4431-b8e7-6234133b83e6.webp','https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/3991a76e-ef9b-4e2d-becb-f9ba45a4b238.webp','https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/14b282b1-b7e1-41b2-bc16-d4edd573e9de.webp','https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/30419487-295b-41b7-bad0-121ee4bdf277.webp'],MGBG={};
+function mgBg(s){const u=MGBG_URL[s];if(!u)return null;let im=MGBG[s];if(!im){im=new Image();im.crossOrigin='anonymous';im.onerror=()=>{im.bad=1};im.src=u;MGBG[s]=im}return im.complete&&im.naturalWidth&&!im.bad?im:null}
 const vrStage=()=>{try{return ((R&&R.stage!=null?R.stage:(P.stage||0))%6+6)%6}catch{return 0}};
 const vrCx=y=>Math.sin(y/VRT.a)*VRT.A+Math.sin(y/VRT.b+1.3)*VRT.B,vrHw=y=>{const u=-y;let w=VRT.w+60*Math.sin(u/900);for(const [a,b,d] of VRT.nar)if(u>a&&u<b)w-=d;return w};
 function vrSpr(x,n,px,py,size,rot=0,al=1){const im=RS.get(n);if(!im)return false;const s=size/Math.max(im.width,im.height);x.save();x.globalAlpha*=al;x.translate(px,py);if(rot)x.rotate(rot);x.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s);x.restore();return true}
@@ -98,7 +101,7 @@ function vrDraw(st){const x=MM.ctx,Wd=MM.W,Hd=MM.H,ob=st.ob,mob=mmMobile(),me=st
   const cam=st.cam;cam.y+=(me.y-cam.y)*.3;cam.x+=((me.x*.6+vrCx(me.y-200)*.4)-cam.x)*.08;const T0=st.t;
   /* 배경: 깊은 우주 + 시차 별 */
   const bg=x.createLinearGradient(0,0,0,Hd);bg.addColorStop(0,VRT.bg[0]);bg.addColorStop(1,VRT.bg[1]);x.fillStyle=bg;x.fillRect(0,0,Wd,Hd);
-  const hb=ART2_IMG.bg3&&(ART2_IMG.bg3.hfbg2||ART2_IMG.bg3.hfbg0);if(hb){const sc=Wd/hb.width*1.2,hh=hb.height*sc,oy=((-cam.y*.08)%hh+hh)%hh;x.globalAlpha=.45;for(let k=-1;k<2;k++)x.drawImage(hb,-Wd*.1,oy+k*hh-hh*.0,hb.width*sc,hh);x.globalAlpha=1}
+  const mb=mgBg(vrStage()),hb=mb||ART2_IMG.bg3&&(ART2_IMG.bg3.hfbg2||ART2_IMG.bg3.hfbg0);if(hb){const sc=Math.max(Wd/hb.width*1.2,Hd/hb.height*.6),ww=hb.width*sc,hh=hb.height*sc,base=-cam.y*.08,ox=(Wd-ww)/2;x.globalAlpha=mb?.6:.45;for(let t=Math.floor((base-Hd)/hh)-1;t<=Math.ceil(base/hh)+1;t++){const y=base-t*hh;if(y>Hd||y+hh<0)continue;if(t&1){x.save();x.translate(0,y+hh);x.scale(1,-1);x.drawImage(hb,ox,0,ww,hh);x.restore()}else x.drawImage(hb,ox,y,ww,hh)}x.globalAlpha=1}
   for(const [n,par,sz,al] of [[90,.25,1.5,.5],[50,.55,2.2,.8]]){x.fillStyle=`rgba(200,225,255,${al})`;for(let i=0;i<n;i++){const sx=(i*373.7)%Wd,sy=(((i*211.3)-cam.y*par)%Hd+Hd)%Hd;x.fillRect(sx,sy,sz,sz)}}
   x.save();x.translate(Wd/2,Hd*.70);x.scale(z,z);x.translate(-cam.x,-cam.y);
   const top=cam.y-Hd*.72/z-60,bot=cam.y+Hd*.32/z+60,step=24;
