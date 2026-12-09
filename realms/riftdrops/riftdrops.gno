@@ -97,7 +97,7 @@ var (
 )
 
 func init() {
-	admin = runtime.OriginCaller().String()
+	admin = unsafe.OriginCaller().String()
 }
 
 func isAdmin(a string) bool { return a != "" && a == admin }

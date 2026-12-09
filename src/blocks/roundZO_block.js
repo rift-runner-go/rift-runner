@@ -1,0 +1,63 @@
+/* ===== ZO: 커뮤니티 드랍 — 관리자가 realm에서 정한 한정 보상(예: 치킨 기프티콘)만 게임에 떨어짐 =====
+   - 전체 수량·1인 1개는 riftdrops realm이 판정. 다 나가면 게임에서도 더 이상 떨어지지 않음.
+   - 관리자 화면: ?admin=1 (관리자 지갑으로 연결해야 버튼이 동작, realm이 관리자만 허용).
+   - G는 게임 잔액 · 출금 함수 없음. 관리자가 출금을 열고 자기 지갑에서 보내 줄 때만 지급. */
+const DR_REALM='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops';
+let DR={live:false,list:[],act:null,mine:{}};
+async function drQ(expr,ms=9000){return await rpcGet('vm/qeval',`${DR_REALM}.${expr}`,ms)}
+const drStr=raw=>{const t=String(raw).trim();if(/^\(\s*string\)$/.test(t))return '';const m=/^\("([\s\S]*)" string\)$/.exec(t);return m?JSON.parse('"'+m[1]+'"'):''};
+const drBool=raw=>/^\(true/.test(String(raw).trim());
+async function drTx(func,args,send=''){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if(acct.chain==='gnoland-1')throw Error('MAINNET');
+  const r=await adena.DoContract({messages:[{type:'/vm.m_call',value:{caller:acct.addr,send,pkg_path:DR_REALM,func,args}}],gasFee:1000000,gasWanted:30000000});
+  if(!r||r.status!=='success')throw Error(r&&/REJECT/i.test((r.type||'')+(r.message||''))?'REJECTED':(r&&(r.message||r.type))||'TX_FAILED');return r}
+function drParse(txt){return txt.trim()?txt.trim().split('\n').map(l=>{const[id,name,sup,cl,ch,on]=l.split('|');return{id,name,supply:+sup,claimed:+cl,chance:+ch,active:on==='1'}}):[]}
+const drLocalHas=id=>{try{return localStorage.getItem('gnome.rift.drop.'+id)==='1'}catch{return false}};
+async function drLoad(){try{DR.list=drParse(drStr(await drQ('Drops()')));DR.live=true;DR.act=DR.list.find(d=>d.active&&d.claimed<d.supply)||null;
+    if(DR.act&&acct.addr){DR.mine[DR.act.id]=drBool(await drQ(`Has(${qs(DR.act.id)},${qs(acct.addr)})`))}
+    if(typeof chickenLeft!=='undefined'&&DR.act)chickenLeft=DR.act.supply-DR.act.claimed}catch{DR.live=false}}
+setTimeout(drLoad,1800);setInterval(()=>{if(mode!=='play')drLoad()},60000);
+/* 드랍 판정: realm이 살아 있으면 관리자가 정한 드랍만, 다 나갔거나 이미 받은 사람이면 안 떨어짐 */
+const drCanDrop=()=>{if(!R||R.chicken||R.chickenDrop||drill||(window.RR&&RR.on))return false;if(!DR.live)return null;const d=DR.act;if(!d)return false;if(DR.mine[d.id]||drLocalHas(d.id))return false;return true};
+{const g0=gDrops,r0=rareDrop;
+  gDrops=function(e,boss){const ok=drCanDrop();if(ok===null)return g0(e,boss);if(boss){for(let i=0;i<3;i++)drop(e.x+(i-1)*14,e.y+8,7)}else drop(e.x+10,e.y,7);
+    if(ok){const p=DR.act.chance/1e6*(boss?500:e.m?60:1);if(Math.random()<Math.min(.5,p)){R.chickenDrop=true;drop(e.x-10,e.y,8)}}};
+  rareDrop=function(e){const ok=drCanDrop();if(ok===null)return r0(e);if(Math.random()<.0015)drop(e.x+10,e.y,7);if(ok&&Math.random()<DR.act.chance/1e6){R.chickenDrop=true;drop(e.x-10,e.y,8)}}}
+{const p0=chickenPick;chickenPick=function(){p0();if(DR.live&&DR.act&&R){R.dropId=DR.act.id;R.notice=L(`${DR.act.name} 발견! 결과 화면에서 수령`,`${DR.act.name} found! Claim it on the result screen`)}}}
+{const c0=chickenClaimUI;chickenClaimUI=function(d){if(!DR.live||!R||!R.dropId)return c0(d);const it=DR.list.find(x=>x.id===R.dropId)||DR.act;const box=document.createElement('div');box.className='gnobox';d.append(box);
+  const draw=msg=>{box.innerHTML=`<b>🍗 ${gwEsc(it.name)} ${L('발견','found')}</b> · ${L(`남은 수량 ${it.supply-it.claimed}/${it.supply} · 1인 1개`,`${it.supply-it.claimed}/${it.supply} left · one per person`)}<br><small>${L('수량과 1인 1개 규칙은 realm(체인)이 판정합니다. 실제 전달은 커뮤니티 관리자가 확인 후 진행해요.','Supply and one-per-person are enforced by the realm. The community admin checks claims before sending the reward.')}</small><p>${msg||''}</p>`;
+    if(R.chickenClaimed)return;
+    if(!acct.addr){button(box,L('지갑 연결하고 수령하기','Connect a wallet to claim'),()=>{try{gwPick()}catch{walletConnect(false)}});return}
+    const c=button(box,L('수령하기','Claim'),async()=>{c.disabled=true;draw(L('지갑 승인 대기…','Waiting for the wallet…'));let msg;
+      try{await drTx('ClaimDrop',[it.id]);if(!await chainWait(async()=>drBool(await drQ(`Has(${qs(it.id)},${qs(acct.addr)})`))))throw Error('NOT_CONFIRMED');R.chickenClaimed=true;DR.mine[it.id]=true;try{localStorage.setItem('gnome.rift.drop.'+it.id,'1')}catch{}
+        msg='✅ '+L('수령 기록 완료 (체인) · 관리자가 확인 후 전달합니다. 지갑 주소를 커뮤니티에 알려 주세요.','Claim recorded on-chain · the admin will deliver after checking. Share your wallet address with the community.')}
+      catch(e){const m=String(e.message||e);msg='⚠ '+(/already claimed/.test(m)?L('이미 받은 보상이에요 (1인 1개).','Already claimed (one per person).'):/all of this drop/.test(m)?L('방금 전부 소진됐어요.','Just ran out.'):m)}
+      await drLoad();draw(msg)},'go');c.disabled=it.claimed>=it.supply};draw()}}
+/* ===== 관리자 화면 (?admin=1) ===== */
+if(new URLSearchParams(location.search).get('admin')){setTimeout(()=>drAdmin(),1500)}
+async function drAdmin(msg){const d=modal(L('🛠 커뮤니티 드랍 관리자','🛠 Community drops admin'),L('관리자 지갑으로 연결하면 한정 보상(수량·확률)을 만들고, 수령자 확인·전달 표시, G 출금 요청 지급을 할 수 있어요. 모든 규칙은 realm이 판정합니다.','Connect the admin wallet to create limited rewards (supply · chance), check claimers, mark delivery and pay G cash-out requests. The realm enforces every rule.'));
+  const pop=$('pop'),out=document.createElement('div');pop.append(out);if(msg){const p=document.createElement('p');p.innerHTML=msg;out.append(p)}
+  let adm='';try{adm=drStr(await drQ('Admin()'))}catch(e){out.append(Object.assign(document.createElement('p'),{textContent:L('riftdrops realm이 아직 배포되지 않았어요.','The riftdrops realm is not deployed yet.')}));button(pop,L('닫기','Close'),()=>close());return}
+  const me=acct.addr||'';const isA=me&&me===adm;const st=document.createElement('p');st.innerHTML=`${L('관리자','Admin')}: <code>${adm.slice(0,10)}…</code> · ${L('내 지갑','My wallet')}: ${me?`<code>${me.slice(0,10)}…</code>`:L('연결 안 됨','not connected')} ${isA?'✅':me?'⛔ '+L('관리자 아님','not admin'):''}`;out.append(st);
+  if(!me)button(out,L('지갑 연결','Connect wallet'),()=>{try{gwPick()}catch{walletConnect(false)}},'go');
+  const run=(label,fn)=>async()=>{try{await fn();await new Promise(r=>setTimeout(r,2500));drAdmin('✅ '+label)}catch(e){drAdmin('⚠ '+gwEsc(e.message||e))}};
+  await drLoad();
+  const t=document.createElement('table');t.className='rptab';t.innerHTML=`<tr><th>${L('보상','Reward')}</th><th>${L('남음','Left')}</th><th>${L('확률','Chance')}</th><th>${L('상태','On')}</th><th></th></tr>`;out.append(t);
+  for(const x of DR.list){const tr=document.createElement('tr');tr.innerHTML=`<td>${gwEsc(x.name)}<br><small>${x.id}</small></td><td>${x.supply-x.claimed}/${x.supply}</td><td>${(x.chance/1e4).toFixed(2)}%</td><td>${x.active?'ON':'OFF'}</td>`;const td=document.createElement('td');tr.append(td);t.append(tr);
+    button(td,L('수령자','Claims'),()=>drClaims(x,isA));
+    if(isA){button(td,x.active?L('끄기','Turn off'):L('켜기','Turn on'),run(L('변경됨','Updated'),()=>drTx('SetDrop',[x.id,String(x.supply),String(x.chance),x.active?'false':'true'])));
+      button(td,L('수량·확률','Edit'),()=>{const s=prompt(L('전체 수량','Total supply'),x.supply);if(s==null)return;const c=prompt(L('적 1마리당 확률 (%) — 보스는 500배, 정예는 60배','Chance per enemy kill (%) — boss ×500, elite ×60'),x.chance/1e4);if(c==null)return;run(L('변경됨','Updated'),()=>drTx('SetDrop',[x.id,String(Math.max(0,parseInt(s)||0)),String(Math.round(parseFloat(c)*1e4)||0),x.active?'true':'false']))()})}}
+  if(!DR.list.length)out.append(Object.assign(document.createElement('p'),{textContent:L('아직 만든 보상이 없어요.','No rewards yet.')}));
+  if(isA){const f=document.createElement('div');f.className='rpbar';f.innerHTML=`<b>＋ ${L('새 한정 보상','New limited reward')}</b><br><input id=drid placeholder="id (chicken_dec)" style="width:30%"> <input id=drnm placeholder="${L('이름 (치킨 기프티콘)','Name (Chicken gifticon)')}" style="width:40%"><br><input id=drsp type=number value=10 style="width:22%"> ${L('개','pcs')} · <input id=drch type=number value=0.03 step=0.01 style="width:22%"> % ${L('/ 적 1마리','/ kill')}`;out.append(f);
+    button(f,L('만들기','Create'),()=>{const id=$('drid').value.trim(),nm=$('drnm').value.trim(),sp=parseInt($('drsp').value)||0,ch=Math.round(parseFloat($('drch').value)*1e4)||0;run(L('만들었어요','Created'),()=>drTx('AddDrop',[id,nm,String(sp),String(ch)]))()},'go');
+    const g=document.createElement('div');g.className='rpbar';out.append(g);let open=false,reqs='';try{open=drBool(await drQ('CashoutOpen()'));reqs=drStr(await drQ('Requests()'))}catch{}
+    g.innerHTML=`<b>G ${L('출금','cash-out')}</b> · ${open?L('열림','open'):L('닫힘 (기본값)','closed (default)')}<br><small>${L('G는 게임 잔액이라 realm에 출금 기능이 없어요. 출금을 열면 플레이어가 요청하고, 관리자가 자기 지갑에서 정확한 금액을 보내야만 지급됩니다.','G is a game balance: the realm has no withdraw function. When open, players file requests and are paid only when the admin sends the exact amount from the admin wallet.')}</small>`;
+    button(g,open?L('출금 닫기','Close cash-out'):L('출금 열기','Open cash-out'),run(L('변경됨','Updated'),()=>drTx('SetCashout',[open?'false':'true'])));
+    for(const l of reqs.trim()?reqs.trim().split('\n'):[]){const[id,addr,ug,,paid]=l.split('|');const r=document.createElement('div');r.innerHTML=`#${id} <code>${addr.slice(0,10)}…</code> ${(ug/1e6).toFixed(3)} G ${paid==='1'?'✅':''}`;g.append(r);
+      if(paid!=='1')button(r,L('내 지갑에서 지급','Pay from my wallet'),()=>{if(confirm(L(`${(ug/1e6).toFixed(3)} 테스트 GNOT를 관리자 지갑에서 보냅니다. 계속할까요?`,`Send ${(ug/1e6).toFixed(3)} test GNOT from the admin wallet?`)))run(L('지급됨','Paid'),()=>drTx('PayCashout',[id],ug+'ugnot'))()})}}
+  button(pop,L('닫기','Close'),()=>close())}
+async function drClaims(x,isA){const d=modal(`🍗 ${x.name}`,L(`${x.claimed}/${x.supply}명 수령 · 1인 1개`,`${x.claimed}/${x.supply} claimed · one per person`));const pop=$('pop');let txt='';try{txt=drStr(await drQ(`Claims(${qs(x.id)})`))}catch{}
+  const t=document.createElement('table');t.className='rptab';pop.append(t);
+  for(const l of txt.trim()?txt.trim().split('\n'):[]){const[addr,at,dl,note]=l.split('|');const tr=document.createElement('tr');tr.innerHTML=`<td><code>${addr}</code><br><small>${new Date(+at*1000).toLocaleString()}</small></td><td>${dl==='1'?'✅ '+gwEsc(note||L('전달됨','delivered')):L('대기','pending')}</td>`;const td=document.createElement('td');tr.append(td);t.append(tr);
+    if(isA&&dl!=='1'){button(td,L('전달 완료','Delivered'),async()=>{const n=prompt(L('메모 (선택, 예: 카톡 전송)','Note (optional)'),'')||'';try{await drTx('MarkDelivered',[x.id,addr,n]);drClaims(x,isA)}catch(e){alert(e.message||e)}});
+      button(td,L('취소(수량 복구)','Revoke'),async()=>{if(!confirm(L('이 수령을 취소하고 수량을 1개 되돌릴까요?','Revoke this claim and return one to the pool?')))return;try{await drTx('Revoke',[x.id,addr]);drClaims(x,isA)}catch(e){alert(e.message||e)}})}}
+  if(!txt.trim())pop.append(Object.assign(document.createElement('p'),{textContent:L('아직 수령자가 없어요.','No claims yet.')}));button(pop,L('관리자 화면으로','Back'),()=>drAdmin())}

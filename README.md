@@ -10,6 +10,14 @@ A rift has torn open across space, and the Hollow Legion is pouring through. You
 
 Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks).
 
+> ### ⏱ 30-second summary for judges
+> - **Play with no wallet, no install** — a full survivors-style shooter (6 systems, bosses, evolutions, mini-games, 15 original tracks). Wallet only when you want trust.
+> - **Ranked Rift — replay-verified scores.** Same daily seed for everyone, fixed 60-tick simulation. The score is stored on-chain *with its full input recording*; anyone presses **Check** and the browser re-runs the run tick by tick and must land on the same time and kills. The realm itself checks the day's seed, that the run was opened on-chain, and that the claimed time fits real chain time. Realm: [`realms/riftreplay`](./realms/riftreplay) · in game: `?ranked=1`.
+> - **Community drops** — any community admin can run limited rewards (e.g. 10 chicken gifticons) from one admin page: total supply and **one per address** are enforced by the realm, so once they are gone nothing more drops. G stays a game balance with **no withdraw function**; cash-out only happens if the admin opens it and pays from the admin's own wallet. [`realms/riftdrops`](./realms/riftdrops) · [COMMUNITY.md](./COMMUNITY.md)
+> - **One-click game wallet** — create a 12-word wallet in the browser in one tap (or install Adena); phone keys can sign for a PC wallet.
+> - **Also on-chain:** free evolution rules (`evolution`), account shop + wallet saves with locked rewards (`gnomeshop2`), capped rewards (`riftreward2`), leaderboard (`riftrank3`). Onyx testnet, no cash value.
+> - **Where to look:** [`/realms`](./realms) (each with `gno test`), the **⛓ On-chain** tab in the game, demo video above.
+
 ## What the game is
 
 A survivors-style shooter built with plain HTML5 canvas and JavaScript. It needs no install and no build step.

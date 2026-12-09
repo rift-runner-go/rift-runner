@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Rift Runner: move the evolution realm to the clean deployer key, and deploy riftrank3 if it is not live yet.
+# Rift Runner: deploy evolution (clean key), riftrank3, riftreplay (ranked replays) and riftdrops (community drops) if not live yet.
+# riftdrops: the key that deploys it becomes its admin.
 # Onyx TESTNET (onyx-1) only.   Usage (WSL, inside the realms folder):   bash deploy-fix-onyx.sh gs-onyx-test
 # - gnokey asks for your key password. Never paste your recovery phrase or password anywhere else.
 set -euo pipefail
@@ -24,7 +25,9 @@ deploy(){ R=$1; PROBE=$2; PKG="gno.land/r/$ADDR/$R"
   fi; }
 deploy evolution 'CanEvolve("pulsar_lance",10,"prism_lens",8)'
 deploy riftrank3 'Count()'
+deploy riftreplay 'Today()'
+deploy riftdrops 'Admin()'
 echo "== check (10s)"; sleep 10
-for P in 'evolution.CanEvolve("pulsar_lance",10,"prism_lens",8)' 'riftrank3.Count()'; do
+for P in 'evolution.CanEvolve("pulsar_lance",10,"prism_lens",8)' 'riftrank3.Count()' 'riftreplay.Today()' 'riftdrops.Admin()'; do
   echo "   $P -> $(gnokey query vm/qeval -remote "$REMOTE" -data "gno.land/r/$ADDR/$P" 2>&1 | grep -o '(.*)' | head -1 || echo NOT callable)"; done
 echo "Done. Tell Claude: 배포했어 (send only the lines above - never passwords or recovery phrases)"
