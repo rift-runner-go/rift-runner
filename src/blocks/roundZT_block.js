@@ -19,7 +19,7 @@ function gpEdge(i,p){const now=gpPress(i,p),was=GPD.prev[i];return now&&!was}
 function gpKey(code){try{const ev=new KeyboardEvent('keydown',{code,key:code==='KeyP'?'p':'Escape',bubbles:true});document.dispatchEvent(ev);window.dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}))}catch{}}
 function gpLoop(t){requestAnimationFrame(gpLoop);const p=gpPad();if(!p){return}
   if(!GPD.on){GPD.on=true;GPD.name=p.id}
-  const ax=p.axes[0]||0,ay=p.axes[1]||0,dz=.22,du=gpPress(12,p),dd=gpPress(13,p),dl=gpPress(14,p),dr=gpPress(15,p);
+  const ax=p.axes[0]||0,ay=p.axes[1]||0,dz=.22,std=p.mapping==='standard',hx=!std&&p.axes.length>=8?p.axes[6]:0,hy=!std&&p.axes.length>=8?p.axes[7]:0,du=gpPress(12,p)||hy<-.5,dd=gpPress(13,p)||hy>.5,dl=gpPress(14,p)||hx<-.5,dr=gpPress(15,p)||hx>.5;gpDiag(p);
   let sx=Math.abs(ax)>dz?ax:0,sy=Math.abs(ay)>dz?ay:0;if(dl)sx=-1;if(dr)sx=1;if(du)sy=-1;if(dd)sy=1;
   const playing=mode==='play'&&!($('dlg')&&$('dlg').open);
   if(playing){/* 이동: 터치 조이스틱과 같은 값으로 넣어서 리플레이 기록도 그대로 됨 */
@@ -34,3 +34,9 @@ function gpLoop(t){requestAnimationFrame(gpLoop);const p=gpPad();if(!p){return}
   if(gpEdge(9,p)||gpEdge(8,p)){if(mode==='play'&&!($('dlg')&&$('dlg').open)){try{pause()}catch{}}else{const c=gpCands(),r=c.find(b=>/계속|Resume|이어|Continue/.test(b.textContent));if(r)r.click()}}
   GPD.prev=p.buttons.map(b=>b.pressed)}
 requestAnimationFrame(gpLoop);
+
+/* 패드 점검 화면: 주소 끝에 ?pad=1 — 패드 이름·방식·스틱 값·눌린 버튼을 화면 위에 표시 */
+const GPD_DIAG=/[?&]pad=1/.test(location.search);
+function gpDiag(p){if(!GPD_DIAG)return;let e=$('gpDiag');if(!e){e=document.createElement('div');e.id='gpDiag';e.style.cssText='position:fixed;left:8px;top:8px;z-index:99999;background:#000c;color:#9fffe6;font:14px monospace;padding:8px 10px;border:1px solid #9fffe6;border-radius:8px;white-space:pre;pointer-events:none';document.body.append(e)}
+  const pr=p.buttons.map((b,i)=>b.pressed?i:null).filter(x=>x!==null);e.textContent=`🎮 ${p.id.slice(0,48)}\nmapping: ${p.mapping||'(none)'}  axes: ${p.axes.length}  buttons: ${p.buttons.length}\nstick: ${(p.axes[0]||0).toFixed(2)}, ${(p.axes[1]||0).toFixed(2)}${p.axes.length>=8?`  hat: ${p.axes[6].toFixed(1)}, ${p.axes[7].toFixed(1)}`:''}\npressed: ${pr.join(' ')||'-'}  mode: ${mode}`}
+if(GPD_DIAG)setInterval(()=>{if(!gpPad()){let e=$('gpDiag');if(!e){e=document.createElement('div');e.id='gpDiag';e.style.cssText='position:fixed;left:8px;top:8px;z-index:99999;background:#000c;color:#ffb3a0;font:14px monospace;padding:8px 10px;border:1px solid #ffb3a0;border-radius:8px;pointer-events:none';document.body.append(e)}e.textContent=L('🎮 패드가 아직 안 보여요 · 패드 버튼을 아무거나 눌러 보세요','🎮 No gamepad yet · press any button on the pad')}},500);
