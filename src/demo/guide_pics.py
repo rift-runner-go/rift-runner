@@ -41,7 +41,7 @@ for k,(sc,fr,num,ko,en,dko,den) in enumerate(P):
     for ln in wrap(dko,font(30,'Bold'),1180):d.text((50,y),ln,font=font(30,'Bold'),fill=(235,245,255));y+=42
     y+=6
     for ln in wrap(den,font(24,'Regular'),1180):d.text((50,y),ln,font=font(24,'Regular'),fill=(160,190,220));y+=34
-    d.text((50,H-36),'GNOME SURVIVAL: Rift Runner · modudao2025-maker.github.io/gnome-survival',font=font(18,'Medium'),fill=(90,115,150))
+    d.text((50,H-36),'Rift Runner · modudao2025-maker.github.io/gnome-survival',font=font(18,'Medium'),fill=(90,115,150))
     p='gpics/guide_%02d.jpg'%(k+1);im.save(p,quality=88);pages.append(im)
-pages[0].save('GNOME_SURVIVAL_guide.pdf',save_all=True,append_images=pages[1:],resolution=150)
+pages[0].save('Rift_Runner_guide.pdf',save_all=True,append_images=pages[1:],resolution=150)
 print('ok',len(pages))

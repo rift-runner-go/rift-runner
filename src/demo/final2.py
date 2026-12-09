@@ -20,8 +20,12 @@ for k,(tr,a,b,off) in enumerate(SEG):
 n=len(SEG);ins+=['-i','vo/%s.mp3'%KIND];vi=n+1;edges=[0]+CUT+[999]
 names=sorted(s.keys(),key=lambda k:s[k])
 assert len(names)==len(edges)-1,(len(names),len(edges))
+nxt=vi+1
 for j,nm in enumerate(names):
-    a0=max(0,edges[j]-0.05) if j else 0;b0=edges[j+1]+0.08;st=s[nm]+0.35
+    st=s[nm]+0.35;ov='vo/%s_%s.mp3'%(KIND,nm)
+    if os.path.exists(ov):
+        ins+=['-i',ov];fl.append(f"[{nxt}:a]asetpts=PTS-STARTPTS,adelay={int(st*1000)}|{int(st*1000)}[v{j}]");nxt+=1;continue
+    a0=max(0,edges[j]-0.05) if j else 0;b0=edges[j+1]+0.08
     fl.append(f"[{vi}:a]atrim={a0:.2f}:{b0:.2f},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st={max(0,b0-a0-0.1):.2f}:d=0.1,adelay={int(st*1000)}|{int(st*1000)}[v{j}]")
 fl.append(''.join(f'[v{j}]' for j in range(len(names)))+f"amix=inputs={len(names)}:normalize=0,volume=1.35[vo]")
 fl.append(''.join(f'[a{k}]' for k in range(n))+f"amix=inputs={n}:normalize=0,volume=0.42[mu]")
@@ -29,7 +33,7 @@ fl.append(f"[mu][vo]amix=inputs=2:normalize=0,alimiter=limit=0.95,atrim=0:{T:.2f
 fl.append(f"[0:v]subtitles=subs_{KIND}.ass:fontsdir=/home/user/.fonts[vout]")
 open('af_%s.txt'%KIND,'w').write(';'.join(fl))
 subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','list_%s.txt'%KIND,'-c','copy','joined_%s.mp4'%KIND],check=True)
-out='GNOME_SURVIVAL_%s.mp4'%KIND
+out='Rift_Runner_%s.mp4'%KIND
 subprocess.run(['ffmpeg','-v','error','-y','-i','joined_%s.mp4'%KIND,*ins,'-filter_complex_script','af_%s.txt'%KIND,'-map','[vout]','-map','[aout]','-c:v','libx264','-crf','20','-preset','veryfast','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',out+'.tmp.mp4'],check=True)
 os.replace(out+'.tmp.mp4',out)
 print(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration,size','-of','csv=p=0',out],capture_output=True,text=True).stdout)

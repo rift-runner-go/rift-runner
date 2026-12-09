@@ -5,7 +5,7 @@ KIND=sys.argv[1]
 if KIND=='demo':
   SC=[('title',120),('home',180),('fight',240),('route',270),('meteor',240),('dark',270),('horde',210),('pact',180),('gold',240),('hidden',300),('evo',240),('race',210),('tetris',150),('jackpot',180),('boss',300),('result',150),('gcoin',120),('revive',150),('hangar',210),('wallet',210),('realm',240),('end',150)]
   SUB={
-  'title':[("GNOME SURVIVAL: 리프트 러너","GNOME SURVIVAL: Rift Runner — a survival shooter on Gno.land")],
+  'title':[("리프트 러너","Rift Runner — a survival shooter on Gno.land")],
   'home':[("설치 없이 브라우저에서 바로 · 지갑 없이 시작","Runs in any desktop or mobile browser — no install, no wallet to start")],
   'fight':[("이동만 하면 자동 발사 · 몬스터는 웨이브로 몰려옵니다","Just move — weapons fire on their own while monsters come in waves")],
   'route':[("GO! GO! 빛줄기를 따라 비콘으로 · 위 안내판에 임무가 뜹니다","GO! GO! Follow the light to each beacon — the task shows at the top")],
@@ -30,7 +30,7 @@ if KIND=='demo':
            ("riftrank: 체인 시간으로 기록을 검증하는 랭킹","riftrank: a leaderboard checked against chain time")],
   'end':[("{\\fs32}지금 플레이 · modudao2025-maker.github.io/gnome-survival","Built for the Gnome Tavern Hackathon · Gno.land × DoraHacks")],
   }
-  BASE='f/fight/0200.jpg';ENDB='f/evo/0200.jpg';TTL=[("GNOME SURVIVAL",64,(235,245,255),'Black'),("RIFT RUNNER",30,(255,214,110),'Bold'),("",10,(0,0,0),'Bold'),("A survivors-style shooter on Gno.land",24,(170,230,255),'Medium')]
+  BASE='f/fight/0200.jpg';ENDB='f/evo/0200.jpg';TTL=[("RIFT RUNNER",68,(235,245,255),'Black'),("",4,(0,0,0),'Bold'),("",10,(0,0,0),'Bold'),("A survivors-style shooter on Gno.land",24,(170,230,255),'Medium')]
 else:
   SC=[('title',120),('g_lang',150),('g_ship',200),('g_move',210),('g_card',180),('g_route',240),('g_mini',200),('g_wallet',210),('g_phone',210),('g_chain',200),('g_save',150),('end',150)]
   SUB={
@@ -47,7 +47,7 @@ else:
   'g_save':[("⑩ 세이브는 JSON으로 내보내기·가져오기","10. Export or import your save as JSON anytime")],
   'end':[("{\\fs32}지금 플레이 · modudao2025-maker.github.io/gnome-survival","Testnet only · test GNOT and in-game gold have no cash value")],
   }
-  BASE='f/g_move/0150.jpg';ENDB='f/g_route/0200.jpg';TTL=[("HOW TO PLAY",60,(235,245,255),'Black'),("GNOME SURVIVAL: RIFT RUNNER",28,(255,214,110),'Bold'),("",10,(0,0,0),'Bold'),("Move · Choose · Follow the beacon · Connect",24,(170,230,255),'Medium')]
+  BASE='f/g_move/0150.jpg';ENDB='f/g_route/0200.jpg';TTL=[("HOW TO PLAY",60,(235,245,255),'Black'),("RIFT RUNNER",28,(255,214,110),'Bold'),("",10,(0,0,0),'Bold'),("Move · Choose · Follow the beacon · Connect",24,(170,230,255),'Medium')]
 FPS=30;FONT=os.path.expanduser('~/.fonts/NotoSansKR.ttf')
 def font(sz,w='Bold'):
     f=ImageFont.truetype(FONT,sz)
