@@ -84,8 +84,8 @@ open('list_%s.txt'%KIND,'w').write(''.join("file '%s/%s.mp4'\n"%(SD,n) for n,_ i
 def ts(x):h=int(x//3600);m=int(x%3600//60);s=x%60;return '%d:%02d:%05.2f'%(h,m,s)
 ass=["[Script Info]","ScriptType: v4.00+","PlayResX: 1280","PlayResY: 720","WrapStyle: 2","",
 "[V4+ Styles]","Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-"Style: KO,Noto Sans KR,34,&H0080E6FF,&H00FFFFFF,&H64000000,&H64000000,1,0,0,0,100,100,0.5,0,3,8,0,2,40,40,74,1",
-"Style: EN,Noto Sans KR,27,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,1,0,0,0,100,100,0,0,3,7,0,2,40,40,26,1","",
+"Style: KO,Noto Sans KR,38,&H0080E6FF,&H00FFFFFF,&H64000000,&H64000000,1,0,0,0,100,100,0.5,0,3,8,0,2,40,40,80,1",
+"Style: EN,Noto Sans KR,30,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,1,0,0,0,100,100,0,0,3,7,0,2,40,40,26,1","",
 "[Events]","Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
 for name,n in SC:
     s0=starts[name];dur=n/FPS;L=SUB[name];seg=dur/len(L)
