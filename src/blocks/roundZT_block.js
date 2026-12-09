@@ -29,10 +29,13 @@ function gpLoop(t){requestAnimationFrame(gpLoop);const p=gpPad();if(!p){return}
   else{if(GPD.own){joy.on=false;joy.m=0;GPD.own=false}
     const dir=(sx||sy)?[Math.abs(sx)>=Math.abs(sy)?Math.sign(sx):0,Math.abs(sy)>Math.abs(sx)?Math.sign(sy):0]:null;
     if(dir){if(t>GPD.dirT){gpMove(dir[0],dir[1]);GPD.dirT=t+(GPD.rep?150:320);GPD.rep=1}}else{GPD.dirT=0;GPD.rep=0}
+    if($('dlg')&&$('dlg').open&&!gpCur()){const c=gpCands();if(c.length)gpFocus(c[0])}
     if(gpEdge(0,p)){const f=gpCur();if(f)f.click();else gpMove(0,1)}}
-  if(gpEdge(1,p)){const d=$('dlg');if(d&&d.open){const c=gpCands(),bk=c.find(b=>/닫기|Close|취소|Cancel|뒤로|Back|계속|Resume/.test(b.textContent));if(bk)bk.click();else gpKey('Escape')}}
-  if(gpEdge(9,p)||gpEdge(8,p)){if(mode==='play'&&!($('dlg')&&$('dlg').open)){try{pause()}catch{}}else{const c=gpCands(),r=c.find(b=>/계속|Resume|이어|Continue/.test(b.textContent));if(r)r.click()}}
-  GPD.prev=p.buttons.map(b=>b.pressed)}
+  if(gpEdge(1,p)){const d=$('dlg');const c=d&&d.open?gpCands():[],bk=c.find(b=>/닫기|Close|취소|Cancel|뒤로|Back|계속|Resume/.test(b.textContent));if(bk)bk.click();else gpKey('Escape')}
+  if(playing&&gpEdge(2,p)){try{grenThrow()}catch{}}
+  if(playing&&(gpEdge(3,p)||gpEdge(8,p))){try{routeMap()}catch{}}
+  if(gpEdge(9,p)){if(mode==='play'&&!($('dlg')&&$('dlg').open)){try{pause()}catch{}}else{const c=gpCands(),r=c.find(b=>/계속|Resume|이어|Continue/.test(b.textContent));if(r)r.click()}}
+  GPD.prev=p.buttons.map(b=>b.pressed);if(p.buttons.some(b=>b.pressed)||Math.abs(ax)>dz||Math.abs(ay)>dz)gpBig(true)}
 requestAnimationFrame(gpLoop);
 
 /* 패드 점검 화면: 주소 끝에 ?pad=1 — 패드 이름·방식·스틱 값·눌린 버튼을 화면 위에 표시 */
@@ -49,3 +52,17 @@ setInterval(gpSetBox,400);
 addEventListener('keydown',()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended'&&!audioHold)ac.resume().catch(()=>{});try{sfxLoad()}catch{}try{if(typeof MEL!=='undefined'&&MEL.paused&&typeof musicSync==='function'){musicRetry=0;musicWait=false;musicSync()}}catch{}}catch{}},{capture:true});
 /* 패드만 쓰는 경우: 브라우저 규칙상 패드 버튼만으로는 소리를 켤 수 없음 → 안내 */
 setInterval(()=>{try{if(gpPad()&&!P.mute&&(!ac||ac.state!=='running')&&!GPD.sndTip){GPD.sndTip=1;gpToast(L('🔈 소리를 켜려면 화면을 한 번 클릭하거나 키보드·리모컨 버튼을 한 번 눌러 주세요','🔈 To turn sound on, click the screen once or press a keyboard/remote key once'))}}catch{}},2000);
+
+/* ---- 패드 버튼 안내 + 큰 화면(TV) 모드 ---- */
+const GPD_MAP=[['A (✕)',L('선택','Select')],['B (○)',L('뒤로 / 닫기','Back / close')],['X (□)',L('💣 폭탄','💣 Grenade')],['Y (△)',L('🗺 지도','🗺 Map')],['START',L('⏸ 일시정지','⏸ Pause')],['SELECT',L('🗺 지도','🗺 Map')],[L('스틱 / 방향','Stick / D-pad'),L('이동 · 메뉴 이동','Move · menus')]];
+function gpMapHtml(){return '<table class="rptab">'+GPD_MAP.map(([k,v])=>`<tr><td><b>${k}</b></td><td>${v}</td></tr>`).join('')+'</table>'}
+function gpBigPref(){try{return localStorage.getItem('rift.tvbig')||'auto'}catch{return 'auto'}}
+function gpBig(fromPad){const pref=gpBigPref();const on=pref==='on'||(pref==='auto'&&(fromPad||document.body.classList.contains('padmode')));document.body.classList.toggle('padmode',on)}
+{const s=document.createElement('style');s.textContent=`body.padmode dialog{zoom:1.55;max-width:min(760px,62vw);max-height:62vh}body.padmode .gpfocus{outline-width:4px!important}body.padmode #gpToast{zoom:1.5}`;document.head.append(s)}
+gpBig(false);
+/* 게임이 시작될 때 패드가 있으면 버튼 안내를 잠깐 보여 줌 (한 판에 한 번) */
+setInterval(()=>{try{if(mode==='play'&&gpPad()&&R&&!R.gpTip){R.gpTip=1;gpToast(L('🎮 X 폭탄 · Y 지도 · START 일시정지 · B 뒤로','🎮 X grenade · Y map · START pause · B back'))}}catch{}},1000);
+/* 설정 칸에 버튼 표 + 큰 화면 모드 선택 */
+setInterval(()=>{try{const box=document.querySelector('#pop .gpset');if(!box||box.querySelector('.gpmap'))return;const w=document.createElement('div');w.className='gpmap';w.innerHTML=`<small>${L('패드 버튼','Pad buttons')}</small>`+gpMapHtml();box.append(w);
+  const row=document.createElement('div');row.className='zjnav';box.append(row);const lab={auto:L('큰 화면: 패드 쓰면 자동','Big UI: auto with pad'),on:L('큰 화면: 항상 켜기','Big UI: always on'),off:L('큰 화면: 끄기','Big UI: off')};const nx={auto:'on',on:'off',off:'auto'};
+  const b=button(row,'🔍 '+lab[gpBigPref()],()=>{const v=nx[gpBigPref()];try{localStorage.setItem('rift.tvbig',v)}catch{}b.textContent='🔍 '+lab[v];gpBig(!!gpPad())})}catch{}},500);
