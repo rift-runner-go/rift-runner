@@ -1,6 +1,6 @@
 # Rift Runner
 
-**Play now:** https://rift-runner-go.vercel.app/ · mirror: https://modudao2025-maker.github.io/rift-runner/ · Telegram: https://t.me/RiftRunnerGameBot (desktop and mobile browsers, Korean / English)
+**Play now:** https://rift-runner-go.vercel.app/ · mirror: https://rift-runner-go.github.io/rift-runner/ · Telegram: https://t.me/RiftRunnerGameBot (desktop and mobile browsers, Korean / English)
 
 **Demo video (2 min 32 s, English narration + Korean/English subtitles):** https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/d5e81023-c8a1-4037-8265-a0780a59aa87.mp4
 
