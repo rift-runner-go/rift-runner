@@ -351,6 +351,6 @@ rep(".025*R.lv[19]+.02*modv(5)",".025*R.lv[19]+.04*(R.lv[42]||0)+.02*modv(5)")
 rep("*(1+(r.permSpd||0))","*(1+(r.permSpd||0))*(1+.05*(r.lv[41]||0))")
 # 25) iOS: 홈 화면에 추가하면 주소창 없이 전체 화면
 html=html.replace('<meta name="viewport"','<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#050b18"><meta name="viewport"',1)
-html=html.replace('<title>GNOME SURVIVAL · Rift Patrol</title>','<title>GNOME SURVIVAL: Rift Runner</title>',1)
+html=html.replace('<title>GNOME SURVIVAL · Rift Patrol</title>','<title>Rift Runner</title>',1)
 open(OUT, 'w', encoding='utf-8').write(html)
 print('ok', len(html))

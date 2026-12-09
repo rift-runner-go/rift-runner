@@ -7,8 +7,8 @@ const STAGE_LORE=[
  ['쓰러진 노움 함대가 수정으로 굳은 묘지. 거신이 잔해를 파헤친다.','A graveyard of fallen gnome fleets turned to crystal. A titan digs through the wreckage.'],
  ['두 태양이 맞물려 타오르는 용광로. 군체의 알이 열기 속에서 깨어난다.','A forge where two suns burn together. Hive eggs hatch in the heat.'],
  ['빛조차 삼키는 공허 군단의 왕좌. 마지막 균열은 이곳에서 시작됐다.','The Hollow Legion\'s throne that swallows light. The last rift began here.']];
-const GAME_TITLE=()=>L('GNOME SURVIVAL: 리프트 러너','GNOME SURVIVAL: Rift Runner');
-function brandApply(){try{document.title=GAME_TITLE();const h=document.querySelector('main>header>h1');if(h&&!h.querySelector('.sub'))h.insertAdjacentHTML('beforeend','<span class="sub"></span>');const sb=h&&h.querySelector('.sub');if(sb)sb.textContent=L(' 리프트 러너',' Rift Runner');
+const GAME_TITLE=()=>'Rift Runner';
+function brandApply(){try{document.title=GAME_TITLE();const h=document.querySelector('main>header>h1');if(h&&!h.querySelector('.sub'))h.insertAdjacentHTML('beforeend','<span class="sub"></span>');const sb=h&&h.querySelector('.sub');if(sb)sb.textContent='';if(h&&h.firstChild&&h.firstChild.nodeType===3)h.firstChild.nodeValue='RIFT RUNNER';
   const sm=document.querySelector('main>small');if(sm&&/RIFT PATROL \/\/ SOLAR FRONT/.test(sm.textContent))sm.textContent=sm.textContent.replace('RIFT PATROL // SOLAR FRONT','RIFT RUNNER // GNOLAND FRONT');
   const ft=$('fsgoT');if(ft)ft.textContent=GAME_TITLE()}catch(err){console.error(err)}}
 {const base=lang;lang=function(...a){const res=base(...a);brandApply();return res}}

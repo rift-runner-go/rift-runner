@@ -1,6 +1,6 @@
 /* ===== ZH: 12월 9일 피드백 묶음 — 테트리스 버튼 · 비콘 안내 상단 · 비밀통로 · 체력 조정 등 ===== */
 {const st=document.createElement('style');st.textContent=`
-.gcoin{background:#000 url(./assets/gno-logo.png) center/cover no-repeat!important;color:transparent!important;font-size:0!important;overflow:hidden}
+
 .mm-btns.tt.tt3{grid-template-columns:repeat(3,68px)!important}
 .mm-btns.tt.tt3 button.wide{grid-column:span 3!important}
 @media (pointer:coarse){.mm-btns.tt.tt3{grid-template-columns:repeat(3,72px)!important}.mm-btns.tt.tt3 button{width:72px!important}.mm-btns.tt.tt3 button.wide{width:auto!important}}`;document.head.append(st)}
