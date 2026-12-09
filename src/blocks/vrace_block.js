@@ -11,18 +11,34 @@ const RS={img:null,cv:{},ok:false,
   get(n){return this.ok?this.cv[n]||null:null}};
 setTimeout(()=>RS.load(),1600);
 const VR_LEN=15000,VR_ITEMS={magnet:['🧲','자석','Magnet','앞 레이서 쪽으로 끌려가며 가속','Pulls you toward the racer ahead'],oil:['🛢','기름','Oil','뒤에 기름 → 밟으면 회전','Drops oil behind you'],missile:['🚀','미사일','Missile','앞 레이서를 추적해 격추','Homes in on the racer ahead'],boost:['⚡','부스터','Boost','1.4초 급가속','1.4 s speed burst'],shield:['🛡','방패','Shield','다음 충돌 1번 막기','Blocks the next hit']};
-const vrCx=y=>Math.sin(y/1500)*260+Math.sin(y/560+1.3)*90,vrHw=y=>{const u=-y;return 250+60*Math.sin(u/900)-(u>3600&&u<4600?70:0)-(u>7600&&u<8400?60:0)};
+/* 스테이지별 코스: 모양·폭·좁은 구간·장애물 비율·색·참가자가 모두 다르다 */
+const VR_THEMES=[
+ {ko:'유리 궤도 서킷',en:'Glass Orbit Circuit',A:260,a:1500,B:90,b:560,w:250,nar:[[3600,4600,70],[7600,8400,60]],bg:['#090a24','#03060f'],trk:['18,24,52','26,34,70'],lane:'125,255,230',mix:[.22,.40,.52,.62,.80],per:2.6,sway:0,
+  rc:[['집게 질주자','Claw sprinter','u9_06',.86,1.06],['해파리 유령','Jelly wraith','u9_08',.8,1.03],['뼈갑 돌격자','Bone rammer','u9_17',.92,1.08],['촉수 방랑자','Tentacle rover','u9_45',.82,1.04]]},
+ {ko:'이온 폭풍 협곡',en:'Ion Tempest Canyon',A:190,a:820,B:150,b:340,w:240,nar:[[2600,3300,60],[6200,7000,70],[10800,11600,60]],bg:['#1a0b33','#06030f'],trk:['30,18,58','44,26,84'],lane:'200,150,255',mix:[.14,.30,.56,.64,.82],per:1.9,sway:0,
+  rc:[['번개 해파리','Volt jelly','u9_08',.84,1.05],['폭풍 집게','Storm claw','u9_06',.88,1.07],['전류 뱀','Arc serpent','u9_41',.9,1.08],['이온 박쥐','Ion bat','u9_46',.83,1.05]]},
+ {ko:'심연의 소용돌이',en:'Abyssal Maelstrom',A:300,a:1900,B:60,b:700,w:220,nar:[[2000,3000,50],[5200,6400,60],[9000,10000,55]],bg:['#1a0610','#050105'],trk:['44,14,30','62,20,42'],lane:'255,110,150',mix:[.16,.34,.42,.66,.82],per:2.4,sway:40,
+  rc:[['심연 촉수','Abyss tendril','u9_45',.88,1.07],['눈알 군주','Eye lord','u9_04',.92,1.09],['그림자 해파리','Shade jelly','u9_08',.84,1.05],['망령 돌격자','Wraith rammer','u9_17',.86,1.06]]},
+ {ko:'수정 무덤 활주로',en:'Crystal Graveyard Strip',A:220,a:1200,B:110,b:480,w:285,nar:[[4200,5200,90],[8800,9800,95]],bg:['#06202a','#02080c'],trk:['16,40,52','24,56,72'],lane:'170,240,255',mix:[.36,.50,.58,.66,.80],per:2.2,sway:0,
+  rc:[['수정 갑각','Crystal shell','u9_17',.9,1.07],['수정 집게','Crystal claw','u9_06',.88,1.07],['유리 촉수','Glass tendril','u9_45',.86,1.06],['빙결 날개','Frost wing','u9_46',.9,1.08]]},
+ {ko:'이진 용광로 레인',en:'Binary Forge Lane',A:240,a:1100,B:130,b:420,w:235,nar:[[3000,3900,65],[6800,7800,70],[11000,12000,70]],bg:['#2a0d03','#0a0301'],trk:['58,24,12','82,36,16'],lane:'255,170,80',mix:[.14,.44,.62,.68,.82],per:1.7,sway:70,
+  rc:[['용암 집게','Magma claw','u9_06',.92,1.09],['화염 뼈갑','Flame rammer','u9_17',.94,1.1],['쇳물 뱀','Molten serpent','u9_41',.9,1.09],['대장장이 군주','Forge lord','u9_04',.95,1.11]]},
+ {ko:'흑요석 왕좌 결승전',en:'Obsidian Throne Grand Prix',A:280,a:1000,B:140,b:380,w:215,nar:[[1800,2600,50],[4600,5600,60],[8000,9200,55],[11600,12600,60]],bg:['#120a18','#030205'],trk:['34,24,40','50,36,60'],lane:'255,215,120',mix:[.2,.42,.6,.7,.82],per:1.5,sway:60,
+  rc:[['흑요석 기사','Obsidian knight','u9_17',.96,1.11],['왕좌 촉수','Throne tendril','u9_45',.94,1.1],['공허 해파리','Void jelly','u9_08',.93,1.1],['왕의 그림자','King\'s shadow','u9_04',.97,1.12]]}];
+let VRT=VR_THEMES[0];
+const vrStage=()=>{try{return ((R&&R.stage!=null?R.stage:(P.stage||0))%6+6)%6}catch{return 0}};
+const vrCx=y=>Math.sin(y/VRT.a)*VRT.A+Math.sin(y/VRT.b+1.3)*VRT.B,vrHw=y=>{const u=-y;let w=VRT.w+60*Math.sin(u/900);for(const [a,b,d] of VRT.nar)if(u>a&&u<b)w-=d;return w};
 function vrSpr(x,n,px,py,size,rot=0,al=1){const im=RS.get(n);if(!im)return false;const s=size/Math.max(im.width,im.height);x.save();x.globalAlpha*=al;x.translate(px,py);if(rot)x.rotate(rot);x.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s);x.restore();return true}
-function vrNew(){const sp=Math.max(430,spd(P.ship)*2.05),mk=(o)=>({x:0,y:0,vx:0,v:0,max:sp,item:null,itemT:0,spin:0,web:0,bump:0,dead:0,inv:0,boost:0,mag:0,shield:0,drift:false,lap:0,fin:0,hits:0,deaths:0,...o});
-  const me=mk({me:true,name:L('나','YOU'),x:vrCx(0)}),ais=RACERS.map((n,i)=>mk({name:L(n[0],n[1]),art:n[2],skill:n[3],max:sp*n[4]*.97,x:vrCx(0)+[-120,120,-60,60][i],y:[-70,-70,-150,-150][i],react:0,tx:0}));
+function vrNew(){VRT=VR_THEMES[vrStage()];const sp=Math.max(430,spd(P.ship)*2.05),mk=(o)=>({x:0,y:0,vx:0,v:0,max:sp,item:null,itemT:0,spin:0,web:0,bump:0,dead:0,inv:0,boost:0,mag:0,shield:0,drift:false,lap:0,fin:0,hits:0,deaths:0,...o});
+  const me=mk({me:true,name:L('나','YOU'),x:vrCx(0)}),ais=VRT.rc.map((n,i)=>mk({name:L(n[0],n[1]),art:n[2],skill:n[3],max:sp*n[4]*.97,x:vrCx(0)+[-120,120,-60,60][i],y:[-70,-70,-150,-150][i],react:0,tx:0}));
   me.y=10;const ob={bars:[],mines:[],lasers:[],vort:[],pads:[],caps:[],oil:[],missiles:[]};
   /* 구간별 배치: 리듬감 있게 · 시작 400m는 비움 */
   for(let y=-700;y>-VR_LEN+500;y-=rand(260)+300){const cx=vrCx(y),hw=vrHw(y),u=Math.random(),side=Math.random()<.5?-1:1;
-    if(u<.22)ob.bars.push({x:cx+side*(hw*.45),y,w:150,h:48});
-    else if(u<.40){const n=1+Math.floor(rand(2));for(let k=0;k<n;k++)ob.mines.push({x:cx+(rand(2)-1)*hw*.75,y:y-k*90,r:24,ph:rand(T)})}
-    else if(u<.52&&-y>1500)ob.lasers.push({y,ph:rand(T),per:2.6});
-    else if(u<.62&&-y>2000)ob.vort.push({x:cx+side*hw*.35,y,r:44});
-    else if(u<.80)ob.pads.push({x:cx+(rand(2)-1)*hw*.55,y,r:34});
+    const MX=VRT.mix;if(u<MX[0])ob.bars.push({x:cx+side*(hw*.45),y,w:150,h:48});
+    else if(u<MX[1]){const n=1+Math.floor(rand(2));for(let k=0;k<n;k++){const mx=cx+(rand(2)-1)*hw*.6;ob.mines.push({x:mx,x0:mx,sw:VRT.sway?VRT.sway*(.6+rand(.8)):0,y:y-k*90,r:24,ph:rand(T)})}}
+    else if(u<MX[2]&&-y>1500)ob.lasers.push({y,ph:rand(T),per:VRT.per});
+    else if(u<MX[3]&&-y>2000)ob.vort.push({x:cx+side*hw*.35,y,r:44});
+    else if(u<MX[4])ob.pads.push({x:cx+(rand(2)-1)*hw*.55,y,r:34});
     else{for(const d of [-.55,-.18,.18,.55])ob.caps.push({x:cx+d*hw,y,r:22,t:0})}}
   return {t:-3,me,ais,all:[me,...ais],ob,order:[],cam:{x:me.x,y:me.y},over:false,fx:[],kb:false}}
 function vrRank(st,q){const arr=st.all.slice().sort((a,b)=>(b.fin?1e9-b.fin:-b.y)-(a.fin?1e9-a.fin:-a.y));return arr.indexOf(q)+1}
@@ -37,7 +53,7 @@ function vrUse(st,q){const it=q.item;if(!it)return;q.item=null;
   else if(it==='missile'){const a=vrAhead(st,q);st.ob.missiles.push({x:q.x,y:q.y-30,vx:0,vy:-(q.v+300),tgt:a?a[0]:null,t:4,owner:q});if(q.me)mmS('Comet_Harpoon',.4,.3)}
   if(q.me){st.used=(st.used||0)+1;st.msg=[VR_ITEMS[it][0]+' '+L(VR_ITEMS[it][1],VR_ITEMS[it][2])+'!',.8];mmS('Rc_Boost',.4,.4)}}
 const vrLaserOn=(l,t)=>((t/l.per+l.ph/T)%1)<.5;
-function vrStep(st,dt){const t0=st.t;st.t+=dt;if(t0<0){if(Math.ceil(-t0)!==Math.ceil(-st.t))mmS(st.t>=0?'Mm_Go':'Mm_Count',.5,.2);return}const ob=st.ob,me=st.me;
+function vrStep(st,dt){const t0=st.t;st.t+=dt;if(t0<-2.9&&!st.cn){st.cn=1;st.msg=['🏁 '+L(VRT.ko,VRT.en),2.6]}for(const m of st.ob.mines)if(m.sw)m.x=m.x0+Math.sin(st.t*1.3+m.ph)*m.sw;if(t0<0){if(Math.ceil(-t0)!==Math.ceil(-st.t))mmS(st.t>=0?'Mm_Go':'Mm_Count',.5,.2);return}const ob=st.ob,me=st.me;
   const kb=!mmMobile()&&!MM.touch.jx&&!MM.touch.jy;st.kb=kb;
   const steerK=(mmk('KeyD','ArrowRight')?1:0)-(mmk('KeyA','ArrowLeft')?1:0),gas=mmk('KeyW','ArrowUp')||!!MM.test?.gas,brake=mmk('KeyS','ArrowDown','Space');
   const itemTap=mmTap(['ControlLeft','ControlRight','KeyJ','KeyE'],'item'),useItem=mmk('ControlLeft','ControlRight','KeyJ','KeyE')||MM.touch.item||MM.test?.item;
@@ -81,17 +97,17 @@ function vrStep(st,dt){const t0=st.t;st.t+=dt;if(t0<0){if(Math.ceil(-t0)!==Math.
 function vrDraw(st){const x=MM.ctx,Wd=MM.W,Hd=MM.H,ob=st.ob,mob=mmMobile(),me=st.me,z=mob?Math.min(1,Wd/760):Math.min(1.05,Wd/900);x.setTransform(MM.k,0,0,MM.k,0,0);
   const cam=st.cam;cam.y+=(me.y-cam.y)*.3;cam.x+=((me.x*.6+vrCx(me.y-200)*.4)-cam.x)*.08;const T0=st.t;
   /* 배경: 깊은 우주 + 시차 별 */
-  const bg=x.createLinearGradient(0,0,0,Hd);bg.addColorStop(0,'#090a24');bg.addColorStop(1,'#03060f');x.fillStyle=bg;x.fillRect(0,0,Wd,Hd);
+  const bg=x.createLinearGradient(0,0,0,Hd);bg.addColorStop(0,VRT.bg[0]);bg.addColorStop(1,VRT.bg[1]);x.fillStyle=bg;x.fillRect(0,0,Wd,Hd);
   const hb=ART2_IMG.bg3&&(ART2_IMG.bg3.hfbg2||ART2_IMG.bg3.hfbg0);if(hb){const sc=Wd/hb.width*1.2,hh=hb.height*sc,oy=((-cam.y*.08)%hh+hh)%hh;x.globalAlpha=.45;for(let k=-1;k<2;k++)x.drawImage(hb,-Wd*.1,oy+k*hh-hh*.0,hb.width*sc,hh);x.globalAlpha=1}
   for(const [n,par,sz,al] of [[90,.25,1.5,.5],[50,.55,2.2,.8]]){x.fillStyle=`rgba(200,225,255,${al})`;for(let i=0;i<n;i++){const sx=(i*373.7)%Wd,sy=(((i*211.3)-cam.y*par)%Hd+Hd)%Hd;x.fillRect(sx,sy,sz,sz)}}
   x.save();x.translate(Wd/2,Hd*.70);x.scale(z,z);x.translate(-cam.x,-cam.y);
   const top=cam.y-Hd*.72/z-60,bot=cam.y+Hd*.32/z+60,step=24;
   /* 트랙 바닥 */
   x.beginPath();for(let y=bot;y>=top;y-=step)x.lineTo(vrCx(y)-vrHw(y),y);for(let y=top;y<=bot;y+=step)x.lineTo(vrCx(y)+vrHw(y),y);x.closePath();
-  const tg=x.createLinearGradient(cam.x-300,0,cam.x+300,0);tg.addColorStop(0,'rgba(18,24,52,.92)');tg.addColorStop(.5,'rgba(26,34,70,.92)');tg.addColorStop(1,'rgba(18,24,52,.92)');x.fillStyle=tg;x.fill();
+  const tg=x.createLinearGradient(cam.x-300,0,cam.x+300,0);tg.addColorStop(0,`rgba(${VRT.trk[0]},.92)`);tg.addColorStop(.5,`rgba(${VRT.trk[1]},.92)`);tg.addColorStop(1,`rgba(${VRT.trk[0]},.92)`);x.fillStyle=tg;x.fill();
   /* 바닥 패널 줄 */
   x.strokeStyle='rgba(120,150,220,.10)';x.lineWidth=2;for(let y=Math.floor(top/120)*120;y<bot;y+=120){x.beginPath();x.moveTo(vrCx(y)-vrHw(y),y);x.lineTo(vrCx(y)+vrHw(y),y);x.stroke()}
-  x.setLineDash([26,30]);x.lineDashOffset=0;x.strokeStyle='rgba(125,255,230,.22)';x.lineWidth=3;for(const f of [-.33,.33]){x.beginPath();for(let y=bot;y>=top;y-=step)x.lineTo(vrCx(y)+f*vrHw(y),y);x.stroke()}x.setLineDash([]);
+  x.setLineDash([26,30]);x.lineDashOffset=0;x.strokeStyle=`rgba(${VRT.lane},.22)`;x.lineWidth=3;for(const f of [-.33,.33]){x.beginPath();for(let y=bot;y>=top;y-=step)x.lineTo(vrCx(y)+f*vrHw(y),y);x.stroke()}x.setLineDash([]);
   /* 가장자리 레일: 네온 빛 + 금속 테 */
   for(const s of [-1,1]){const col=s<0?'#5ff3d6':'#c08bff';x.save();x.shadowColor=col;x.shadowBlur=14;x.strokeStyle=col;x.lineWidth=4;x.beginPath();for(let y=bot;y>=top;y-=step)x.lineTo(vrCx(y)+s*vrHw(y),y);x.stroke();x.restore();
     x.strokeStyle='#3a3f5a';x.lineWidth=7;x.beginPath();for(let y=bot;y>=top;y-=step)x.lineTo(vrCx(y)+s*(vrHw(y)+7),y);x.stroke();
@@ -140,7 +156,7 @@ function vrDraw(st){const x=MM.ctx,Wd=MM.W,Hd=MM.H,ob=st.ob,mob=mmMobile(),me=st
     x.fillText(L('⚡ 초록 화살표 패드 = 가속 · 💣 기뢰 · 🌀 소용돌이 · 붉은 레이저 피하기','⚡ green arrows = boost · avoid 💣 mines, 🌀 rifts, red lasers'),Wd/2,Hd/2+64)}
   if(mob&&!st.over){const SR=Math.min(62,Hd*.13),cx=Wd-SR-34,cy=Hd-SR-30;MM.stickC={x:cx,y:cy};MM.stickR=SR;const f=MM.fj,kx=f?f.dx:0,ky=f?f.dy:0;x.save();
     const bg2=x.createRadialGradient(cx,cy,SR*.2,cx,cy,SR+14);bg2.addColorStop(0,'rgba(20,40,80,.55)');bg2.addColorStop(1,'rgba(10,20,45,.25)');x.fillStyle=bg2;x.beginPath();x.arc(cx,cy,SR+14,0,T);x.fill();
-    x.strokeStyle=f?'rgba(125,255,230,.85)':'rgba(125,200,255,.45)';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,SR+14,0,T);x.stroke();x.strokeStyle='rgba(125,200,255,.25)';x.lineWidth=1;x.beginPath();x.arc(cx,cy,SR*.55,0,T);x.stroke();
+    x.strokeStyle=f?`rgba(${VRT.lane},.85)`:'rgba(125,200,255,.45)';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,SR+14,0,T);x.stroke();x.strokeStyle='rgba(125,200,255,.25)';x.lineWidth=1;x.beginPath();x.arc(cx,cy,SR*.55,0,T);x.stroke();
     x.fillStyle='rgba(190,230,255,.55)';for(let k=0;k<4;k++){const a=k*Math.PI/2;x.save();x.translate(cx+Math.cos(a)*(SR+4),cy+Math.sin(a)*(SR+4));x.rotate(a);x.beginPath();x.moveTo(5,0);x.lineTo(-3,-5);x.lineTo(-3,5);x.closePath();x.fill();x.restore()}
     x.globalCompositeOperation='lighter';const kg=x.createRadialGradient(cx+kx,cy+ky,2,cx+kx,cy+ky,SR*.62);kg.addColorStop(0,f?'rgba(125,255,230,.55)':'rgba(125,200,255,.25)');kg.addColorStop(1,'rgba(125,200,255,0)');x.fillStyle=kg;x.beginPath();x.arc(cx+kx,cy+ky,SR*.62,0,T);x.fill();x.globalCompositeOperation='source-over';
     const kk=x.createLinearGradient(cx+kx,cy+ky-SR*.42,cx+kx,cy+ky+SR*.42);kk.addColorStop(0,'#3a5a90');kk.addColorStop(1,'#16264a');x.fillStyle=kk;x.beginPath();x.arc(cx+kx,cy+ky,SR*.42,0,T);x.fill();x.strokeStyle=f?'#bffff3':'#7fa8e0';x.lineWidth=2;x.stroke();
