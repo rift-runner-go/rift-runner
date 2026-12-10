@@ -25,26 +25,29 @@ async function zyMine(){const d=modal('🎁 '+L('내 GA 쿠폰 · 교환 신청'
   out.innerHTML=mine.length?'':`<p>${L('아직 받은 쿠폰이 없어요. 지갑 + 구글을 연결하고 출격하면 기간 중에 쿠폰이 떨어질 수 있어요.','No coupons yet. Link wallet + Google and fly during an event period.')}</p>`;
   for(const x of mine){const r=document.createElement('div');r.className='rpbar';r.innerHTML=`<b>${gwEsc(drLabel(x))}</b> <small>${drPeriod(x.id)?drPeriod(x.id).txt:''}</small> `;button(r,L('교환 신청하기','Request exchange'),()=>zyForm(x),'go');out.append(r)}
   button(pop,L('닫기','Close'),()=>close())}
-async function zyForm(x){const d=modal('🎁 '+L('쿠폰 교환 신청','Coupon exchange'),`${gwEsc(drLabel(x))}`);const pop=$('pop'),f=document.createElement('div');f.className='zyform';pop.append(f);
-  f.innerHTML=`<label>1. ${L('텔레그램 아이디','Telegram handle')}</label><input type=text id=zytg placeholder="@my_handle" autocomplete=off>
-  <div class=zyc><input type=checkbox id=zyjoin> <span>${L('그노랜드 한국 텔레그램방에 들어와 있어요 (필수 조건)','I am in the Gno.land Korea Telegram group (required)')} · <a href="${ZY_TG}" target=_blank rel=noopener>${L('텔레그램방 들어가기 ↗','Join the group ↗')}</a></span></div>
-  <label>2. ${L('휴대폰 번호','Phone number')}</label><input type=tel id=zyph placeholder="010-1234-5678" autocomplete=off>
-  <label>3. ${L('그노랜드 지갑 주소','Gno.land wallet address')}</label><input type=text id=zyad value="${gwEsc(acct.addr)}" readonly>
-  <small>${L('쿠폰을 받은 지갑 주소예요 (자동 입력).','The wallet that won the coupon (filled in).')}</small>
-  <div class=zyc style="margin-top:10px"><input type=checkbox id=zyok> <span>${L('개인정보 수집·이용에 동의합니다. 항목: 텔레그램 아이디, 휴대폰 번호, 지갑 주소, 접속 IP·기기 식별값 · 목적: 쿠폰 발송과 중복·부정 수령 확인 · 보관: 발송 완료 후 30일 이내 삭제 · 동의하지 않으면 교환할 수 없어요.','I agree to the collection of: Telegram handle, phone, wallet, IP and device id · purpose: sending the coupon and checking duplicate claims · kept until 30 days after delivery.')}</span></div>
+async function zyForm(x,opt={}){let pop;if(opt.box){pop=opt.box;pop.innerHTML=`<b>🔐 ${L('개인정보 입력','Your details')}</b> · ${gwEsc(drLabel(x))}`}else{modal('🔐 '+L('개인정보 입력','Your details'),`${gwEsc(drLabel(x))}`);pop=$('pop')}const shut=()=>{if(opt.box){try{opt.cancel&&opt.cancel()}catch{}}else close()};const f=document.createElement('div');f.className='zyform';pop.append(f);
+  f.innerHTML=`<label>${L('텔레그램 핸들','Telegram handle')}</label><input type=text id=zytg placeholder="@my_handle" autocomplete=off>
+  <small>${L('그노랜드 한국 텔레그램방 참여자만 받을 수 있어요','Only members of the Gno.land Korea Telegram group can receive it')} · <a href="${ZY_TG}" target=_blank rel=noopener>${L('텔레그램방 들어가기 ↗','Join the group ↗')}</a></small>
+  <label>${L('전화번호','Phone number')}</label><input type=tel id=zyph placeholder="010-1234-5678" autocomplete=off>
+  <label>${L('지갑주소','Wallet address')}</label><input type=text id=zyad value="${gwEsc(acct.addr||'')}" readonly>
+  <p style="margin:12px 0 4px;font-size:13px;line-height:1.6">* ${L('경품 수령을 위한 개인정보 수집동의가 필요합니다.','Consent to collect personal data is required to receive the prize.')}<br>* ${L('해당 개인정보는 경품 전달 및 안내를 위해서만 사용됩니다.','It is used only to deliver the prize and contact you about it.')}<br><span style="opacity:.75">* ${L('수집 항목: 텔레그램 핸들 · 전화번호 · 지갑주소 (부정 수령 확인용 접속 정보 포함) · 전달 후 30일 안에 삭제 · 동의하지 않을 수 있으나 이 경우 경품을 받을 수 없어요.','Items: Telegram handle, phone, wallet (plus connection data to check abuse) · deleted within 30 days after delivery · you may refuse, but then the prize cannot be sent.')}</span></p>
   <p class=gwmsg></p>`;
   const row=document.createElement('div');row.className='zjnav';pop.append(row);
-  button(row,L('신청하기','Submit'),async ev=>{const bt=ev.target;const msg=t=>gwMsg(pop,t,'err');const tg=$('zytg').value.trim().replace(/^@/,''),ph=$('zyph').value.replace(/[^\d+]/g,'');
-    if(!/^[A-Za-z0-9_]{5,32}$/.test(tg))return msg(L('텔레그램 아이디를 확인해 주세요 (영문·숫자·_ 5자 이상)','Check the Telegram handle'));if(!$('zyjoin').checked)return msg(L('그노랜드 텔레그램방에 먼저 들어와 주세요','Join the Gno.land Telegram group first'));
-    if(!/^\+?\d{9,15}$/.test(ph))return msg(L('휴대폰 번호를 확인해 주세요','Check the phone number'));if(!$('zyok').checked)return msg(L('개인정보 수집에 동의해야 신청할 수 있어요','Consent is required'));
-    bt.disabled=true;gwMsg(pop,L('구글 계정 확인 중…','Checking Google…'));let gid='';try{gid=await zsHex('rift-coupon|'+await zsGoogleId())}catch{bt.disabled=false;return msg(L('구글 연결을 확인하지 못했어요. 위의 "구글 연결"을 먼저 해 주세요','Could not verify Google — link Google first'))}
+  button(row,L('동의','Agree'),async ev=>{const bt=ev.target;const msg=t=>gwMsg(pop,t,'err');const tg=$('zytg').value.trim().replace(/^@/,''),ph=$('zyph').value.replace(/[^\d+]/g,'');
+    if(!acct.addr)return msg(L('지갑을 먼저 연결해 주세요','Connect a wallet first'));
+    if(!/^[A-Za-z0-9_]{5,32}$/.test(tg))return msg(L('텔레그램 핸들을 확인해 주세요 (영문·숫자·_ 5자 이상)','Check the Telegram handle'));
+    if(!/^\+?\d{9,15}$/.test(ph))return msg(L('전화번호를 확인해 주세요','Check the phone number'));
+    bt.disabled=true;let gid='';gwMsg(pop,L('구글 계정 확인 중…','Checking Google…'));try{gid=await zsHex('rift-coupon|'+await zsGoogleId())}catch{bt.disabled=false;return msg(L('구글 연결을 확인하지 못했어요. 위의 "구글 연결"을 먼저 해 주세요','Could not verify Google — link Google first'))}
+    if(opt.claim){let has=false;try{has=drBool(await drQ(`Has(${qs(x.id)},${qs(acct.addr)})`))}catch{}
+      if(!has){gwMsg(pop,L('지갑 승인 대기… (체인에 수령 기록)','Waiting for the wallet… (recording the claim on-chain)'));
+        try{await drTx('ClaimDrop',[x.id]);if(!await chainWait(async()=>drBool(await drQ(`Has(${qs(x.id)},${qs(acct.addr)})`))))throw Error('NOT_CONFIRMED')}
+        catch(e){bt.disabled=false;const m=String(e.message||e);return msg('⚠ '+(/already claimed/.test(m)?L('이미 받은 쿠폰이에요 (1인 1개).','Already claimed (one per person).'):/all of this drop/.test(m)?L('방금 전부 소진됐어요.','Just ran out.'):/verified account/.test(m)?L('이 쿠폰은 관리자 설정 때문에 지금 받을 수 없어요. 관리자에게 알려 주세요.','This coupon is locked by an admin setting — tell the admin.'):/REJECT/.test(m)?L('지갑에서 거절했어요.','Rejected in the wallet.'):m))}}
+      try{localStorage.setItem('gnome.rift.drop.'+x.id,'1')}catch{}}
     gwMsg(pop,L('보내는 중…','Sending…'));try{const r=await fetch(ZY_API+'?action=claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({drop:x.id,addr:acct.addr,tg,phone:ph,gid,dev:zyDev(),consent:true,joined:true})});const j=await r.json().catch(()=>({}));
-      if(r.ok&&j.ok){try{localStorage.setItem('rift.req.'+x.id,'1')}catch{}f.innerHTML=`<p>✅ ${L('신청 완료! 관리자가 확인한 뒤 텔레그램이나 문자로 쿠폰을 보내 드려요. 정보를 고치려면 다시 신청하면 덮어써집니다.','Done! The admin will send the coupon after checking. Submit again to update your details.')}</p>`;row.remove();button(pop,L('닫기','Close'),()=>close());return}
-      bt.disabled=false;msg('⚠ '+({NOT_CONFIGURED:L('교환 신청 서버가 아직 준비되지 않았어요. 관리자에게 알려 주세요','The exchange server is not set up yet'),NOT_CLAIMED_ON_CHAIN:L('체인에 이 쿠폰 수령 기록이 없어요. 결과 화면에서 "수령하기"를 먼저 해 주세요','No on-chain claim for this coupon yet')}[j.error]||j.error||('HTTP '+r.status)))}
+      if(r.ok&&j.ok){try{localStorage.setItem('rift.req.'+x.id,'1')}catch{}f.innerHTML=`<p>✅ ${L('접수 완료! 관리자가 확인한 뒤 텔레그램이나 문자로 쿠폰을 보내 드려요.','Done! The admin will send the coupon by Telegram or text after checking.')}</p>`;row.remove();if(!opt.box)button(pop,L('닫기','Close'),()=>close());try{opt.done&&opt.done()}catch{}return}
+      bt.disabled=false;msg('⚠ '+({NOT_CONFIGURED:L('체인 수령은 완료됐어요. 연락처 접수 서버가 아직 준비 중이라 관리자에게 텔레그램으로 알려 주세요.','The on-chain claim is done. The contact server is not ready yet — message the admin on Telegram.'),NOT_CLAIMED_ON_CHAIN:L('체인에 수령 기록이 아직 없어요. 잠시 뒤 다시 눌러 주세요','No on-chain claim yet — try again shortly')}[j.error]||j.error||('HTTP '+r.status)));if(opt.claim&&j.error==='NOT_CONFIGURED'){try{opt.done&&opt.done()}catch{}}}
     catch(e){bt.disabled=false;msg('⚠ '+(e.message||e))}},'go');
-  button(row,L('취소','Cancel'),()=>close())}
-/* 결과 화면: 수령이 끝나면 교환 신청 버튼 */
-{const c0=chickenClaimUI;chickenClaimUI=function(d){const res=c0(d);try{const iv=setInterval(()=>{const box=d.querySelector('.gnobox');if(!box||!document.body.contains(box))return clearInterval(iv);if(R&&R.chickenClaimed&&!box.querySelector('.zyex')){const it=DR.list.find(x=>x.id===R.dropId);if(it){const b=button(box,'🎁 '+L('쿠폰 교환 신청하기','Request exchange'),()=>zyForm(it),'go');b.classList.add('zyex')}clearInterval(iv)}},600)}catch{}return res}}
+  button(row,L('거부','Refuse'),()=>{shut();try{qBanner(L('수령하지 않았어요','Not claimed'),L('개인정보 수집에 동의해야 경품을 받을 수 있어요 · 결과 화면이 닫히기 전까지 다시 누를 수 있어요','Consent is needed to receive the prize'),'#9fb6da',3)}catch{}})}
 /* 관리자 화면: 신청 목록 (스프레드시트) */
 {const base=drAdmin;drAdmin=async function(...a){const r=await base(...a);try{const pop=$('pop');if(pop&&zyIsAdmin()&&!pop.querySelector('.zyadm')){const w=document.createElement('div');w.className='rpbar zyadm';pop.append(w);[...pop.children].filter(e=>e.tagName==='BUTTON'&&/^(닫기|Close)$/.test(e.textContent.trim())).forEach(e=>pop.append(e));zyAdm(w)}}catch(e){console.error(e)}return r}}
 async function zyAdm(w,msg){let key='';try{key=localStorage.getItem(ZY_AK)||''}catch{}
