@@ -48,6 +48,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #zxpre{background:#12100ae6!important;border:1.5px solid #d9b65a!important;box-shadow:none!important}#zxpre .zxr{background:#0c1422!important}#zxpre .zxr.cur{background:#241d0a!important}
 #zxpre,#zxpre *{word-break:keep-all}#zxpre .zxt small{line-height:1.45;text-wrap:balance}
 .hctl{background:#0a1220b3!important;border-color:#ffffff14!important;backdrop-filter:blur(6px)}
+/* 칸·버튼: 네이비 단색 대신 그린 선체 판 질감(청동빛) + 출격 버튼은 격납고 그림 */
+:root{--zztex:url(https://d8j0ntlcm91z4.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/hf_20261210_025828_38919179-0c72-457f-ab1c-bca2fb149969_min.webp);--zzbay:url(https://d8j0ntlcm91z4.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/hf_20261210_025919_c56af191-6517-41a2-a9f2-47569cc2b9dd_min.webp)}
+#hero{background:linear-gradient(180deg,#17120dd9,#120e0aeb),var(--zztex) center/520px #171310!important;border:1px solid #a8844a66!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#launch button,#home .card:not(.sel),#hullInfo,.hub-more,#home .rpbar,#zzsnd,.hctl{background:linear-gradient(180deg,#1d1711e0,#15100cf2),var(--zztex) center/360px #1a1511!important;border:1px solid #8f6f3e59!important;backdrop-filter:none!important}
+#launch button:hover,#home .card:not(.sel):hover{border-color:#d9b65a!important;filter:brightness(1.12)}
+#launch button .tic{background:#0d0a07!important;border:1px solid #a8844a55!important;border-radius:11px}
+#home .card.sel{background:linear-gradient(180deg,#0f3b36e6,#0b2a27f2),var(--zztex) center/360px!important;border-color:#58d8c4!important}
+#golaunch button.lgo{background:linear-gradient(90deg,#0c0a08f2 0,#0c0a08b3 42%,#0c0a0826 78%,#0c0a0800 100%),var(--zzbay) right center/cover #15100c!important;border:1px solid #e0b25a!important;box-shadow:0 10px 28px #0009,0 0 0 1px #00000066 inset!important;animation:none!important;min-height:96px!important}
+#golaunch button.lgo b,#golaunch button.lgo strong{text-shadow:0 2px 6px #000}
+#zxpre{background:linear-gradient(180deg,#1f180ee6,#17110af2),var(--zztex) center/360px #1a1511!important}#zxpre .zxr{background:#0f0c09d9!important;border-color:#8f6f3e59!important}#zxpre .zxr.cur{background:#2a200cd9!important}
+.hctl>button,.zzicons>button,.zzicons>#fsbtn.zzfs{background:#1b1611!important;border-color:#8f6f3e66!important;color:#f1e7d6!important}.hctl>button:hover,.zzicons>button:hover{background:#2a2118!important;border-color:#d9b65a!important}
+#wtop{background:#241a2e!important}#zzsnd .zzib,#zzsnd .zzall{background:#0f0c09!important;border-color:#8f6f3e59!important}#zzsnd input[type=range]{background:linear-gradient(90deg,var(--c) 0,var(--c) var(--p),#3a2f22 var(--p),#3a2f22 100%)!important}
+dialog,#dlg{background:linear-gradient(180deg,#1b1510f2,#120e0afa),var(--zztex) center/420px #17120e!important;border:1px solid #a8844a80!important}
+#home h2,#home h3{color:#f3e6c8}
 /* 음량 패널 */
 #zzsnd{position:fixed;z-index:9000;width:min(300px,calc(100vw - 24px));padding:16px 16px 12px;border-radius:18px;background:linear-gradient(160deg,#14233f,#0b1426);border:1px solid #35507c;box-shadow:0 18px 50px #000a,0 0 0 1px #ffffff08 inset;color:#e6efff;font-family:Pretendard,system-ui,sans-serif}
 #zzsnd h4{margin:0 0 12px;font-size:14px;font-weight:700;letter-spacing:.2px;color:#9fb6da}
@@ -67,7 +81,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* 휴대폰 글자 잘림/넘침 */
 .hulls .card>.shipgo{width:auto!important;flex:none!important;box-sizing:border-box}
 .hulls .card{overflow:hidden}.hulls .card b,.hulls .card small{overflow-wrap:anywhere;word-break:keep-all}
-#home small{overflow-wrap:anywhere}#launch button small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}
+#home small{overflow-wrap:anywhere}#launch button .tt{min-width:0}#launch button .tt b,#launch button .tt small,.pwa,.pwa *{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:keep-all;max-width:none}#launch button .tt small{display:block}.pwa{height:auto!important;line-height:1.3!important;padding-top:8px!important;padding-bottom:8px!important}#launch button small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}
 @media(max-width:720px){#zxpre .zxh{flex-direction:column;align-items:flex-start;gap:2px}#zxpre .zxr{padding:11px 12px;font-size:14.5px}
   #home .card small,#home [class*=zone] small,#home [class*=stage] small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;-webkit-line-clamp:unset!important;display:block}
   #home .scard .sname small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}#ships.hulls{-webkit-mask-image:linear-gradient(180deg,#000 86%,transparent);mask-image:linear-gradient(180deg,#000 86%,transparent);padding-bottom:26px}
@@ -99,6 +113,8 @@ function zzTop(){try{const hd=document.querySelector('header'),g=hd&&hd.querySel
   set('gtopGuide','play','가이드','Guide');set('gtopFaucet','drop','테스트 GNOT','Test GNOT');set('gtopCoupon','gift','쿠폰 교환','Coupons');set('gtopAdmin','tool','관리자','Admin');set('mobile','phone',/PC|데스크|Desktop/i.test(($('mobile')||{}).textContent||'')?'PC 버전':'모바일 버전',/PC|데스크|Desktop/i.test(($('mobile')||{}).textContent||'')?'Desktop':'Mobile');
   const order=['wtop','gtop','ptop','otop','gtopGuide','gtopFaucet','gtopCoupon','gtopAdmin','mobile'];let prev=null;for(const id of order){const e=$(id);if(!e||e.parentElement!==g)continue;if(prev?prev.nextElementSibling!==e:g.firstElementChild!==e)prev?prev.after(e):g.prepend(e);prev=e}
   zzSndPaint();
+  /* 메뉴 칸 설명: ' · ' 와 보상(+숫자) 앞에서 줄을 나눔 */
+  for(const sm of document.querySelectorAll('#launch button .tt small')){if(sm.querySelector('br'))continue;const t=sm.textContent.replace(/^\s*·\s*/,'').trim();const parts=t.split(/\s·\s|\s(?=\+\d)/).filter(Boolean);if(parts.length>1)sm.innerHTML=parts.map(x=>gwEsc(x)).join('<br>')}
   /* 빌드 번호 · 시세는 맨 아래 작은 줄로 */
   const h=$('home');if(h){let f=$('zzfoot');if(!f){f=document.createElement('div');f.id='zzfoot'}if(f.parentElement!==h||h.lastElementChild!==f)h.append(f);
     const px=$('gnotpx');const pxw=px&&(px.closest('a')||px);if(pxw&&pxw.parentElement!==f)f.append(pxw);
