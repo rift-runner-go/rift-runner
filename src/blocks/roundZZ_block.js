@@ -129,3 +129,6 @@ function zzTop(){try{const hd=document.querySelector('header'),g=hd&&hd.querySel
     for(const e of document.querySelectorAll('body small,body p,body div')){if(e.children.length<3&&/GNOLAND FRONT/.test(e.textContent)&&e.textContent.length<90&&!f.contains(e)){f.append(e);break}}}}catch(e){console.error(e)}}
 {const base=home;home=function(...a){const r=base(...a);try{zzTop()}catch{}return r}}
 setInterval(()=>{try{if(mode==='home')zzTop()}catch{}},2000);setTimeout(zzTop,600);
+/* ---------- 보스 추격: 플레이어가 보스에게서 너무 멀리 달아나면 화면이 텅 비는 문제 ---------- */
+let zzFar=0;setInterval(()=>{try{const r=R;if(!r||mode!=='play'||(typeof RR!=='undefined'&&RR.on)){zzFar=0;return}const b=r.foes&&r.foes.find(e=>e.b&&e.role==='boss'&&e.hp>0);if(!b){zzFar=0;return}
+  const d=Math.hypot(b.x-r.p.x,b.y-r.p.y);if(d<1300){zzFar=0;return}if(++zzFar<8)return;zzFar=0;const a=Math.atan2(b.y-r.p.y,b.x-r.p.x);b.x=r.p.x+Math.cos(a)*720;b.y=r.p.y+Math.sin(a)*720;r.notice=L('⚠ 보스가 추격해 왔습니다!','⚠ The boss has caught up!');r.until=r.t+3;try{sfx('bossWarn')}catch{}}catch{}},1000);
