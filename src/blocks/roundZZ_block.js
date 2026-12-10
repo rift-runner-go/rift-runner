@@ -62,6 +62,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #wtop{background:#241a2e!important}#zzsnd .zzib,#zzsnd .zzall{background:#0f0c09!important;border-color:#8f6f3e59!important}#zzsnd input[type=range]{background:linear-gradient(90deg,var(--c) 0,var(--c) var(--p),#3a2f22 var(--p),#3a2f22 100%)!important}
 dialog,#dlg{background:linear-gradient(180deg,#1b1510f2,#120e0afa),var(--zztex) center/420px #17120e!important;border:1px solid #a8844a80!important}
 #home h2,#home h3{color:#f3e6c8}
+/* 기체 카드: 밝은 판 + 기체 뒤에 조명 + 글자 또렷하게 */
+#ships .card:not(.sel){background:linear-gradient(180deg,#4a3b2aeb,#33281cf5),var(--zztex) center/360px #3a2e21!important;border:1px solid #c29a5599!important;opacity:1!important;filter:none!important}
+#ships .card .icon{width:58px!important;height:58px!important;background:radial-gradient(circle at 50% 45%,#8d7a5e 0,#4a3c2b 55%,#241c13 100%)!important;border:1px solid #d9b65a66;border-radius:12px!important;box-shadow:inset 0 0 10px #0008,0 3px 8px #0008;filter:drop-shadow(0 0 0 #000)}
+#ships .card.sel .icon{background:radial-gradient(circle at 50% 45%,#7fe6d2 0,#1f6a5e 55%,#0b2a27 100%)!important;border-color:#8ff5e2aa}
+#ships .card b{color:#fff!important;text-shadow:0 1px 3px #000c}#ships .card small{color:#efe3cb!important;opacity:1!important}#ships .card .hstat{color:#ffd98a!important;font-weight:700}
+#ships .card:disabled,#ships .card.locked{opacity:1!important}#ships .card:disabled .icon,#ships .card.locked .icon{filter:saturate(.55) brightness(.85)}
+#ships .card .hwp{background:#00000059;border-radius:8px;padding:2px}
+#hullInfo{background:linear-gradient(180deg,#3a2e21eb,#2a2118f5),var(--zztex) center/360px #2f251a!important;color:#fff}
 /* 음량 패널 */
 #zzsnd{position:fixed;z-index:9000;width:min(300px,calc(100vw - 24px));padding:16px 16px 12px;border-radius:18px;background:linear-gradient(160deg,#14233f,#0b1426);border:1px solid #35507c;box-shadow:0 18px 50px #000a,0 0 0 1px #ffffff08 inset;color:#e6efff;font-family:Pretendard,system-ui,sans-serif}
 #zzsnd h4{margin:0 0 12px;font-size:14px;font-weight:700;letter-spacing:.2px;color:#9fb6da}
