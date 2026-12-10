@@ -45,10 +45,11 @@ brandApply();
 /* 저장 데이터를 브라우저가 자동으로 지우지 않도록 요청 (사용자가 직접 지우는 것은 막을 수 없음) */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist().catch(()=>{})}).catch(()=>{})}catch{}
 /* 모바일: 다른 앱을 보고 돌아오면 가로 화면 안내를 다시 띄움 */
-function fsReturnCheck(){try{if(document.hidden||!COARSE)return;if(!mobileOn)return;const need=(fsWanted&&!inFS())||(!isLand()&&!rotview);if(!need)return;
+let fsHidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)fsHidAt=Date.now()});
+function fsReturnCheck(){try{if(document.hidden||!COARSE)return;if(!fsHidAt||Date.now()-fsHidAt<3000)return;fsHidAt=0;if(!mobileOn)return;const need=(fsWanted&&!inFS())||(!isLand()&&!rotview);if(!need)return;
   fsgoDismissed=false;fsMsg=L('다시 돌아오셨네요. 가로 화면으로 이어서 할까요?','Welcome back. Continue in landscape?');layoutSync();try{$('fsgoM').textContent=fsMsg}catch{}
   const d=$('dlg'),pop=$('pop');if(d&&d.open&&pop&&mode==='pause'&&!pop.querySelector('.fsre')){const b=button(pop,L('⛶ 가로 전체화면으로 계속','⛶ Continue in landscape'),()=>landscapeGo().then(()=>{if(mode==='pause'){close();resumePlay()}layoutSync()}),'go fsre');pop.prepend(b)}}catch(err){console.error(err)}}
-document.addEventListener('visibilitychange',()=>setTimeout(fsReturnCheck,250));addEventListener('pageshow',()=>setTimeout(fsReturnCheck,250));addEventListener('focus',()=>setTimeout(fsReturnCheck,250));
+document.addEventListener('visibilitychange',()=>setTimeout(fsReturnCheck,250));
 /* 지갑: 휴대폰에서는 Adena(PC 크롬 확장 프로그램) 안내 */
 {const base=shopErr;shopErr=function(e){const m=String(e&&e.message||e);if(m==='NO_WALLET'&&COARSE)return L('Adena 지갑은 PC 크롬 확장 프로그램이라 휴대폰에서는 연결할 수 없어요. PC 크롬에서 이 게임을 열고 Adena를 설치해 주세요. (게임 플레이와 기기 G는 휴대폰에서도 그대로 됩니다)','Adena is a desktop Chrome extension, so it cannot connect on phones. Open the game in desktop Chrome with Adena installed. (Play and device G still work on your phone)');return base(e)}}
 /* ===== END ROUND P BLOCK ===== */

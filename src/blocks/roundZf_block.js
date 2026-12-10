@@ -3,13 +3,13 @@
 let zfAutoBusy=0;
 setInterval(()=>{try{if(zaAU()!=='all'||!R||(typeof RR!=='undefined'&&RR.on)||R.pactOpen||!$('dlg').open)return;if(performance.now()<zfAutoBusy)return;
   const pop=$('pop');let b=null;
-  if(mode==='swap')b=[...pop.querySelectorAll('button')].find(x=>/그대로|두기|Keep|취소|Cancel/.test(x.textContent));
-  else if(mode==='chest'&&$('jpres')){const rb=pop.querySelector('button');if(rb)b=rb;else{const cv=pop.querySelector('canvas.jpcv');if(cv)['pointerdown','click'].forEach(e=>cv.dispatchEvent(new Event(e,{bubbles:true})))}}
-  else if(mode==='chest'||mode==='pick')b=pop.querySelector('button.card:not([disabled])')||[...pop.querySelectorAll('button')].find(x=>/골드|Gold|건너뛰기|Skip/.test(x.textContent));
+  if(mode==='chest'&&$('jpres')){const rb=pop.querySelector('button');if(rb)b=rb;else{const cv=pop.querySelector('canvas.jpcv');if(cv)['pointerdown','click'].forEach(e=>cv.dispatchEvent(new Event(e,{bubbles:true})))}}
+  else if(mode==='chest'||mode==='pick')b=[...pop.querySelectorAll('button.card:not([disabled])')].find(x=>!/슬롯 가득|Slots full/.test(x.textContent))||[...pop.querySelectorAll('button')].find(x=>/골드|Gold|건너뛰기|Skip/.test(x.textContent));
   if(b){zfAutoBusy=performance.now()+250;b.click()}}catch{}},120);
 /* 자동으로 고를 때 이미 가진 장비를 먼저 (교체 창이 덜 뜨게) */
 {const base=draftOffers;draftOffers=function(c){const o=base(c);try{if(zaAU()!=='off'&&R&&o&&o.length>1&&R.zzAutoNow)o.sort((a,b)=>(R.lv[b]>0)-(R.lv[a]>0))}catch{}return o}}
-{const base=zaAutoPick;zaAutoPick=function(c){if(R)R.zzAutoNow=1;try{return base(c)}finally{if(R)R.zzAutoNow=0}}}
+/* 자동 강화는 '교체 창'이 필요한 새 장비(슬롯 가득)는 고르지 않음 → 교체/그대로 두기 창이 반복해서 뜨던 문제 해결 */
+{const base=zaAutoPick;zaAutoPick=function(c){const ok=(c||[]).filter(x=>!x.full);if(!ok.length)return false;if(R)R.zzAutoNow=1;try{return base(ok)}finally{if(R)R.zzAutoNow=0}}}
 /* 2) PC: 상단 "모바일 버전" 버튼을 "전체 화면 / 창 모드"로 · 전체 화면일 때는 화면 오른쪽 위에 "창 모드로" 버튼 */
 const zfPC=()=>!COARSE&&innerWidth>=700;
 function zfFsLabel(){const b=$('mobile');if(!b||!zfPC())return;const on=typeof mobileOn!=='undefined'&&mobileOn;const t=on?L('🗗 창 모드로','🗗 Window mode'):L('⛶ 전체 화면','⛶ Full screen');b.title=t.replace(/^\S+\s/,'');if(!b.textContent.includes(t.replace(/^\S+\s/,''))){b.innerHTML=zzSvg('phone',17).replace(ZZI.phone,on?'<rect x="4" y="6" width="14" height="12" rx="2"/><path d="M8 6V4h12v12h-2"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')+`<span>${t.replace(/^\S+\s/,'')}</span>`}

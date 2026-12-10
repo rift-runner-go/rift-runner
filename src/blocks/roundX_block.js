@@ -28,7 +28,7 @@ function routeMake(r){const p=r.p,ang=rand(T);let x=p.x,y=p.y,a=ang;const pts=[]
   r.route={ang,pts,props,i:0,x0:p.x,y0:p.y}}
 const rtZoneName=i=>i<RT_ZONES.length?RT_ZONES[i]:[`심층 ${i-RT_ZONES.length+1}구역`,`Deep sector ${i-RT_ZONES.length+1}`];
 const rtTint=i=>RT_TINT[i%RT_TINT.length];
-const rtActive=r=>!!r&&!!r.route&&!drill&&!r.hid&&!r.met&&!r.ended&&!r.bossWarned;
+const rtActive=r=>!!r&&!!r.route&&!drill&&!r.hid&&!r.met&&!r.ended&&!(r.zbD&&r.zbD.on)&&!r.bossWarned;
 const rtNext=r=>r.route.pts[r.route.i]||null;
 function rtZone(r){return r&&r.route?r.route.i:0}
 function rtLight(r,b,i){b.lit=true;r.route.i=i+1;const p=r.p,zn=rtZoneName(i+1);let rew='';b.q=null;r.rtQ=null;rtExtend(r);
@@ -88,11 +88,16 @@ function rtQuestTick(r,b,d,dt){const q=b.q,p=r.p;if(!q){if(d<RT_R*1.8&&!(r.boss&
   else if(q.tp==='defend'){q.have=Math.min(q.need,q.have+dt);if(q.sp<=0&&!busy){q.sp=1.1;for(const e of ring(isMob()?2:3,480)){e.rtAtk=true;e.s=0}}
     let n=0;for(const e of r.foes){if(!e.rtAtk||e.hp<=0)continue;const dx=b.x-e.x,dy=b.y-e.y,dd=Math.hypot(dx,dy)||1;if(dd>46){e.x+=dx/dd*95*dt;e.y+=dy/dd*95*dt}else n++}
     q.bhp-=n*5*dt;if(q.bhp<=0){for(const e of r.foes)if(e.rtAtk)e.rtAtk=false;b.q=null;r.rtQ=null;try{qBanner(L('비콘이 꺼졌습니다','The beacon went dark'),L('다시 다가가면 임무를 새로 받습니다','Approach again for a new task'),'#ff8a80',3)}catch{}return}}
-  else if(q.tp==='chase'){const dr=q.dr,dx=dr.x-p.x,dy=dr.y-p.y,dd=Math.hypot(dx,dy)||1;dr.jt-=dt;const sp=spd(r.ship)*(dd<220?.78:.45);
+  else if(q.tp==='chase'){const mv=(dr,mul)=>{const dx=dr.x-p.x,dy=dr.y-p.y,dd=Math.hypot(dx,dy)||1;dr.jt-=dt;const sp=spd(r.ship)*(dd<220?.78:.45)*mul;
     if(dr.jt<=0){dr.jt=.5+rand(.6);dr.wa=rand(2)-1}let ax=dx/dd+Math.cos(r.t*2.3)*.3*dr.wa,ay=dy/dd+Math.sin(r.t*1.7)*.3*dr.wa;const bx=b.x-dr.x,by=b.y-dr.y,bd=Math.hypot(bx,by)||1;if(bd>560){ax+=bx/bd*1.5;ay+=by/bd*1.5}const al=Math.hypot(ax,ay)||1;
-    dr.vx+=(ax/al*sp-dr.vx)*Math.min(1,dt*3);dr.vy+=(ay/al*sp-dr.vy)*Math.min(1,dt*3);dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
-    if(dd<46){q.have++;effect(dr.x,dr.y,50,'#9dffe6');try{play('Chest_Open',.3,.4)}catch{}r.notice=L(`드론 포획 ${q.have}/3`,`Drone caught ${q.have}/3`);r.until=r.t+2;const a=rand(T);dr.x=b.x+Math.cos(a)*420;dr.y=b.y+Math.sin(a)*420;dr.vx=dr.vy=0}
-    if(q.sp<=0&&!busy){q.sp=2.4;ring(2,260,0,dr.x,dr.y)}}
+    dr.vx+=(ax/al*sp-dr.vx)*Math.min(1,dt*3);dr.vy+=(ay/al*sp-dr.vy)*Math.min(1,dt*3);dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;return dd};
+    /* 1번째 드론 보통 · 2번째 드론 더 빠름 · 3번째 드론은 잡으면 세 마리로 분열 (셋 다 잡아야 완료) */
+    if(!q.split){const dr=q.dr;if(mv(dr,q.have===1?1.3:1)<46){effect(dr.x,dr.y,50,'#9dffe6');try{play('Chest_Open',.3,.4)}catch{}
+        if(q.have===2){q.sg=0;q.split=[0,1,2].map(k=>{const a=k*2.094+rand(1);return {x:dr.x+Math.cos(a)*50,y:dr.y+Math.sin(a)*50,vx:Math.cos(a)*420,vy:Math.sin(a)*420,jt:.6,wa:0}});r.notice=L('✦ 드론이 세 마리로 분열! 모두 잡으세요','✦ The drone split in three! Catch them all');r.until=r.t+2.6}
+        else{q.have++;r.notice=L(`드론 포획 ${q.have}/3`,`Drone caught ${q.have}/3`);r.until=r.t+2;const a=rand(T);dr.x=b.x+Math.cos(a)*420;dr.y=b.y+Math.sin(a)*420;dr.vx=dr.vy=0}}}
+    else{for(const d of q.split){if(d.got)continue;if(mv(d,.85)<46){d.got=1;q.sg++;effect(d.x,d.y,44,'#9dffe6');try{play('Chest_Open',.3,.4)}catch{}r.notice=L(`분열 드론 ${q.sg}/3`,`Split drone ${q.sg}/3`);r.until=r.t+2}}
+      const left=q.split.filter(d=>!d.got);if(left.length)q.dr=left.sort((a,o)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(o.x-p.x,o.y-p.y))[0];else q.have=3}
+    if(q.sp<=0&&!busy){q.sp=2.4;ring(2,260,0,q.dr.x,q.dr.y)}}
   else if(q.tp==='guard'){if(!q.g||q.g.hp<=0||!r.foes.includes(q.g))q.have=1;else if(q.sp<=0&&!busy){q.sp=3;ring(2,300)}}
   if(q.have>=q.need){for(const e of r.foes){if(e.rtAtk)e.rtAtk=false}rtLight(r,b,r.route.i)}}
 function rtQuestDraw(r){const b=rtNext(r);if(!b||!b.q)return;const q=b.q,t=r.t;c.save();
@@ -108,8 +113,8 @@ function rtQuestDraw(r){const b=rtNext(r);if(!b||!b.q)return;const q=b.q,t=r.t;c
   else if(q.tp==='marked'){for(const e of q.mk){if(e.hp<=0||!r.foes.includes(e))continue;const y=e.y-e.r-22+Math.sin(t*5)*3;c.save();c.fillStyle='#ff8ad0';c.strokeStyle='#2a0618';c.lineWidth=2;c.beginPath();c.moveTo(e.x,y-8);c.lineTo(e.x+7,y);c.lineTo(e.x,y+8);c.lineTo(e.x-7,y);c.closePath();c.fill();c.stroke();c.globalAlpha=.6;c.strokeStyle='#ff8ad0';c.lineWidth=1.5;c.beginPath();c.arc(e.x,e.y,e.r+10,0,T);c.stroke();c.restore()}}
   else if(q.tp==='defend'){const k=q.bhp/100;c.strokeStyle='rgba(255,180,120,.35)';c.lineWidth=2;c.setLineDash([10,10]);c.lineDashOffset=-t*30;c.beginPath();c.arc(b.x,b.y,110,0,T);c.stroke();c.setLineDash([]);
     c.fillStyle='#0b1220';c.fillRect(b.x-50,b.y+74,100,9);c.fillStyle=k>.4?'#7dffe6':'#ff8a6a';c.fillRect(b.x-49,b.y+75,98*Math.max(0,k),7);c.fillStyle='#dffff9';c.font='bold 11px system-ui';c.textAlign='center';c.fillText(L('비콘 내구도','Beacon integrity'),b.x,b.y+97)}
-  else if(q.tp==='chase'){const dr=q.dr;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(dr.x,dr.y,2,dr.x,dr.y,40);g.addColorStop(0,'rgba(157,255,230,.8)');g.addColorStop(1,'rgba(157,255,230,0)');c.fillStyle=g;c.beginPath();c.arc(dr.x,dr.y,40,0,T);c.fill();c.restore();
-    const im=typeof HF==='function'&&HF('vfx_drone0');c.save();c.translate(dr.x,dr.y);c.rotate(Math.atan2(dr.vy,dr.vx)+Math.PI/2);if(im)fitDraw(im,0,0,44);else{c.fillStyle='#9dffe6';c.beginPath();c.arc(0,0,10,0,T);c.fill()}c.restore()}
+  else if(q.tp==='chase'){for(const dr of (q.split?q.split.filter(d=>!d.got):[q.dr])){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(dr.x,dr.y,2,dr.x,dr.y,40);g.addColorStop(0,'rgba(157,255,230,.8)');g.addColorStop(1,'rgba(157,255,230,0)');c.fillStyle=g;c.beginPath();c.arc(dr.x,dr.y,40,0,T);c.fill();c.restore();
+    const im=typeof HF==='function'&&HF('vfx_drone0');c.save();c.translate(dr.x,dr.y);c.rotate(Math.atan2(dr.vy,dr.vx)+Math.PI/2);if(im)fitDraw(im,0,0,44);else{c.fillStyle='#9dffe6';c.beginPath();c.arc(0,0,10,0,T);c.fill()}c.restore()}}
   else if(q.tp==='guard'&&q.g&&q.g.hp>0){const e=q.g;c.strokeStyle='#ff8ad0';c.globalAlpha=.8;c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,e.r+16+3*Math.sin(t*6),0,T);c.stroke();c.globalAlpha=.35;c.setLineDash([6,8]);c.beginPath();c.moveTo(e.x,e.y);c.lineTo(b.x,b.y);c.stroke();c.setLineDash([])}
   c.restore()}
 function rtQuestHud(r,b){if(!b||!b.q)return;const q=b.q,mob=isMob(),nf=RTQ_INFO[q.tp],near=(arr)=>arr.sort((a,o)=>Math.hypot(a.x-r.p.x,a.y-r.p.y)-Math.hypot(o.x-r.p.x,o.y-r.p.y))[0];

@@ -32,11 +32,12 @@ async function zwMine(){const d=modal(L('🏅 내 랭킹','🏅 My rank'),'');co
   button(n,L('🏅 내 랭킹 확인하기','🏅 My rank'),()=>zwMine());gl.after(n)}}catch{}try{zwTick()}catch{}return res}}
 /* 전광판: 홈 화면 맨 위에 TOP 10이 흘러감 (출격 중에는 숨김) */
 let zwRows=null,zwAt=0;
+function zwVis(t){const on=mode==='home';if(t.style.display)t.style.display='';const v=on?'':'hidden';if(t.style.visibility!==v){t.style.visibility=v;t.style.pointerEvents=on?'':'none'}const run=t.querySelector('.zwrun');if(run){const ps=on?'':'paused';if(run.style.animationPlayState!==ps)run.style.animationPlayState=ps}}
 async function zwTick(force){let t=$('zwtick');if(!t){t=document.createElement('div');t.id='zwtick';t.title=L('눌러서 내 랭킹 보기','Tap to see my rank');t.onclick=()=>zwMine();document.body.prepend(t)}
-  t.style.display=mode==='home'?'':'none';
+  zwVis(t);
   if(force||!zwRows||Date.now()-zwAt>60000){zwAt=Date.now();try{zwRows=await lbTop()}catch{zwRows=zwRows||[]}}
   const items=(zwRows||[]).map((x,i)=>`<span class="zwi">${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)} <b>${lbEsc(x.n||'Pilot')}</b> · ${x.b>0?L('보스 ','Boss ')+lbClk(x.b):L('버팀 ','Survived ')+lbClk(x.t|0)} · ${L('처치','Kills')} ${((x.k|0)+(x.m|0)).toLocaleString()}</span>`).join('');
   const html=`<span class="zwrun"><span class="zwh">🏆 ${L('실시간 랭킹 TOP 10','Live TOP 10')}</span>${items||`<span class="zwi">${L('아직 기록이 없어요 · 지갑을 연결하고 출격하면 첫 주인공!','No records yet · connect a wallet and fly to be first!')}</span>`}<span class="zwi">🏅 ${L('눌러서 내 랭킹 확인하기','Tap to check my rank')}</span></span>`;
   if(t.dataset.h!==html){t.dataset.h=html;t.innerHTML=html;t.style.setProperty('--zwd',Math.max(25,(zwRows||[]).length*6+18)+'s')}}
-setInterval(()=>{try{const t=$('zwtick');if(t)t.style.display=mode==='home'?'':'none';if(mode==='home')zwTick()}catch{}},5000);
+setInterval(()=>{try{const t=$('zwtick');if(t)zwVis(t);if(mode==='home')zwTick()}catch{}},5000);
 setTimeout(()=>{try{zwTick(true)}catch{}},2500);

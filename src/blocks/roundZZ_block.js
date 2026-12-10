@@ -122,7 +122,7 @@ function zzTop(){try{const hd=document.querySelector('header'),g=hd&&hd.querySel
   const order=['wtop','gtop','ptop','otop','gtopGuide','gtopFaucet','gtopCoupon','gtopAdmin','mobile'];let prev=null;for(const id of order){const e=$(id);if(!e||e.parentElement!==g)continue;if(prev?prev.nextElementSibling!==e:g.firstElementChild!==e)prev?prev.after(e):g.prepend(e);prev=e}
   zzSndPaint();
   /* 메뉴 칸 설명: ' · ' 와 보상(+숫자) 앞에서 줄을 나눔 */
-  for(const sm of document.querySelectorAll('#launch button .tt small')){if(sm.querySelector('br'))continue;const t=sm.textContent.replace(/^\s*·\s*/,'').trim();const parts=t.split(/\s·\s|\s(?=\+\d)/).filter(Boolean);if(parts.length>1)sm.innerHTML=parts.map(x=>gwEsc(x)).join('<br>')}
+  for(const sm of document.querySelectorAll('#launch button:not(.zdrank) .tt small')){if(sm.querySelector('br'))continue;const t=sm.textContent.replace(/^\s*·\s*/,'').trim();const parts=t.split(/\s·\s|\s(?=\+\d)/).filter(Boolean);if(parts.length>1)sm.innerHTML=parts.map(x=>gwEsc(x)).join('<br>')}
   /* 빌드 번호 · 시세는 맨 아래 작은 줄로 */
   const h=$('home');if(h){let f=$('zzfoot');if(!f){f=document.createElement('div');f.id='zzfoot'}if(f.parentElement!==h||h.lastElementChild!==f)h.append(f);
     const px=$('gnotpx');const pxw=px&&(px.closest('a')||px);if(pxw&&pxw.parentElement!==f)f.append(pxw);

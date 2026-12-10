@@ -7,13 +7,18 @@
 const zaRanked=()=>{try{return typeof RR!=='undefined'&&RR.on}catch{return false}};
 const zaAU=()=>{try{return localStorage.getItem('rift.autoUp')||'smart'}catch{return 'smart'}};
 const zaAUName=m=>({smart:L('⚡ 자동 강화: 똑똑하게 (30초에 한 번만 직접 선택)','⚡ Auto-upgrade: smart (you pick every 30 s)'),all:L('⚡ 자동 강화: 항상 자동','⚡ Auto-upgrade: always'),off:L('⚡ 자동 강화: 끔 (매번 직접 선택)','⚡ Auto-upgrade: off')}[m]);
+/* 자동 강화 고르기: 세 칸 중 하나를 눌러 바로 고름 (돌아가며 바뀌는 버튼은 헷갈려서 바꿈) */
+function zaSeg(parent){const row=document.createElement('div');row.className='zaseg';row.innerHTML=`<span>${L('⚡ 자동 강화','⚡ Auto-upgrade')}</span>`;
+  const opts=[['off',L('매번 직접','Always ask')],['smart',L('30초마다 직접','Ask every 30 s')],['all',L('항상 자동','Always auto')]];
+  for(const [k,t] of opts){const b=document.createElement('button');b.type='button';b.textContent=t;b.className=zaAU()===k?'on':'';b.onclick=ev=>{ev.stopPropagation();try{localStorage.setItem('rift.autoUp',k)}catch{}[...row.querySelectorAll('button')].forEach(x=>x.className=x===b?'on':'')};row.append(b)}
+  parent.append(row);return row}
 function zaAutoPick(cands){const r=R;try{r.choice=true;mode='pick';r.offers=draftOffers(cands);const i=r.offers&&r.offers[0];if(i==null)throw 0;pick(i);if(mode==='pick'&&r.choice)throw 0;
     if(!r.zzPre){r.notice=L(`⚡ 자동 강화 · ${nm(names[i])} Lv${r.lv[i]||1}`,`⚡ Auto-upgrade · ${nm(names[i])} Lv${r.lv[i]||1}`);r.until=r.t+2.2}return true}
   catch{r.offers=null;r.choice=false;try{close()}catch{}mode='play';return false}}
 {const base=upgrade;upgrade=function(...a){const r=R;try{if(r&&!r.pactOpen&&!zaRanked()&&!r.offers){const m=zaAU(),cands=equipCands('draft');
       if(cands.length&&(r.zzPre>0||m==='all'||(m==='smart'&&r.rank>8&&r.t-(r.zzPopT==null?-99:r.zzPopT)<30))){if(zaAutoPick(cands))return}}}catch(e){console.error(e)}
     if(r)r.zzPopT=r.t;const res=base(...a);
-    try{if(!zaRanked()&&mode==='pick'){const b=button($('pop'),zaAUName(zaAU()),()=>{const o=['smart','all','off'],n=o[(o.indexOf(zaAU())+1)%3];try{localStorage.setItem('rift.autoUp',n)}catch{}b.textContent=zaAUName(n)});b.style.cssText='font-size:12.5px;opacity:.9'}}catch{}
+    try{if(!zaRanked()&&mode==='pick')zaSeg($('pop'))}catch{}
     return res}}
 /* ---------- 빠른 출격 ---------- */
 const ZA_QT=390,ZA_QLV=26;
@@ -24,7 +29,8 @@ function zaQuickGo(){if(P.run&&!confirm(L('저장된 출격을 빠른 출격으�
 {const base=finish;finish=function(win,...a){const r=R,q=r&&r.quick,snap=q?{open:P.open,wins:P.wins,score:P.score}:null;const res=base(win,...a);
     try{if(q&&snap){zaKeep(r);P.open=snap.open;P.wins=snap.wins;P.score=snap.score;save();const d=$('pop');if(d&&r.ended)d.insertAdjacentHTML('beforeend',`<p style="font-size:13px;color:#ffd99a">⚡ ${L('빠른 출격은 최고 기록·랭킹·성계 개방에 들어가지 않아요. 골드·G·처치 수·상자는 그대로 쌓입니다.','Quick sorties do not count for records, ranking or sector unlocks. Gold, G, kills and vaults still count.')}</p>`)}}catch{}
     try{zaGoals(r)}catch(e){console.error(e)}return res}}
-{const s=document.createElement('style');s.textContent=`#zaquick{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 2px;padding:10px 14px;border-radius:14px;border:1px solid #d9b65a99;background:linear-gradient(90deg,#2a200ce6,#17120dcc);color:#ffe9a8;font:700 15px Pretendard,system-ui;text-align:left;cursor:pointer}
+{const s=document.createElement('style');s.textContent=`.zaseg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 2px;font-size:12.5px;color:#cdbf9f}.zaseg>span{width:100%}.zaseg button{flex:1;min-width:0;margin:0!important;padding:7px 6px!important;font-size:12.5px!important;border-radius:9px;background:#1b1611;border:1px solid #8f6f3e66;color:#e9dcc2}.zaseg button.on{background:#3a2c14;border-color:#ffd76a;color:#ffe9a8;font-weight:800}
+#zaquick{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 2px;padding:10px 14px;border-radius:14px;border:1px solid #d9b65a99;background:linear-gradient(90deg,#2a200ce6,#17120dcc);color:#ffe9a8;font:700 15px Pretendard,system-ui;text-align:left;cursor:pointer}
 #zaquick small{display:block;font-weight:400;font-size:12px;color:#d9c9a8;margin-top:2px;word-break:keep-all}#zaquick .zai{font-size:22px}#zaquick .zaa{margin-left:auto;color:#ffd76a}
 .zagoal{margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid #d9b65a80;background:#1a1410e6}.zagoal h4{margin:0 0 8px;font-size:15px;color:#ffe9a8}.zagoal .zar{display:flex;align-items:center;gap:10px;margin:7px 0}.zagoal .zar img{width:38px;height:38px;object-fit:contain;background:radial-gradient(circle,#7d6b52,#241c13);border-radius:9px;padding:3px}
 .zagoal .zat{flex:1;min-width:0;font-size:13.5px;word-break:keep-all}.zagoal .zat small{display:block;color:#cdbf9f;font-size:12px}.zagoal .zab{height:7px;border-radius:7px;background:#3a2f22;overflow:hidden;margin-top:4px}.zagoal .zab i{display:block;height:100%;background:linear-gradient(90deg,#d9b65a,#ffe08a)}.zagoal .zanew{color:#7ff5dc;font-weight:800}`;document.head.append(s)}

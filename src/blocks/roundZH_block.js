@@ -5,9 +5,9 @@
 .mm-btns.tt.tt3 button.wide{grid-column:span 3!important}
 @media (pointer:coarse){.mm-btns.tt.tt3{grid-template-columns:repeat(3,72px)!important}.mm-btns.tt.tt3 button{width:72px!important}.mm-btns.tt.tt3 button.wide{width:auto!important}}`;document.head.append(st)}
 /* 상단 버튼 줄이 제목 아래로 내려가면 왼쪽 정렬 (아래 GNOT 줄과 맞춤) */
-function zhHdr(){try{const h=document.querySelector('header'),g=h&&h.querySelector('.hctl'),t=h&&h.querySelector('h1');if(!g||!t)return;g.classList.remove('wrapped');if(g.offsetTop>t.offsetTop+t.offsetHeight/2)g.classList.add('wrapped')}catch{}}
+let zhW=-1;function zhHdr(e){try{if(!e&&innerWidth===zhW)return;zhW=innerWidth;const h=document.querySelector('header'),g=h&&h.querySelector('.hctl'),t=h&&h.querySelector('h1');if(!g||!t)return;g.classList.remove('wrapped');if(g.offsetTop>t.offsetTop+t.offsetHeight/2)g.classList.add('wrapped')}catch{}}
 {const st=document.createElement('style');st.textContent=`header .hctl.wrapped{margin-left:0!important;justify-content:flex-start!important;width:100%}`;document.head.append(st)}
-addEventListener('resize',zhHdr);setInterval(zhHdr,1500);home=(base=>function(...a){const r=base(...a);try{zhHdr()}catch{}return r})(home);
+addEventListener('resize',()=>zhHdr());setInterval(zhHdr,1500);home=(base=>function(...a){const r=base(...a);try{zhW=-1;zhHdr()}catch{}return r})(home);
 /* 보스 경고가 뜨면 비콘 항로 종료 (진행 중 임무도 정리) */
 setInterval(()=>{try{const r=R;if(!r||!r.route||drill||!r.bossWarned||r.zhRtOff)return;r.zhRtOff=1;for(const b of r.route.pts)b.q=null;r.rtQ=null;for(const e of r.foes)if(e.rtAtk)e.rtAtk=false;r.zeB=null;
   if(r.route.i<r.route.pts.length)qBanner(L('⚠ 보스 접근 · 비콘 항로 종료','⚠ Boss incoming · beacon route closed'),L('지금까지 밝힌 비콘만큼 보스 체력이 깎입니다','Each beacon you lit weakens the boss'),'#ffb36b',3)}catch{}},300);

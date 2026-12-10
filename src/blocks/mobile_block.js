@@ -12,7 +12,7 @@ let fsWanted=false,fsgoDismissed=false,fsMsg='',rotview=false,locked=false;
 const isLand=()=>matchMedia('(orientation:landscape)').matches,inFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 function mobileLabel(){$('mobile').textContent=mobileOn?L('PC 화면','Desktop view'):L('📱 모바일 버전','📱 Mobile mode');$('mPause').textContent='⏸';$('mAtlas').textContent='📖';$('mAtlas').setAttribute('aria-label',L('설계도','Blueprints'));$('mPause').setAttribute('aria-label',L('일시정지','Pause'));$('mPause').title=L('일시정지','Pause');$('mRot').textContent=L('⟳ 가로 화면','⟳ Landscape');$('mAtlas').textContent='📖';$('mSound').textContent=(P.mute?'🔇':'🔊');$('mPC').textContent=L('PC 화면','Desktop');
   $('pause').textContent=L('⏸ 일시정지 [P]','⏸ Pause [P]');rot.textContent=L('휴대폰을 가로로 돌리거나 ⟳ 가로 화면을 누르세요','Rotate your phone or tap ⟳ Landscape');$('fsbackB').textContent=L('⛶ 전체화면 복귀','⛶ Back to fullscreen');
-  $('fsgoT').textContent='GNOME SURVIVAL';$('fsgoM').textContent=fsMsg||L('가로 화면에서 가장 크게 보입니다.','Plays best in landscape.');$('fsgoB').textContent=L('가로 화면으로 플레이','Play in landscape');$('fsgoX').textContent=L('그대로 보기','Continue as is');layoutSync()}
+  $('fsgoT').textContent='Rift Runner';$('fsgoM').textContent=fsMsg||L('가로 화면에서 가장 크게 보입니다.','Plays best in landscape.');$('fsgoB').textContent=L('가로 화면으로 플레이','Play in landscape');$('fsgoX').textContent=L('그대로 보기','Continue as is');layoutSync()}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function landscapeGo(){setMobile(true);const d=document.documentElement;
   if(isLand()){try{if(!inFS()){if(d.requestFullscreen)await d.requestFullscreen({navigationUI:'hide'});else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen()}fsWanted=inFS()}catch{}rotview=false;layoutSync();return 'already'}
