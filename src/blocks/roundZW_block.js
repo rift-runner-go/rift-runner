@@ -28,7 +28,7 @@ async function zwMine(){const d=modal(L('🏅 내 랭킹','🏅 My rank'),'');co
 #zwtick .zwrun{display:inline-block;padding-left:100%;animation:zwmv var(--zwd,40s) linear infinite}#zwtick:hover .zwrun{animation-play-state:paused}#zwtick .zwi{margin-right:34px}#zwtick b{color:#ffd76a}#zwtick .zwh{color:#4ff0d0;font-weight:700;margin-right:24px}
 @keyframes zwmv{from{transform:translateX(0)}to{transform:translateX(-100%)}}.zwme{font-size:15px}.zwme b{color:#ffd76a;font-size:20px}`;document.head.append(st)}
 {const base=home;home=function(...a){const res=base(...a);try{const h=$('home'),gl=h&&h.querySelector('#golaunch');if(gl&&!h.querySelector('.zwnote')){const n=document.createElement('div');n.className='zwnote';
-  n.innerHTML=acct.addr?`⛓ ${L('지갑 연결됨 · 출격하면 <b>랭킹 자동 등록</b>','Wallet linked · runs are <b>ranked automatically</b>')}${window.adena&&window.adena.__game?'':' <small>('+L('Adena 승인 2번','2 Adena approvals')+')</small>'}`:`👤 ${L('게스트 플레이 · 랭킹 미집계 (지갑 연결 시 자동 등록)','Guest play · not ranked (connect a wallet to be ranked)')}`;
+  n.innerHTML=acct.addr?`⛓ ${L('지갑 연결됨 · 출격하면 <b>랭킹 자동 등록</b>','Wallet linked · runs are <b>ranked automatically</b>')}${window.adena&&window.adena.__game?'':' <small>('+L('Adena 승인 2번','2 Adena approvals')+')</small>'}`:`👤 ${L('게스트 플레이 · 랭킹 미집계 (지갑·구글 연결 시 자동 등록)','Guest play · not ranked (connect a wallet to be ranked)')}`;
   button(n,L('🏅 내 랭킹 확인하기','🏅 My rank'),()=>zwMine());gl.after(n)}}catch{}try{zwTick()}catch{}return res}}
 /* 전광판: 홈 화면 맨 위에 TOP 10이 흘러감 (출격 중에는 숨김) */
 let zwRows=null,zwAt=0;
