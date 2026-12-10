@@ -28,7 +28,7 @@ function drPeriod(id){const m=/_(\d{2})(\d{2})(\d{2})(\d{2})/.exec(String(id));i
   let s=Date.UTC(y,+m[1]-1,+m[2])-K;if(s<now-200*864e5)s=Date.UTC(y+1,+m[1]-1,+m[2])-K;let e=Date.UTC(new Date(s+K).getUTCFullYear(),+m[3]-1,+m[4])-K+864e5-1;if(e<s)e=Date.UTC(new Date(s+K).getUTCFullYear()+1,+m[3]-1,+m[4])-K+864e5-1;return{s,e,txt:`${+m[1]}/${+m[2]}~${+m[3]}/${+m[4]}`}}
 function drAvail(d){const p=drPeriod(d.id),now=Date.now();if(!p)return d.supply-d.claimed;if(now<p.s||now>p.e)return 0;const rel=Math.min(d.supply,Math.ceil(d.supply*(now-p.s+1)/(p.e-p.s)));return Math.max(0,rel-d.claimed)}
 /* 지갑 + 구글을 모두 연결한 사람에게만 떨어짐 */
-const drEligible=()=>{try{return !!(acct.addr&&P.gLinked)}catch{return false}};
+const drEligible=()=>{try{return !!(acct.addr&&P.gLinked)&&!(R&&R.guest)}catch{return false}};
 const drCanDrop=()=>{if(!R||R.chicken||R.chickenDrop||drill||(window.RR&&RR.on))return false;if(!DR.live)return null;if(!drEligible())return false;const el=DR.acts.filter(d=>!DR.mine[d.id]&&!drLocalHas(d.id)&&drAvail(d)>0);return el.length?el:false};
 function drRoll(e,mult){const el=drCanDrop();if(!el)return;for(const d of el){if(Math.random()<(drPeriod(d.id)?(mult>=500?.015:mult>=60?.0001:.000001):Math.min(.5,d.chance/1e6*mult))){R.chickenDrop=true;R.pendDrop=d.id;const c=drCat(d.id);lootInfo[8][0]=c.ic;lootInfo[8][1]=c.col;lootInfo[8][2]='GA 쿠폰 · '+c.ko;lootInfo[8][3]='GA coupon · '+c.en;drop(e.x-10,e.y,8);return}}}
 {const g0=gDrops,r0=rareDrop;

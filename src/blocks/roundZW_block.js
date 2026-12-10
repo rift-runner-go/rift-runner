@@ -7,7 +7,7 @@ const zwCan=()=>{try{return !!(acct.addr&&window.adena&&acct.chain!=='gnoland-1'
 const zwRanked=()=>{try{return !!(window.RR&&RR.on)||!!new URLSearchParams(location.search).get('ranked')}catch{return false}};
 /* 게임 지갑은 휴대폰에서도 서명 가능 → 휴대폰 게임 지갑도 랭킹 UI 허용 */
 walletUI=function(){return !!window.adena&&(!COARSE||!!window.adena.__phone||!!window.adena.__game)};
-{const base=launch;launch=function(training,...a){try{if(!training&&!zwRanked())OPTS.chainRun=zwCan()&&!window.zzQuick}catch{}return base(training,...a)}}
+{const base=launch;launch=function(training,...a){try{if(!training&&!zwRanked())OPTS.chainRun=zwCan()&&!window.zzQuick&&!window.zeGuest}catch{}return base(training,...a)}}
 /* 끝나면 등록 버튼을 사람이 누르지 않아도 자동으로 */
 {const base=finish;finish=function(win,...a){const res=base(win,...a);try{const r=R;if(r&&r.ended&&!drill&&!r.zwDone){r.zwDone=true;
   setTimeout(()=>{try{const w=document.querySelector('#pop .rk-end');if(!w)return;
