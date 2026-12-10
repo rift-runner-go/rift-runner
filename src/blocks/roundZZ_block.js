@@ -38,9 +38,10 @@ header h1{min-width:0;width:100%;flex-wrap:nowrap!important}.zzicons{margin-left
   header h1{font-size:18px!important;letter-spacing:1px!important;white-space:nowrap;gap:8px!important}header h1>a{display:none!important}header{max-width:100vw;box-sizing:border-box}.hctl{max-width:100%;box-sizing:border-box}
   #golaunch button.lgo{gap:10px;padding:10px 14px 10px 10px}#golaunch button.lgo b,#golaunch button.lgo strong{font-size:17px!important}#golaunch button.lgo img{width:56px!important;height:auto}.zzicons{gap:6px}.zzicons>button{height:36px;min-height:36px!important;width:36px}.zzicons>#lang{padding:0 10px!important;font-size:12px!important}}
 /* 배경: 게임 속 성운 그림을 깔고, 겹겹이 빛나는 테두리는 걷어냄 */
-html{background:#060a14}body{background:linear-gradient(180deg,#060a14d9 0,#060a14a6 30%,#060a14e6 100%),url(./assets/sprites/bg3/bg3_hfbg1.jpg) center top/560px auto!important;background-attachment:fixed,fixed!important}
+html{background:#060a14}body{background:transparent!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#060a1433 0,#060a1480 38%,#060a14eb 78%,#060a14 100%),url(https://d8j0ntlcm91z4.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/hf_20261210_023130_f92ba9a8-68f9-41d7-95f6-d6dba7a1e454_min.webp) 78% top/cover no-repeat,url(./assets/sprites/bg3/bg3_hfbg1.jpg) center top/560px auto}
 #home>section,#home>#hub{background:transparent!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
-#hero{background:linear-gradient(180deg,#0a1222cc,#0a1222f5 70%),url(./assets/sprites/bg3/bg3_hfbg2.jpg) center/460px auto!important;border:1px solid #ffffff1a!important;box-shadow:0 20px 50px #0007!important;border-radius:22px!important;padding:18px!important}
+#hero{background:#0a1222b8!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1f!important;box-shadow:0 20px 50px #0008!important;border-radius:22px!important;padding:18px!important}
 #golaunch{background:none!important}#golaunch button.lgo{box-shadow:0 10px 28px #0008!important;border-color:#58d8c4!important}
 #launch button,#home .card,#home .scard{box-shadow:none!important}
 #launch button{background:#0e1829e6!important;border:1px solid #ffffff14!important}
