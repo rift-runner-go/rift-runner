@@ -24,14 +24,13 @@ function gwMsg(d,t,cls=''){let p=d.querySelector('.gwmsg');if(!p){p=document.cre
 {const s=document.createElement('style');s.textContent=`.gwgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.gwgrid span{background:#0d1630;border:1px solid #2a3a66;border-radius:8px;padding:6px 8px;font:600 14px/1.2 system-ui}.gwgrid i{opacity:.55;font-style:normal;margin-right:6px}
 .gwopt{display:flex;flex-direction:column;gap:8px;margin-top:10px}.gwopt button{text-align:left}.gwopt small{display:block;opacity:.75;font-weight:400}.gwwarn{color:#ffb4a0;font-size:13px}.gwmsg{font-size:13px;opacity:.9}.gwmsg.err{color:#ff9a8a}.gwaddr{font:600 12px ui-monospace,monospace;word-break:break-all;background:#0d1630;padding:6px 8px;border-radius:8px}`;document.head.append(s)}
 /* 지갑 선택 창 */
-function gwPick(){gwFind();const d=modal(L('지갑 연결','Connect a wallet'),L('Onyx 테스트넷 전용입니다. 테스트 GNOT는 현금 가치가 없어요. 지갑 없이도 게임은 그대로 할 수 있습니다.','Onyx testnet only — test GNOT has no cash value. You can play without any wallet.'));
+function gwPick(){gwFind();const d=modal(L('지갑 연결','Connect a wallet'),L('Onyx 테스트넷 전용. 테스트 GNOT은 출금이 불가합니다.','Onyx testnet only. Test GNOT cannot be withdrawn.'));
   const box=document.createElement('div');box.className='gwopt';$('pop').append(box);
-  if(gwRealAdena)button(box,`🦊 <b>${L('Adena 연결','Connect Adena')}</b><small>${L('PC 크롬 확장 프로그램','Desktop Chrome extension')}</small>`,async()=>{window.adena=gwRealAdena;close();try{await walletConnect(false)}finally{walletTopPaint();if(mode==='home')home()}},'primary');
+  button(box,`🦊 <b>${L('Adena 지갑 연결하기','Connect Adena wallet')}</b><small>${L('PC 크롬 확장 프로그램 설치 필요','Needs the PC Chrome extension')}</small>`,async()=>{gwFind();if(!gwRealAdena){open('https://www.adena.app/','_blank','noopener');return}window.adena=gwRealAdena;close();try{await walletConnect(false)}finally{walletTopPaint();if(mode==='home')home()}},'primary');
   if(GW)button(box,`🎮 <b>${L('내 게임 지갑으로 계속','Continue with my game wallet')}</b><small>${shortA(GW.addr)}</small>`,async()=>{close();await gwUse();gwInfo()},gwRealAdena?'':'primary');
-  button(box,`✨ <b>${L('게임 지갑 바로 만들기','Create a game wallet')}</b><small>${L('버튼 한 번 · 12단어 · 이 브라우저에 저장','One tap · 12 words · kept in this browser')}</small>`,()=>gwCreate());
-  button(box,`🔑 <b>${L('12단어로 복구','Restore with 12 words')}</b><small>${L('예전에 만든 게임 지갑 불러오기','Bring back a game wallet you made before')}</small>`,()=>gwRestore());
+  button(box,`✨ <b>${L('신규 지갑 만들기','Create a new wallet')}</b><small>${L('원클릭 · 이 브라우저에 저장, 노출되지 않게 조심하세요','One click · saved in this browser, keep it private')}</small>`,()=>gwCreate());
+  button(box,`🔑 <b>${L('연결 복구하기','Restore a wallet')}</b><small>${L('복구 문구를 입력해주세요.','Enter your recovery phrase.')}</small>`,()=>gwRestore());
   try{if(typeof passUI==='function')button(box,`📱 <b>${L('PC 지갑과 연결 (휴대폰 패스)','Link to my PC wallet (Mobile Pass)')}</b><small>${L('PC의 Adena 계정을 이 기기에서 쓰기','Use your PC Adena account on this device')}</small>`,()=>{close();passUI()})}catch{}
-  if(!gwRealAdena)button(box,`⬇️ <b>${L('Adena 지갑 설치하러 가기','Get the Adena wallet')}</b><small>adena.app</small>`,()=>open('https://www.adena.app/','_blank','noopener'));
   button(box,L('닫기','Close'),()=>close())}
 async function gwCreate(){const d=modal(L('게임 지갑 만들기','Create a game wallet'),L('만드는 중…','Creating…'));try{const G=await gwLoad();const m=G.newMnemonic();const k=await G.fromMnemonic(m);gwShowWords(m,k)}catch(e){gwMsg($('pop'),L('만들지 못했어요: ','Could not create: ')+(e.message||e),'err');button($('pop'),L('닫기','Close'),()=>close())}}
 function gwShowWords(m,k){modal(L('이 12단어를 적어 두세요','Write down these 12 words'),'');const pop=$('pop');

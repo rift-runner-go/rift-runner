@@ -35,7 +35,7 @@ const zdOk=n=>/^[0-9A-Za-z가-힣_]{2,12}$/.test(n||'')&&!/^pilot$/i.test(n);
 async function zdTaken(n){const owner=acct.addr||zyDev();try{const r=await fetch(ZD_API+'?action=name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,owner,prev:P.name&&P.name!==n?P.name:''})});
     if(r.status===409)return true;if(r.ok)return false}catch{}
   try{const s=lbStr(await lbQ('Top(50)'));for(const l of s.split('\n')){const f=l.split('|');if(f[2]&&f[2].trim().toLowerCase()===n.toLowerCase()&&f[1]!==acct.addr)return true}}catch{}return false}
-function zdNameAsk(then){const d=modal('✍ '+L('파일럿 이름을 정해 주세요','Choose your pilot name'),L('랭킹에 표시돼요 · 2~12자 (한글·영문·숫자·_) · 다른 사람이 쓰는 이름은 못 써요','Shown on the leaderboard · 2–12 letters, numbers or _ · must be unique'));const pop=$('pop');
+function zdNameAsk(then){const d=modal('✍ '+L('파일럿 이름을 정해 주세요','Choose your pilot name'),L('2~12자 (한글·영문·숫자·_) · 닉네임 중복불가','2–12 letters, numbers or _ · must be unique'));const pop=$('pop');
   const i=document.createElement('input');i.maxLength=12;i.placeholder=L('예: 노움에이스','e.g. GnomeAce');i.value=zdOk(P.name)?P.name:'';i.style.cssText='width:100%;padding:10px;font-size:16px;border-radius:10px;border:1px solid #8f6f3e;background:#1a1410;color:#fff;margin:6px 0';pop.append(i);setTimeout(()=>i.focus(),50);
   const row=document.createElement('div');row.className='zjnav';pop.append(row);
   const ok=button(row,L('이 이름으로 시작','Use this name'),async()=>{const n=i.value.trim();if(!zdOk(n))return gwMsg(pop,L('2~12자, 한글·영문·숫자·_ 만 쓸 수 있어요','2–12 letters, numbers or _ only'),'err');ok.disabled=true;gwMsg(pop,L('이름 확인 중…','Checking…'));
