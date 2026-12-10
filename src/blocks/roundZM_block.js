@@ -9,7 +9,10 @@ const gwStore=()=>{try{GW?localStorage.setItem(GW_KEY,JSON.stringify(GW)):localS
 let gwP=null;function gwLoad(){return gwP||(gwP=(async()=>{if(window.GnoWallet)return window.GnoWallet;const r=await fetch(GW_URL,{cache:'force-cache'});if(!r.ok)throw Error('WALLET_HTTP_'+r.status);
   const buf=await r.arrayBuffer(),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!==GW_SHA)throw Error('WALLET_HASH_MISMATCH');
   (0,eval)(new TextDecoder().decode(buf));if(!window.GnoWallet)throw Error('WALLET_LOAD');return window.GnoWallet})().catch(e=>{gwP=null;throw e}))}
-const gwRealAdena=window.adena&&!window.adena.__phone&&!window.adena.__game?window.adena:null;
+/* Adena 확장은 페이지보다 늦게 주입될 수 있어서, 시작할 때 한 번만 보지 않고 10초 동안 계속 찾아서 기억함 */
+let gwRealAdena=null;const gwFind=()=>{try{const a=window.adena;if(a&&!a.__phone&&!a.__game)gwRealAdena=a}catch{}return gwRealAdena};
+gwFind();{let n=0;const t=setInterval(()=>{if(gwFind()||++n>40)clearInterval(t)},250)}
+window.addEventListener('load',()=>{gwFind();setTimeout(gwFind,800)});
 function gwShim(){window.adena={__game:true,AddEstablish:async()=>({status:'success'}),GetAccount:async()=>({status:'success',data:{address:GW.addr,chainId:'onyx-1'}}),
   DoContract:async req=>{try{const calls=[];for(const m of req.messages||[]){if(m.type!=='/vm.m_call')throw Error(L('게임 지갑으로는 이 동작을 할 수 없어요','The game wallet cannot do this'));const v=m.value||{};calls.push({pkg_path:v.pkg_path,func:v.func,args:v.args||[],send:v.send||''})}
       const G=await gpLoad(),o={rpc:shopRpc(),calls,gasFee:'1000000ugnot',gasWanted:req.gasWanted||20000000};const r=await G.call(GW.priv,o);return{status:'success',data:{hash:String(r)}}}
@@ -21,7 +24,7 @@ function gwMsg(d,t,cls=''){let p=d.querySelector('.gwmsg');if(!p){p=document.cre
 {const s=document.createElement('style');s.textContent=`.gwgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.gwgrid span{background:#0d1630;border:1px solid #2a3a66;border-radius:8px;padding:6px 8px;font:600 14px/1.2 system-ui}.gwgrid i{opacity:.55;font-style:normal;margin-right:6px}
 .gwopt{display:flex;flex-direction:column;gap:8px;margin-top:10px}.gwopt button{text-align:left}.gwopt small{display:block;opacity:.75;font-weight:400}.gwwarn{color:#ffb4a0;font-size:13px}.gwmsg{font-size:13px;opacity:.9}.gwmsg.err{color:#ff9a8a}.gwaddr{font:600 12px ui-monospace,monospace;word-break:break-all;background:#0d1630;padding:6px 8px;border-radius:8px}`;document.head.append(s)}
 /* 지갑 선택 창 */
-function gwPick(){const d=modal(L('지갑 연결','Connect a wallet'),L('Onyx 테스트넷 전용입니다. 테스트 GNOT는 현금 가치가 없어요. 지갑 없이도 게임은 그대로 할 수 있습니다.','Onyx testnet only — test GNOT has no cash value. You can play without any wallet.'));
+function gwPick(){gwFind();const d=modal(L('지갑 연결','Connect a wallet'),L('Onyx 테스트넷 전용입니다. 테스트 GNOT는 현금 가치가 없어요. 지갑 없이도 게임은 그대로 할 수 있습니다.','Onyx testnet only — test GNOT has no cash value. You can play without any wallet.'));
   const box=document.createElement('div');box.className='gwopt';$('pop').append(box);
   if(gwRealAdena)button(box,`🦊 <b>${L('Adena 연결','Connect Adena')}</b><small>${L('PC 크롬 확장 프로그램','Desktop Chrome extension')}</small>`,async()=>{window.adena=gwRealAdena;close();try{await walletConnect(false)}finally{walletTopPaint();if(mode==='home')home()}},'primary');
   if(GW)button(box,`🎮 <b>${L('내 게임 지갑으로 계속','Continue with my game wallet')}</b><small>${shortA(GW.addr)}</small>`,async()=>{close();await gwUse();gwInfo()},gwRealAdena?'':'primary');

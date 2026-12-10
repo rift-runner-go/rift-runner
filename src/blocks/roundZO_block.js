@@ -44,7 +44,7 @@ async function drAdmin(msg){const d=modal(L('🛠 GA 쿠폰 드롭 관리자','�
   const pop=$('pop'),out=document.createElement('div');pop.append(out);if(msg){const p=document.createElement('p');p.innerHTML=msg;out.append(p)}
   let adm='';try{adm=drStr(await drQ('Admin()'))}catch(e){out.append(Object.assign(document.createElement('p'),{textContent:L('riftdrops realm이 아직 배포되지 않았어요.','The riftdrops realm is not deployed yet.')}));button(pop,L('닫기','Close'),()=>close());return}
   const me=acct.addr||'';const isA=me&&me===adm;const st=document.createElement('p');st.innerHTML=`${L('관리자','Admin')}: <code>${adm.slice(0,10)}…</code> · ${L('내 지갑','My wallet')}: ${me?`<code>${me.slice(0,10)}…</code>`:L('연결 안 됨','not connected')} ${isA?'✅':me?'⛔ '+L('관리자 아님','not admin'):''}`;out.append(st);
-  if(!me)button(out,L('지갑 연결','Connect wallet'),()=>{try{gwPick()}catch{walletConnect(false)}},'go');
+  if(!me)button(out,L('지갑 연결','Connect wallet'),()=>{try{gwPick()}catch{walletConnect(false)}const t=setInterval(()=>{if(acct.addr){clearInterval(t);drAdmin()}},800);setTimeout(()=>clearInterval(t),120000)},'go');
   const run=(label,fn)=>async()=>{try{await fn();await new Promise(r=>setTimeout(r,2500));drAdmin('✅ '+label)}catch(e){drAdmin('⚠ '+gwEsc(e.message||e))}};
   await drLoad();
   const t=document.createElement('table');t.className='rptab';t.innerHTML=`<tr><th>${L('보상','Reward')}</th><th>${L('남음','Left')}</th><th>${L('확률','Chance')}</th><th>${L('상태','On')}</th><th></th></tr>`;out.append(t);
