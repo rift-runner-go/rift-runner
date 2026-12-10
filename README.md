@@ -87,6 +87,10 @@ flowchart LR
 - **Mobile:** touch joystick, on-screen buttons, and a 💣 button.
 - **Gamepad (Xbox-style / standard):** left stick or D-pad to move, A confirm, B back, X grenade, Y or SELECT map, START pause. Settings shows a button guide; `?pad=1` opens a pad check.
 
+## Roadmap — if Rift Runner is awarded
+
+- **Telegram community check for GA coupons.** Exchange requests would use *Log in with Telegram* (or the Mini App's signed `initData`) instead of a typed handle, so nobody can submit someone else's handle. The server would verify Telegram's signature and ask the bot (`@RiftRunnerGameBot`, added to the Gno.land Korea group with the community's consent) whether that account is a member of https://t.me/join_gnoland_kr. The admin sheet would show **Group ✅ / ❌**, and the same Telegram account across several wallets would be flagged as possible abuse. The bot token stays in the host's environment settings, never in this repository.
+
 ## Credits
 
 - **Design and direction:** Suno
@@ -112,4 +116,5 @@ flowchart LR
 - **GA 쿠폰 드롭:** 관리자가 종목별(🍗 치킨 · ☕ 커피) 수량·확률을 정하고, 1인 1장·전체 수량을 체인이 지킵니다. G코인은 출금 불가이며 하루 최대 3 G까지만 모을 수 있습니다(한국 시간 자정 초기화).
 - **그노랜드 연동:** Onyx 테스트넷에 진화 규칙(evolution), 상점·지갑 세이브(gnomeshop), 랭킹(riftrank·gnomerank), 보상 풀(riftreward, 테스트 GNOT 150개 충전)이 배포되어 있습니다. 테스트 GNOT만 쓰며 현금 가치는 없습니다.
 - **지갑:** 지갑 기능은 PC 크롬의 Adena에서 사용합니다. 휴대폰에서는 지갑 없이 모든 플레이가 가능합니다.
+- **수상 시 적용 계획:** 쿠폰 교환 때 텔레그램 아이디를 직접 적는 대신 '텔레그램으로 인증'을 쓰고, 봇이 그노랜드 한국 텔방(https://t.me/join_gnoland_kr) 가입 여부를 자동 확인해 관리자 표에 텔방 ✅/❌를 표시 (커뮤니티 동의 하에 봇 초대, 토큰은 저장소에 두지 않음)
 - **저작권:** © 2026 Suno. 무단 복제와 재배포를 금지합니다.

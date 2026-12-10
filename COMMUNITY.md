@@ -30,6 +30,10 @@ Open the game with `?admin=1` and connect the admin wallet (the key that deploye
 - After claiming on-chain, the player presses **🎁 Request exchange** and gives a Telegram handle (must be in the Gno.land Korea group, https://t.me/join_gnoland_kr), a phone number and the wallet address, with a consent box. These go to a private store behind `/api/coupon` (Vercel + Upstash Redis), **never on-chain**. The server accepts a request only if the realm shows the wallet really claimed that coupon.
 - The admin page shows the requests as a spreadsheet (CSV download). Rows that share an **IP, device, Google account, phone or Telegram** across wallets are marked red as possible abuse. Requests can be marked sent / checking / rejected or deleted.
 
+## Planned if awarded: Telegram group check
+
+Today the player types a Telegram handle and ticks "I am in the group", and the admin checks by hand. If the project is awarded, the next step is automatic proof: *Log in with Telegram* (signed by Telegram) plus a membership check by `@RiftRunnerGameBot` in the Gno.land Korea group, shown as **Group ✅ / ❌** in the admin sheet. (수상 시 적용: 텔레그램 인증 + 봇이 그노랜드 한국 텔방 가입 여부 자동 확인)
+
 ## Daily G cap
 
 - A player can farm at most **3 G per day** (30 G coins, 0.1 G each), counted in Korea time and reset at midnight. After that, G coins still appear but give 0 G. This cap is enforced in the game client; admin credits (`CreditG`) are separate.
