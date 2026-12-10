@@ -74,6 +74,20 @@ module.exports = async (req, res) => {
       await kv(['HSET', KEY, id, JSON.stringify(row)]);
       return send(res, 200, { ok: true });
     }
+    if (req.method === 'POST' && action === 'name') {
+      // 닉네임 중복 방지: 소문자 기준 한 이름 = 한 주인(지갑 주소 또는 기기 값)
+      const b = await body(req);
+      const name = String(b.name || '').trim(), owner = String(b.owner || '');
+      if (!/^[0-9A-Za-z가-힣_]{2,12}$/.test(name) || /^pilot$/i.test(name)) return send(res, 400, { error: 'NAME' });
+      if (!/^(g1[0-9a-z]{38}|[a-z0-9]{8,40})$/.test(owner)) return send(res, 400, { error: 'OWNER' });
+      const key = name.toLowerCase();
+      const cur = await kv(['HGET', 'rift:names', key]);
+      if (cur && cur !== owner) return send(res, 409, { error: 'TAKEN' });
+      if (!cur) await kv(['HSET', 'rift:names', key, owner]);
+      const prev = b.prev ? String(b.prev).trim().toLowerCase() : '';
+      if (prev && prev !== key) { const p = await kv(['HGET', 'rift:names', prev]); if (p === owner) await kv(['HDEL', 'rift:names', prev]); }
+      return send(res, 200, { ok: true });
+    }
     if (req.method === 'POST' && action === 'mark') {
       if (!isAdmin(req)) return send(res, 401, { error: 'ADMIN_KEY' });
       const b = await body(req); const id = String(b.id || '');
