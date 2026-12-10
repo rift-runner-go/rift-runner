@@ -9,7 +9,14 @@
 @media (min-width:721px){#z2bmore{display:none!important}}
 @media (max-width:720px){header .hctl{-webkit-mask-image:none!important;mask-image:none!important;padding-right:6px!important}}
 /* 기체 칸: 기체 그림 + 무기 표시를 한 덩어리로 가운데 정렬 */
-#ships.cards.hulls .card{justify-content:center!important}#ships.cards.hulls .card .icon{transform:translateX(-14px)}
+#ships.cards.hulls .card{justify-content:center!important}
+/* 버튼 글자가 단어 중간에서 줄바꿈되지 않게 (지갑 연↵결 같은 것 방지) */
+body{word-break:keep-all;overflow-wrap:anywhere}
+#pop button:not(:has(*)),.zjnav button,.row button{white-space:nowrap}
+.zjnav{flex-wrap:wrap!important;gap:6px!important}.zjnav button{flex:1 1 auto!important;margin:0!important;min-width:0}
+@media (max-width:480px){.zjnav{flex-wrap:nowrap!important;gap:5px!important}.zjnav button{font-size:13.5px!important;padding:10px 6px!important;letter-spacing:-.2px}}
+#zaquick small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.zasafe .zatest{margin:8px 0 0;font-size:13px;color:#cdbf9f}#ships.cards.hulls .card .icon{transform:translateX(-14px)}
 #ships .card .hwp{left:calc(50% + 19px)!important}`;document.head.append(s)}
 function z2bMore(){try{const g=document.querySelector('header .hctl');if(!g)return;let b=$('z2bmore');
   if(!b){b=document.createElement('button');b.id='z2bmore';b.type='button';b.setAttribute('aria-label',L('메뉴 더 보기','More menu'));b.innerHTML=`${L('더보기','More')}<b>›</b>`;b.onclick=e=>{e.stopPropagation();g.scrollBy({left:Math.max(140,g.clientWidth*.7),behavior:'smooth'})};g.addEventListener('scroll',z2bMore,{passive:true})}
