@@ -1,0 +1,17 @@
+# Rift Runner realms
+
+All six realms below are deployed on the **Gno.land Onyx testnet (chain `onyx-1`)** by `g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4`.
+The `.gno` files in each folder are byte-for-byte the code that is live on chain (checked on 2026-12-12 against each realm's `$download` on gnoweb).
+
+| Realm | Live on testnet | What it does |
+|---|---|---|
+| `evolution` | [gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution) | weapon evolution rules |
+| `gnomeshop2` | [gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop2](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop2) | test-GNOT hull shop, wallet saves, phone keys |
+| `riftrank3` | [gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3) | leaderboard |
+| `riftreplay` | [gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay) | ranked run with replay check |
+| `riftdrops` | [gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops) | limited community coupon drops |
+| `riftreward2` | [gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2) | capped play rewards |
+
+Each folder has its own `*_test.gno` tests. Run them with `gno test ./realms/<name>`.
+
+Older versions that the game no longer uses are kept in [`legacy/realms`](../legacy/realms) for history only.

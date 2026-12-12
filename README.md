@@ -1,5 +1,8 @@
 # Rift Runner
 
+> **Deployment (Gno.land Onyx testnet, deployer `g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4`)**: [evolution](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution) · [gnomeshop2](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop2) · [riftrank3](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3) · [riftreplay](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay) · [riftdrops](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops) · [riftreward2](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2) — source in [`realms/`](realms/).
+
+
 **Play now:** https://rift-runner-go.vercel.app/ · mirror: https://rift-runner-go.github.io/rift-runner/ · Telegram: https://t.me/RiftRunnerGameBot/play (desktop and mobile browsers, Korean / English)
 
 **Demo video (2 min 32 s, English narration + Korean/English subtitles):** https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/d5e81023-c8a1-4037-8265-a0780a59aa87.mp4
