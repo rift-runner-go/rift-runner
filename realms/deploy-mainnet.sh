@@ -3,13 +3,14 @@
 # Deploys the same six realms that are live on the Onyx testnet, under the same deployer address.
 # The game itself keeps running on the testnet; mainnet holds the code only (no shop or reward funding).
 #
-# Usage (inside WSL, in the realms folder):   bash deploy-mainnet.sh
+# Usage (inside WSL, in the realms folder):   bash deploy-mainnet.sh            (all six)
+#                                             bash deploy-mainnet.sh gnomeshop2 (only the ones named)
 # - It finds the gnokey key whose address is the deployer address below.
 # - gnokey asks for your key password once per realm. Never paste your password or recovery phrase anywhere else.
 set -euo pipefail
 ADDR_WANT="g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4"
 REMOTE="https://rpc.gno.land:443"; CHAIN="gnoland-1"
-REALMS="evolution riftrank3 riftreplay riftdrops riftreward2 gnomeshop2"
+REALMS="${*:-evolution riftrank3 riftreplay riftdrops riftreward2 gnomeshop2}"
 cd "$(dirname "$0")"
 
 echo "== 1/5 network check"
@@ -37,6 +38,7 @@ OUT=/tmp/rift-mainnet; rm -rf "$OUT"; mkdir -p "$OUT"
 for R in $REALMS; do
   PKG="gno.land/r/$ADDR_WANT/$R"
   if gnokey query vm/qfile -remote "$REMOTE" -data "$PKG" 2>/dev/null | grep -q "\.gno"; then echo "   $R is already on mainnet - skipping"; continue; fi
+  if curl -s "https://gpas.gno.land/?path=$PKG" | grep -q "in review queue\|passed"; then echo "   $R is already deployed and waiting for review - skipping"; continue; fi
   mkdir -p "$OUT/$R"; cp "$R"/*.gno "$OUT/$R/"; rm -f "$OUT/$R"/*_test.gno
   printf 'module = "%s"\ngno = "0.9"\n' "$PKG" > "$OUT/$R/gnomod.toml"
   echo "   -> $R (password prompt)"
@@ -48,7 +50,7 @@ done
 echo "== check"
 for R in $REALMS; do
   PKG="gno.land/r/$ADDR_WANT/$R"
-  if gnokey query vm/qfile -remote "$REMOTE" -data "$PKG" 2>/dev/null | grep -q "\.gno"; then echo "   OK  https://gno.land/r/$ADDR_WANT/$R"; else echo "   NOT FOUND  $R"; fi
+  if gnokey query vm/qfile -remote "$REMOTE" -data "$PKG" 2>/dev/null | grep -q "\.gno"; then echo "   LIVE  https://gno.land/r/$ADDR_WANT/$R"; else echo "   $R: deployed, waiting for review - status: https://gpas.gno.land/?path=$PKG"; fi
 done
 echo "== balance after"
 gnokey query bank/balances/$ADDR_WANT -remote "$REMOTE" 2>&1 | grep -i data || true
