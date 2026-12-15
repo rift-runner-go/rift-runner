@@ -6,12 +6,21 @@
     {
       "source": "/testnet",
       "destination": "/index.html"
+    },
+    {
+      "source": "/mainnet",
+      "destination": "/index.html"
     }
   ],
   "redirects": [
     {
       "source": "/testnet/",
       "destination": "/testnet",
+      "permanent": false
+    },
+    {
+      "source": "/mainnet/",
+      "destination": "/mainnet",
       "permanent": false
     }
   ]
