@@ -332,9 +332,12 @@ document.body.classList.toggle('mobile',mobileOn);
 /* ===== GNO MODE : 보물상자의 '펄서 창 + 프리즘 렌즈' 진화 가능 여부를 실제 Gno realm의 CanEvolve()로 판정 =====
    - 읽기 전용 질의(abci_query vm/qeval). 지갑·서명·송금 없음. 다른 진화 규칙은 그대로.
    - 응답이 없거나 실패하면 '조회 실패'로 따로 처리(진화 불가로 취급하지 않음). */
-/* ===== 네트워크: 기본 Gno.land 메인넷(gnoland-1) · ?net=onyx 또는 설정에서 Onyx 테스트넷으로 전환 ===== */
-const RR_NET=(()=>{try{const q=new URLSearchParams(location.search).get('net');if(q==='main'||q==='onyx'){localStorage.setItem('gnome.rift.net',q);return q}return localStorage.getItem('gnome.rift.net')==='onyx'?'onyx':'main'}catch{return 'main'}})();
+/* ===== 네트워크: 메인넷 버전(/) 과 테스트넷 버전(/testnet, 미러에서는 ?net=onyx) 을 주소로 분리 ===== */
+const RR_NET=(()=>{try{if(/\/testnet\/?$/.test(location.pathname))return 'onyx';return new URLSearchParams(location.search).get('net')==='onyx'?'onyx':'main'}catch{return 'main'}})();
+try{localStorage.removeItem('gnome.rift.net')}catch{}
 const RR_MAIN=RR_NET==='main',RR_CHAIN=RR_MAIN?'gnoland-1':'onyx-1',RR_RPC=RR_MAIN?'https://rpc.gno.land':'https://rpc.onyx.testnets.gno.land',RR_WEB=RR_MAIN?'https://gno.land':'https://onyx.testnets.gno.land',RR_KO=RR_MAIN?'Gno.land 메인넷':'Onyx 테스트넷',RR_EN=RR_MAIN?'Gno.land mainnet':'Onyx testnet';
+const RR_OTHER=RR_MAIN?(/vercel\.app$/.test(location.hostname)?'/testnet':location.pathname+'?net=onyx'):(/\/testnet\/?$/.test(location.pathname)?'/':location.pathname);
+if(!RR_MAIN){try{document.title+=' · Testnet'}catch{}setTimeout(()=>{try{const b=document.createElement('a');b.href=RR_OTHER;b.textContent='🧪 Onyx 테스트넷 버전 · 테스트 GNOT (현금 가치 없음) · Testnet build';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99999;padding:4px 10px;border-radius:999px;background:#2a1d4a;border:1px solid #9f7bff;color:#e6dcff;font:12px sans-serif;text-decoration:none;opacity:.9';b.title='메인넷 버전으로 가기 / Open the mainnet build';document.body.append(b)}catch{}},0)}
 const GNO_SRC={
   onyx:{rpc:RR_RPC,realm:'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution',ko:RR_KO+' ('+RR_CHAIN+')',en:RR_EN+' ('+RR_CHAIN+')'},
   node:{rpc:'http://127.0.0.1:26657',realm:'gno.land/r/demo/evolution',ko:'내 PC의 Gno 노드',en:'Gno node on my PC'}};
@@ -395,7 +398,7 @@ function gnoDemo(lens){launch(true);R.gnoDemo=true;R.foes=[];R.lv.fill(0);R.lv[0
 /* 설정 → 해커톤 데모 → Gno로 무기 진화 확인 (기본: 지갑 없는 일반 플레이) */
 function settingsMenu(){if(!['home','settings'].includes(mode))return;mode='settings';const d=modal(L('설정','Settings'),'');
   viewSizeUI(d,()=>settingsMenu());
-{const nb=document.createElement('p');nb.innerHTML=`<b>${L('네트워크','Network')}</b>: ${RR_MAIN?L('Gno.land 메인넷 (실제 GNOT)','Gno.land mainnet (real GNOT)'):L('Onyx 테스트넷 (테스트 GNOT · 현금 가치 없음)','Onyx testnet (test GNOT · no cash value)')} `;d.append(nb);button(nb,RR_MAIN?L('Onyx 테스트넷으로 바꾸기','Switch to Onyx testnet'):L('메인넷으로 바꾸기','Switch to mainnet'),()=>{try{localStorage.setItem('gnome.rift.net',RR_MAIN?'onyx':'main')}catch{}location.href=location.pathname})}
+{const nb=document.createElement('p');nb.innerHTML=`<b>${L('네트워크','Network')}</b>: ${RR_MAIN?L('Gno.land 메인넷 (실제 GNOT)','Gno.land mainnet (real GNOT)'):L('Onyx 테스트넷 (테스트 GNOT · 현금 가치 없음)','Onyx testnet (test GNOT · no cash value)')} `;d.append(nb);button(nb,RR_MAIN?L('Onyx 테스트넷 버전 열기','Open the Onyx testnet build'):L('메인넷 버전 열기','Open the mainnet build'),()=>{location.href=RR_OTHER})}
   const det=document.createElement('details');det.className='gdetail';det.innerHTML=`<summary>${L('해커톤 데모','Hackathon demo')}</summary>`;d.append(det);
   const p=document.createElement('p');p.style.fontSize='13px';p.textContent=L('심사·시연용 기능입니다. 일반 플레이의 무기 진화는 항상 무료이고 지갑·인터넷 없이 동작합니다.','For judging and demos. Weapon evolution in normal play is always free and works without a wallet or internet.');det.append(p);
   button(det,L('Gno로 무기 진화 확인','Check weapon evolution with Gno'),gnoDemoMenu);button(d,L('닫기','Close'),()=>{close();home()},'go')}
