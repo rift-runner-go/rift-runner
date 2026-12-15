@@ -1,3 +1,18 @@
 {
-  "regions": ["hnd1"]
+  "regions": [
+    "hnd1"
+  ],
+  "rewrites": [
+    {
+      "source": "/testnet",
+      "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/testnet/",
+      "destination": "/testnet",
+      "permanent": false
+    }
+  ]
 }
