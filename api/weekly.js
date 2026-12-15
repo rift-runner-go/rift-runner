@@ -109,7 +109,8 @@ module.exports = async (req, res) => {
       const hash = String(b.hash || '').toLowerCase().replace(/^0x/, ''), addr = String(b.addr || '');
       if (!/^[0-9a-f]{64}$/.test(hash)) return send(res, 400, { error: 'HASH' });
       if (!/^g1[0-9a-z]{38}$/.test(addr)) return send(res, 400, { error: 'ADDR' });
-      if (await kv(['SISMEMBER', 'rift:wk:tx', hash])) return send(res, 200, { ok: true, dup: true });
+      const dry = b.dry === true; // dry: check only, nothing is stored (for testing)
+      if (!dry && await kv(['SISMEMBER', 'rift:wk:tx', hash])) return send(res, 200, { ok: true, dup: true });
       const t = await readTx(hash);
       if (t.tx_result && t.tx_result.ResponseBase && t.tx_result.ResponseBase.Error) return send(res, 400, { error: 'TX_FAILED' });
       const tx = fields(Buffer.from(t.tx, 'base64'));
@@ -129,6 +130,7 @@ module.exports = async (req, res) => {
       const at = Date.parse(blk.result.block.header.time);
       const w = weekOf(at);
       if (at >= w.closeAt) return send(res, 200, { ok: false, error: 'CLOSED', week: w.id });
+      if (dry) { const [n, st, sc, k, wn, bo, mi] = args; return send(res, 200, { ok: true, dry: true, week: w.id, at, name: n, stage: +st, sec: +sc, kills: +k, win: wn === 'true', boss: +bo, mini: +mi, score: score(+sc | 0, +k | 0, +bo | 0, +mi | 0) }); }
       const ipKey = 'rift:wk:' + w.id + ':ip', ih = ipHash(req);
       await kv(['HSETNX', ipKey, ih, addr]);
       if ((await kv(['HGET', ipKey, ih])) !== addr) return send(res, 200, { ok: false, error: 'IP_TAKEN', week: w.id });
