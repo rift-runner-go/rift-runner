@@ -5,7 +5,8 @@
 // - Needs these environment variables in Vercel (set in the Vercel dashboard, never in this repo):
 //     KV_REST_API_URL + KV_REST_API_TOKEN   (or UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN) — added by the Upstash integration
 //     ADMIN_KEY                              — a password the admin chooses; typed into the admin page to read the list
-const RPC = 'https://rpc.onyx.testnets.gno.land';
+// Mainnet first (the client defaults to gnoland-1), then Onyx for players on the testnet build.
+const RPCS = ['https://rpc.gno.land', 'https://rpc.onyx.testnets.gno.land'];
 const REALM = 'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops';
 const KEY = 'rift:coupon:claims';
 
@@ -17,7 +18,7 @@ async function kv(cmd) {
   if (j.error) throw new Error('KV: ' + j.error);
   return j.result;
 }
-async function onChainHas(drop, addr) {
+async function onChainHasAt(RPC, drop, addr) {
   const expr = `${REALM}.Has(${JSON.stringify(drop)},${JSON.stringify(addr)})`;
   const hex = Buffer.from(expr, 'utf8').toString('hex');
   const r = await fetch(`${RPC}/abci_query?path=%22vm/qeval%22&data=0x${hex}`, { cache: 'no-store' });
@@ -25,6 +26,12 @@ async function onChainHas(drop, addr) {
   const rb = j && j.result && j.result.response && j.result.response.ResponseBase;
   if (!rb || rb.Error || !rb.Data) return false;
   return /^\(true/.test(Buffer.from(rb.Data, 'base64').toString('utf8'));
+}
+async function onChainHas(drop, addr) {
+  for (const RPC of RPCS) {
+    try { if (await onChainHasAt(RPC, drop, addr)) return true; } catch {}
+  }
+  return false;
 }
 const clientIp = req => String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || '').split(',')[0].trim().slice(0, 64);
 const isAdmin = req => !!process.env.ADMIN_KEY && String(req.headers['x-admin-key'] || '') === process.env.ADMIN_KEY;
