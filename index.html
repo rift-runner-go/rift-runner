@@ -332,8 +332,11 @@ document.body.classList.toggle('mobile',mobileOn);
 /* ===== GNO MODE : 보물상자의 '펄서 창 + 프리즘 렌즈' 진화 가능 여부를 실제 Gno realm의 CanEvolve()로 판정 =====
    - 읽기 전용 질의(abci_query vm/qeval). 지갑·서명·송금 없음. 다른 진화 규칙은 그대로.
    - 응답이 없거나 실패하면 '조회 실패'로 따로 처리(진화 불가로 취급하지 않음). */
+/* ===== 네트워크: 기본 Gno.land 메인넷(gnoland-1) · ?net=onyx 또는 설정에서 Onyx 테스트넷으로 전환 ===== */
+const RR_NET=(()=>{try{const q=new URLSearchParams(location.search).get('net');if(q==='main'||q==='onyx'){localStorage.setItem('gnome.rift.net',q);return q}return localStorage.getItem('gnome.rift.net')==='onyx'?'onyx':'main'}catch{return 'main'}})();
+const RR_MAIN=RR_NET==='main',RR_CHAIN=RR_MAIN?'gnoland-1':'onyx-1',RR_RPC=RR_MAIN?'https://rpc.gno.land':'https://rpc.onyx.testnets.gno.land',RR_WEB=RR_MAIN?'https://gno.land':'https://onyx.testnets.gno.land',RR_KO=RR_MAIN?'Gno.land 메인넷':'Onyx 테스트넷',RR_EN=RR_MAIN?'Gno.land mainnet':'Onyx testnet';
 const GNO_SRC={
-  onyx:{rpc:'https://rpc.onyx.testnets.gno.land',realm:'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution',ko:'Onyx 테스트넷 (onyx-1)',en:'Onyx testnet (onyx-1)'},
+  onyx:{rpc:RR_RPC,realm:'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution',ko:RR_KO+' ('+RR_CHAIN+')',en:RR_EN+' ('+RR_CHAIN+')'},
   node:{rpc:'http://127.0.0.1:26657',realm:'gno.land/r/demo/evolution',ko:'내 PC의 Gno 노드',en:'Gno node on my PC'}};
 const PAGE_LOCAL=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 let gnoMode='off';try{gnoMode=localStorage.getItem('gnome.rift.gnomode')||'off';const u=localStorage.getItem('gnome.rift.gnonode');if(u&&/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(u))GNO_SRC.node.rpc=u}catch{}
@@ -392,6 +395,7 @@ function gnoDemo(lens){launch(true);R.gnoDemo=true;R.foes=[];R.lv.fill(0);R.lv[0
 /* 설정 → 해커톤 데모 → Gno로 무기 진화 확인 (기본: 지갑 없는 일반 플레이) */
 function settingsMenu(){if(!['home','settings'].includes(mode))return;mode='settings';const d=modal(L('설정','Settings'),'');
   viewSizeUI(d,()=>settingsMenu());
+{const nb=document.createElement('p');nb.innerHTML=`<b>${L('네트워크','Network')}</b>: ${RR_MAIN?L('Gno.land 메인넷 (실제 GNOT)','Gno.land mainnet (real GNOT)'):L('Onyx 테스트넷 (테스트 GNOT · 현금 가치 없음)','Onyx testnet (test GNOT · no cash value)')} `;d.append(nb);button(nb,RR_MAIN?L('Onyx 테스트넷으로 바꾸기','Switch to Onyx testnet'):L('메인넷으로 바꾸기','Switch to mainnet'),()=>{try{localStorage.setItem('gnome.rift.net',RR_MAIN?'onyx':'main')}catch{}location.href=location.pathname})}
   const det=document.createElement('details');det.className='gdetail';det.innerHTML=`<summary>${L('해커톤 데모','Hackathon demo')}</summary>`;d.append(det);
   const p=document.createElement('p');p.style.fontSize='13px';p.textContent=L('심사·시연용 기능입니다. 일반 플레이의 무기 진화는 항상 무료이고 지갑·인터넷 없이 동작합니다.','For judging and demos. Weapon evolution in normal play is always free and works without a wallet or internet.');det.append(p);
   button(det,L('Gno로 무기 진화 확인','Check weapon evolution with Gno'),gnoDemoMenu);button(d,L('닫기','Close'),()=>{close();home()},'go')}
@@ -415,9 +419,9 @@ function chestMenu(){if(R&&R.chestOffers&&R.chestOffers.length){chestEquip();ret
 const VAULT=21,UG=1e6,VAULT_UG=1e6,REVIVE_UG=2e5,REVIVE_MAX=2;
 const fmtG=u=>(u/UG).toFixed(3).replace(/\.?0+$/,'')+' G'; // 1 G · 0.2 G · 0.05 G 처럼 읽기 쉽게 (내부는 정수 ugnot)
 const LIMITED=[{id:'chicken_demo',ko:'GA 쿠폰 · 치킨 [데모]',en:'GA coupon · Chicken [demo]',supply:10}]; // 피자·제휴 코인은 같은 형식으로 나중에 추가 가능 (실제 제휴·교환·출금 약속 없음)
-const G_NOTE=['G는 게임 안에서 Onyx 테스트 GNOT를 표시하는 단위입니다 (1 G = 1,000,000 ugnot). 메인넷은 지원하지 않습니다.','G is the in-game unit for Onyx test GNOT (1 G = 1,000,000 ugnot). Mainnet is not supported.'];
+const G_NOTE=RR_MAIN?['G는 게임 안에서 GNOT를 표시하는 단위입니다 (1 G = 1,000,000 ugnot). 지금은 Gno.land 메인넷이라 입금·출금·보상은 실제 GNOT입니다.','G is the in-game unit for GNOT (1 G = 1,000,000 ugnot). This is Gno.land mainnet: deposits, withdrawals and rewards are real GNOT.']:['G는 게임 안에서 Onyx 테스트 GNOT를 표시하는 단위입니다 (1 G = 1,000,000 ugnot). 메인넷은 지원하지 않습니다.','G is the in-game unit for Onyx test GNOT (1 G = 1,000,000 ugnot). Mainnet is not supported.'];
 const FARM_NOTE=['이 빌드에는 파밍 검증 서비스가 없어, 게임에서 주운 G 코인과 교환권은 [데모] 발견 기록이며 지급되지 않습니다.','This build has no farming verification service: G coins and vouchers found in play are [demo] records and are not paid out.'];
-const DEMO_NOTE=['해커톤 데모 전용 · 현금 가치 없음 · 실제 제휴·교환·출금 약속 없음','Hackathon demo only · no cash value · no real partner, exchange or withdrawal promise'];
+const DEMO_NOTE=RR_MAIN?['메인넷 · 실제 GNOT · 실제 제휴·교환 약속 없음','Mainnet · real GNOT · no real partner or exchange promise']:['해커톤 데모 전용 · 현금 가치 없음 · 실제 제휴·교환·출금 약속 없음','Hackathon demo only · no cash value · no real partner, exchange or withdrawal promise'];
 lootInfo[6][0]='₿';lootInfo[6][1]='#ffd24a';lootInfo[6][2]='골드';lootInfo[6][3]='Gold';lootInfo.push(['G','#34dec4','G 코인 [데모]','G coin [demo]'],['🍗','#ffc45c','GA 쿠폰 · 치킨 [데모]','GA coupon · Chicken [demo]']);
 Object.assign(P,{gGuest:Number.isInteger(P.gGuest)&&P.gGuest>=0?P.gGuest:0});
 ships.push(['프리즘 금고선','Prism Vault']);spec.push(['기본 HP 120 · 속도 205 · 계정 구매 기체','Base HP 120 · speed 205 · account hull']);palette.push('#3fe6c8');shipPath.push(shipPath[0]);fixed.push(0);
@@ -434,7 +438,7 @@ function resultExtra(d){if(!R)return;const p=document.createElement('p'),n=R.gRu
   if(R.chicken&&!drill)chickenClaimUI(d)}
 /* ---- realm 조회 ---- */
 let shopNet='onyx';try{shopNet=localStorage.getItem('gnome.rift.shopnet')||(PAGE_LOCAL?'node':'onyx')}catch{}if(shopNet==='node'&&!PAGE_LOCAL)shopNet='onyx';
-const SHOP={node:{realm:'gno.land/r/demo/gnomeshop',chain:'dev',ko:'로컬 개발 노드 (테스트용)',en:'Local dev node (testing)'},onyx:{realm:'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop',chain:'onyx-1',ko:'Onyx 테스트넷',en:'Onyx testnet'}};
+const SHOP={node:{realm:'gno.land/r/demo/gnomeshop',chain:'dev',ko:'로컬 개발 노드 (테스트용)',en:'Local dev node (testing)'},onyx:{realm:'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop',chain:RR_CHAIN,ko:RR_KO,en:RR_EN}};
 try{const v=localStorage.getItem('gnome.rift.shoprealm');if(v&&/^gno\.land\/r\/[a-z0-9_\/]+$/.test(v))SHOP.onyx.realm=v}catch{}
 const shopRealm=()=>SHOP[shopNet].realm,shopRpc=()=>GNO_SRC[shopNet].rpc;
 async function rpcGet(path,data,ms=8000){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms);try{
@@ -455,7 +459,7 @@ async function walletConnect(silent){if(!window.adena){acct.state='nowallet';acc
    const a=await adena.GetAccount();if(!a||a.status!=='success'||!a.data||!a.data.address)throw Error((a&&a.message)||'GET_ACCOUNT_FAILED');
    acct.addr=a.data.address;acct.chain=a.data.chainId||'';acct.state='ok';try{localStorage.setItem('gnome.rift.wallet','adena')}catch{}}
   catch(e){acct.state='error';acct.err=String(e.message||e);acct.addr=''}}
-function chainOk(){if(acct.chain==='gnoland-1')throw Error('MAINNET');if(acct.chain&&acct.chain!==SHOP[shopNet].chain)throw Error('CHAIN')}
+function chainOk(){if((!RR_MAIN&&acct.chain==='gnoland-1'))throw Error('MAINNET');if(acct.chain&&acct.chain!==SHOP[shopNet].chain)throw Error('CHAIN')}
 /* 체인 반영 대기: 승인 직후엔 조회 노드가 몇 초 늦을 수 있어 최대 ~25초 재확인 */
 async function chainWait(check){for(let k=0;k<12;k++){try{if(await check())return true}catch(e){}await new Promise(r=>setTimeout(r,k<3?1500:2500))}return false}
 async function shopTx(fn,args,send=''){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if(!shopRealm())throw Error('NO_REALM');chainOk();
@@ -474,13 +478,13 @@ function gcoinPanel(){const h=$('home');if(!h)return;{const l=$('launch'),g=l&&[
 let gMsg='';
 function gRender(){const s=$('gpanel');if(!s)return;const net=SHOP[shopNet],sel=(v,ko,en,dis)=>`<label style="margin-right:10px${dis?';opacity:.5':''}"><input type="radio" name="shopnet" value="${v}" ${shopNet===v?'checked':''} ${dis?'disabled':''}> ${L(ko,en)}</label>`,i=shopInfo;
   let acc='';
-  if(acct.state==='ok'){acc=`<p>${L('연결된 지갑','Wallet')}: <code>${short(acct.addr)}</code> · ${L('네트워크','network')} <code>${acct.chain||'?'}</code>${acct.chain==='gnoland-1'?' ⛔ '+shopErr('MAINNET'):acct.chain&&acct.chain!==net.chain?' ⚠ '+shopErr('CHAIN'):''}</p>`+
+  if(acct.state==='ok'){acc=`<p>${L('연결된 지갑','Wallet')}: <code>${short(acct.addr)}</code> · ${L('네트워크','network')} <code>${acct.chain||'?'}</code>${(!RR_MAIN&&acct.chain==='gnoland-1')?' ⛔ '+shopErr('MAINNET'):acct.chain&&acct.chain!==net.chain?' ⚠ '+shopErr('CHAIN'):''}</p>`+
     (!shopRealm()?`<p class="gq-err">⚠ ${shopErr('NO_REALM')} · ${L('계정 기능 사용 불가','account features unavailable')}</p>`:i.err?`<p class="gq-err">⚠ ${L('realm 조회 실패','realm query failed')} — ${shopErr(i.err)}</p>`:i.dep==null?`<p class="gq-wait">⏳ ${L('realm에서 계정 정보를 읽는 중…','Reading account from realm…')}</p>`:
      `<table class="gtab"><tr><td>${L('입금액','Deposit')}</td><td><b>${fmtG(i.dep)}</b></td><td>${L('사용·출금 가능','spendable · withdrawable')}</td></tr><tr><td>${L('검증된 파밍 보상','Verified farming reward')}</td><td><b>${fmtG(i.lck)}</b></td><td>${L('사용 가능 · 출금 잠금','spendable · withdrawal locked')}</td></tr>${i.ugnot!=null?`<tr><td>${L('지갑의 테스트 GNOT','Wallet test GNOT')}</td><td>${fmtG(i.ugnot)}</td><td>${L('지갑 잔액 (게임 잔액 아님)','wallet balance (not a game balance)')}</td></tr>`:''}</table>`+
      `<small>${L('출석','Attendance')}: ${i.att?L('오늘 수령함 (UTC)','claimed today (UTC)'):L('오늘 가능 · +0.050 G (잠금 보상)','available today · +0.050 G (locked reward)')} · ${L('프리즘 금고선','Prism Vault')}: ${i.own?L('보유','owned'):L('미보유','not owned')} · ${L(LIMITED[0].ko,LIMITED[0].en)}: ${L('남은 수량','left')} ${i.left}/${LIMITED[0].supply}${i.has?' · '+L('보유','owned'):''} · ${L('조회','read')} ${i.at} · <code>${shopRealm()}</code></small>`)}
   else if(acct.state==='connecting')acc=`<p class="gq-wait">⏳ ${L('지갑 연결 대기…','Waiting for wallet…')}</p>`;
   else if(acct.state==='nowallet'||acct.state==='error')acc=`<p class="gq-err">⚠ ${shopErr(acct.err)} · ${L('게스트 기록은 그대로입니다.','Your guest progress is unchanged.')}</p>`;
-  s.innerHTML=`<b>G · ${L('계정 상점','account shop')}</b> <small style="color:#ffd27a">${L('해커톤 데모 전용 · 현금 가치 없음','Hackathon demo only · no cash value')}</small>`+
+  s.innerHTML=`<b>G · ${L('계정 상점','account shop')}</b> <small style="color:#ffd27a">${(RR_MAIN?L('Gno.land 메인넷 · 실제 GNOT','Gno.land mainnet · real GNOT'):L('해커톤 데모 전용 · 현금 가치 없음','Hackathon demo only · no cash value'))}</small>`+
    `<p class="gguest"><span style="color:#4ff0d0">● ${L('이 기기 G (게스트)','Device G (guest)')}: <b>${fmtG(gLocal())}</b></span> <small>${L('지갑 없이 이 기기에서 바로 사용','Use on this device, no wallet needed')}</small></p>`+
    `<div><b>${L('지갑으로 시작하기','Start with a wallet')}</b> <small>${L('선택 · 플레이엔 필요 없음 · Onyx 입금·구매 실테스트 완료 (출금은 미검증)','Optional · not needed to play · Onyx deposit & purchase tested (withdraw not yet)')}</small>`+(typeof shopGuide==='function'?shopGuide(i):'')+
    acc+`<div id="gbtns"></div>`+
@@ -511,7 +515,7 @@ function vaultPreview(){if(mode!=='home'&&mode!=='vault')return;mode='vault';con
   if(vaultOwned())button(d,L('장착하고 격납고로','Equip and return'),()=>{P.ship=VAULT;save();close();home()},'go');
   else{const g=button(d,L(`구매… (${fmtG(VAULT_UG)})`,`Buy… (${fmtG(VAULT_UG)})`),busyWrap(st,null,async()=>{const q=await quoteOf('prism_vault');st.innerHTML=breakdownHTML(q,L('프리즘 금고선','Prism Vault'));
       const ok=button(st,L('결제 확인','Confirm payment'),busyWrap(st,again,async()=>{ok.disabled=true;st.textContent=L('지갑 승인 대기…','Waiting for wallet approval…');await shopTx('Buy',['prism_vault']);if(!await chainWait(async()=>{await shopRefresh();return vaultOwned()}))throw Error('NOT_CONFIRMED');st.textContent='✅ '+L('구매 확인됨 (realm 기록)','Purchase confirmed (realm record)')}),'go');ok.disabled=!q.ok}));
-    g.disabled=!acct.addr||!shopRealm()||acct.chain==='gnoland-1'}
+    g.disabled=!acct.addr||!shopRealm()||(!RR_MAIN&&acct.chain==='gnoland-1')}
   button(d,L('닫기','Close'),()=>{vaultMsg='';close();home()})}
 /* ---- 한정 [데모] 교환권 수령 (결과 화면) ---- */
 function chickenClaimUI(d){const box=document.createElement('div');box.className='gnobox';d.append(box);const it=LIMITED[0];
@@ -2557,7 +2561,7 @@ const grenStock=()=>Math.max(0,Math.min(GREN_MAX,P.gren|0));
   const ic=[...grid.children];ic.forEach((b,i)=>{const s=b.querySelector('.sicon');if(!s)return;const k=i<20?'shop'+i:b===gb?'item_grenade':'shop20',src=HFok(k);if(src)s.innerHTML=`<img alt="" src="${src}">`});
   if(grenSel){const info=document.createElement('div');info.id='hullInfo';info.innerHTML=`<b>💣 ${L('수류탄','Grenade')} · ${L('보유','Owned')} ${n}/${GREN_MAX}</b><br><small>${L('위급할 때 G 키(모바일은 💣 버튼)를 누르면 맵 위의 모든 적에게 큰 피해를 줍니다. 보스·중간보스는 조금만 피해를 받습니다. 한 판에 최대 3개까지 들고 갈 수 있고, 전투 중 아주 드물게 떨어지기도 합니다(3개 보유 중에는 떨어지지 않음). 남은 수류탄은 귀환 후 다시 보관됩니다.','Press G in battle (💣 button on mobile) to hit every foe on the map hard; bosses and mini-bosses take only a little. Carry up to 3 per run; they also drop very rarely (not while holding 3). Unused ones return to storage.')}</small>`;grid.after(info);
     const bb=button(info,n>=GREN_MAX?L('최대 보유','Max owned'):L(`G로 구매 · ${fmtG(GREN_U)}`,`Buy with G · ${fmtG(GREN_U)}`),()=>{if(grenStock()>=GREN_MAX||!payG(GREN_U))return;P.gren=grenStock()+1;save();sfx('coin');shop()},'go');bb.disabled=n>=GREN_MAX||gLocal()<GREN_U;
-    info.insertAdjacentHTML('beforeend',`<small> ${L('이 기기 G','Device G')} ${fmtG(gLocal())} · ${L('해커톤 데모 전용 · 현금 가치 없음','Hackathon demo only · no cash value')}</small>`)}
+    info.insertAdjacentHTML('beforeend',`<small> ${L('이 기기 G','Device G')} ${fmtG(gLocal())} · ${(RR_MAIN?L('Gno.land 메인넷 · 실제 GNOT','Gno.land mainnet · real GNOT'):L('해커톤 데모 전용 · 현금 가치 없음','Hackathon demo only · no cash value'))}</small>`)}
  }catch(err){console.error(err)}return res}}
 /* ── 3) 오늘의 임무: 카드 그리드 + 미션성공 도장 + 받기 ── */
 const MIS_EMO={kills:'⚔️',time:'⏱️',combo:'🔥',mini:'🎮',frt:'🛰️',chest:'🎁',met:'☄️',race:'🏁',racewin:'🏆',duel:'🤖'};
@@ -3007,12 +3011,12 @@ const lbStr=s=>{const m=/^\("([\s\S]*)" string\)$/.exec(s);return m?JSON.parse('
 const lbRows=s=>s.split('\n').filter(Boolean).map(l=>{const f=l.split('|');return{r:+f[0],addr:f[1],n:f[2],s:+f[3],st:+f[4],t:+f[5],k:+f[6],w:f[7]==='1'}});
 async function lbTop(){return lbRows(lbStr(await lbQ('Top(10)')))}
 async function lbMine(addr){const s=lbStr(await lbQ(`RankOf(${JSON.stringify(addr)})`));return s?lbRows(s)[0]:null}
-async function lbTx(func,args){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if(acct.chain==='gnoland-1')throw Error('MAINNET');if(acct.chain&&acct.chain!=='onyx-1')throw Error(L('Adena 네트워크를 Onyx(onyx-1)로 바꿔주세요','Switch Adena to Onyx (onyx-1)'));
+async function lbTx(func,args){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if((!RR_MAIN&&acct.chain==='gnoland-1'))throw Error('MAINNET');if(acct.chain&&acct.chain!==RR_CHAIN)throw Error(L(`Adena 네트워크를 ${RR_KO}(${RR_CHAIN})로 바꿔주세요`,`Switch Adena to ${RR_EN} (${RR_CHAIN})`));
   const r=await adena.DoContract({messages:[{type:'/vm.m_call',value:{caller:acct.addr,send:'',pkg_path:LB_REALM,func,args}}],gasFee:1000000,gasWanted:20000000});
   if(!r||r.status!=='success')throw Error(r&&/REJECT/i.test((r.type||'')+(r.message||''))?'REJECTED':(r&&(r.message||r.type))||'TX_FAILED');return r}
 async function lbStartRun(){await lbQ('Count()');if(!lbV2())return 'v1';const runOf=async()=>{const m=/^\((-?\d+)/.exec(await lbQ(`RunOf(${JSON.stringify(acct.addr)})`));return m?+m[1]:0};const before=await runOf().catch(()=>0);
   await lbTx('StartRun',[]);let now=0;if(!await chainWait(async()=>(now=await runOf())>0&&now!==before))throw Error('NOT_CONFIRMED');return now}
-async function lbSubmit(e){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if(acct.chain==='gnoland-1')throw Error('MAINNET');if(acct.chain&&acct.chain!=='onyx-1')throw Error(L('Adena 네트워크를 Onyx(onyx-1)로 바꿔주세요','Switch Adena to Onyx (onyx-1)'));
+async function lbSubmit(e){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if((!RR_MAIN&&acct.chain==='gnoland-1'))throw Error('MAINNET');if(acct.chain&&acct.chain!==RR_CHAIN)throw Error(L(`Adena 네트워크를 ${RR_KO}(${RR_CHAIN})로 바꿔주세요`,`Switch Adena to ${RR_EN} (${RR_CHAIN})`));
   const r=await adena.DoContract({messages:[{type:'/vm.m_call',value:{caller:acct.addr,send:'',pkg_path:LB_REALM,func:'Submit',args:LB_REALM===LB3?[e.n,String(e.st),String(e.t),String(e.k),e.w?'true':'false',String(e.b|0),String(e.m|0)]:[e.n,String(e.st),String(e.t),String(e.k),e.w?'true':'false']}}],gasFee:1000000,gasWanted:20000000});
   if(!r||r.status!=='success')throw Error(r&&/REJECT/i.test((r.type||'')+(r.message||''))?'REJECTED':(r&&(r.message||r.type))||'TX_FAILED');
   let mine=null;if(!await chainWait(async()=>{mine=await lbMine(acct.addr);return mine&&mine.s>=(LB_REALM===LB3?e.s:lbScore(e.st,e.t,e.k,e.w))}))throw Error('NOT_CONFIRMED');return mine}
@@ -3037,11 +3041,11 @@ let lbLoading=false;async function lbLoad(){if(lbLoading)return;lbLoading=true;t
       else if(COARSE)w.insertAdjacentHTML('beforeend',`<small> · ${L('온체인 등록은 PC Chrome + Adena','On-chain submit: PC Chrome + Adena')}</small>`)}}}catch(err){console.error(err)}return res}}
 /* ---- G 계정 상점 단계 가이드 ---- */
 const ADENA_URL='https://chromewebstore.google.com/detail/oefglhbffgfkcpboeackfgdagmlnihnh',FAUCET_URL='https://faucet.gno.land';
-function shopGuide(i){i=i||{};const has=!!window.adena,con=!!(typeof acct!=='undefined'&&acct.addr),onyx=con&&acct.chain==='onyx-1',coin=(i.ugnot|0)>0||(i.dep|0)>0||!!i.own,dep=(i.dep|0)>0||!!i.own,own=!!i.own;
+function shopGuide(i){i=i||{};const has=!!window.adena,con=!!(typeof acct!=='undefined'&&acct.addr),onyx=con&&acct.chain===RR_CHAIN,coin=(i.ugnot|0)>0||(i.dep|0)>0||!!i.own,dep=(i.dep|0)>0||!!i.own,own=!!i.own;
   const steps=[
    ['🧩',L('Adena 설치','Install Adena'),L('PC 크롬 확장 프로그램 · 개발사 Onbloc','PC Chrome extension · by Onbloc'),has,`<a href="${ADENA_URL}" target="_blank" rel="noopener">${L('설치하기','Install')}</a>`],
-   ['🌐',L('Onyx 네트워크','Onyx network'),L('Adena 위쪽 네트워크 → Onyx (onyx-1)','Adena network menu → Onyx (onyx-1)'),onyx,''],
-   ['🚰',L('테스트 GNOT 받기','Get test GNOT'),L('Faucet에서 Onyx 선택 · 무료 · 현금 가치 없음','Pick Onyx in the faucet · free · no cash value'),coin,`<a href="${FAUCET_URL}" target="_blank" rel="noopener">Faucet</a>`],
+   ['🌐',L(RR_KO,RR_EN),L(`Adena 위쪽 네트워크 → ${RR_KO} (${RR_CHAIN})`,`Adena network menu → ${RR_EN} (${RR_CHAIN})`),onyx,''],
+   RR_MAIN?['🪙',L('GNOT 준비','Get GNOT'),L('실제 GNOT 필요 · 수수료·입금에 사용','Real GNOT needed · for fees and deposits'),coin,'']:['🚰',L('테스트 GNOT 받기','Get test GNOT'),L('Faucet에서 Onyx 선택 · 무료 · 현금 가치 없음','Pick Onyx in the faucet · free · no cash value'),coin,`<a href="${FAUCET_URL}" target="_blank" rel="noopener">Faucet</a>`],
    ['🔗',L('지갑 연결','Connect wallet'),L('아래 [지갑 연결] 버튼','Use [Connect wallet] below'),con,''],
    ['💰',L('1 G 입금','Deposit 1 G'),L('숫자 칸 1 → [입금] → Adena 승인','Amount 1 → [Deposit] → approve'),dep,''],
    ['🚀',L('금고선 구매','Buy the vault'),L('[프리즘 금고선 보기] → 결제 확인','[Prism Vault] → confirm'),own,'']];
@@ -3216,7 +3220,7 @@ function homeLayout(){const h=$('home');if(!h||mode!=='home'||h.hidden)return;co
 #home.fresh #ships .card:not(.sel){opacity:.55}`;document.head.append(st)}
 
 /* ---- ⛓ 온체인 탭: 이 게임이 Gno.land에서 실제로 하는 일 + 실시간 상태 + 체인/코드 링크 ---- */
-const CHAIN_WEB='https://onyx.testnets.gno.land';
+const CHAIN_WEB=RR_WEB;
 const CHAIN_PKGS=[
  ['evo','🧬',()=>GNO_SRC.onyx.realm,L('진화 규칙','Evolution rules'),L('상자에서 무기가 진화할지 체인의 규칙으로 판정해요 (조회 전용)','Chest evolutions are checked against rules stored on-chain (read-only)'),null],
  ['shop','💎',()=>SHOP.onyx.realm,L('G 상점 · 지갑 저장','G shop · wallet save'),L('테스트 GNOT 입금 → 기체 구매 · 부활권 · 세이브를 내 지갑 주소에 저장','Deposit test GNOT → buy hulls · revives · store your save under your address'),'ReserveFree()'],
@@ -3225,7 +3229,7 @@ const chainSt={};let chainT=0;
 async function chainQ(path,data){const r=await fetch(`${GNO_SRC.onyx.rpc}/abci_query?path=%22${path}%22&data=0x${hexOf(data)}`,{cache:'no-store'});const j=await r.json();const rb=j.result&&j.result.response&&j.result.response.ResponseBase;if(!rb||rb.Error)throw Error('ERR');try{return new TextDecoder().decode(Uint8Array.from(atob(rb.Data||''),ch=>ch.charCodeAt(0)))}catch{return''}}
 function chainBox(box,force){if(!box)return;const row=([k,ic,pf,name,desc,q])=>{const pkg=pf(),st=chainSt[k],web=CHAIN_WEB+pkg.replace(/^gno\.land/,''),stTxt=!st?'⏳ '+L('확인 중','checking'):st.ok?'🟢 '+L('작동 중','live')+(st.v!=null?` · ${st.v}`:''):'🔴 '+L('응답 없음','no response');
    return`<div class="ch-r"><div class="ch-i">${ic}</div><div class="ch-t"><b>${name}</b> <span class="ch-s">${stTxt}</span><small>${desc}</small><code>${pkg}</code><span class="ch-l"><a href="${web}" target="_blank" rel="noopener">${L('체인에서 보기','View on chain')} ↗</a><a href="${web}$source" target="_blank" rel="noopener">${L('코드 보기','Source')} ↗</a></span></div></div>`};
-  box.className='chainc';box.innerHTML=`<div class="ch-h"><b>⛓ ${L('이 게임이 Gno.land에서 하는 일','What this game does on Gno.land')}</b><small>Onyx ${L('테스트넷','testnet')} (onyx-1) · ${L('테스트 GNOT은 현금 가치 없음','test GNOT has no cash value')}</small></div>${CHAIN_PKGS.map(row).join('')}<small class="ch-n">${L('게임은 지갑 없이도 끝까지 플레이할 수 있어요. 지갑을 연결하면 위 기능이 체인에 기록됩니다.','The game is fully playable without a wallet. Connecting one records the features above on-chain.')}</small>`;
+  box.className='chainc';box.innerHTML=`<div class="ch-h"><b>⛓ ${L('이 게임이 Gno.land에서 하는 일','What this game does on Gno.land')}</b><small>${RR_MAIN?L('Gno.land 메인넷 (gnoland-1) · 실제 GNOT','Gno.land mainnet (gnoland-1) · real GNOT'):'Onyx '+L('테스트넷','testnet')+' (onyx-1) · '+L('테스트 GNOT은 현금 가치 없음','test GNOT has no cash value')}</small></div>${CHAIN_PKGS.map(row).join('')}<small class="ch-n">${L('게임은 지갑 없이도 끝까지 플레이할 수 있어요. 지갑을 연결하면 위 기능이 체인에 기록됩니다.','The game is fully playable without a wallet. Connecting one records the features above on-chain.')}</small>`;
   if(force||Date.now()-chainT>60000){chainT=Date.now();for(const p of CHAIN_PKGS){const [k,,pf,,,q]=p;(async()=>{try{if(q){const v=await chainQ('vm/qeval',pf()+'.'+q);const m=/^\((-?\d+)/.exec(v.trim());chainSt[k]={ok:true,v:m?(k==='rank'?L(`등록 ${m[1]}명`,`${m[1]} players`):k==='shop'?L(`남은 무료 보상 ${m[1]}`,`free reserve ${m[1]}`):m[1]):null}}else{await chainQ('vm/qfile',pf());chainSt[k]={ok:true,v:null}}}catch{chainSt[k]={ok:false}}const b=document.getElementById('chainbox');if(b)chainBox(b)})()}}}
 {const st=document.createElement('style');st.textContent=`
 .chainc{padding:10px 12px;border-radius:12px;border:1px solid #2f5a7a;background:linear-gradient(135deg,#0a1d2e,#0b1630)}.ch-h b{display:block;color:#d8fff6;font-size:15px}.ch-h small{color:#8fa6c8}
@@ -3543,7 +3547,7 @@ async function rwQ(expr){return await chainQ('vm/qeval',RW_REALM+'.'+expr)}
 async function rwCheck(){try{await rwQ('Pool()');rwOK=true}catch{rwOK=false}return rwOK}
 async function rwLoad(){if(!acct.addr)return null;const s=lbStr((await rwQ(`Info(${JSON.stringify(acct.addr)})`)).trim()),f=s.split('|').map(Number);if(f.length<5||f.some(n=>!Number.isFinite(n)))throw Error('BAD_RESPONSE');rwInfo={earned:f[0],wallet:f[1],week:f[2],pool:f[3],run:f[4]};rwAt=Date.now();return rwInfo}
 setTimeout(()=>{rwCheck()},2500);
-function chainGuard(){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if(acct.chain==='gnoland-1')throw Error('MAINNET');if(acct.chain&&acct.chain!=='onyx-1')throw Error(L('Adena 네트워크를 Onyx(onyx-1)로 바꿔주세요','Switch Adena to Onyx (onyx-1)'))}
+function chainGuard(){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if((!RR_MAIN&&acct.chain==='gnoland-1'))throw Error('MAINNET');if(acct.chain&&acct.chain!==RR_CHAIN)throw Error(L(`Adena 네트워크를 ${RR_KO}(${RR_CHAIN})로 바꿔주세요`,`Switch Adena to ${RR_EN} (${RR_CHAIN})`))}
 async function chainTxN(msgs){chainGuard();const r=await adena.DoContract({messages:msgs.map(([pkg,func,args])=>({type:'/vm.m_call',value:{caller:acct.addr,send:'',pkg_path:pkg,func,args}})),gasFee:1000000,gasWanted:20000000*Math.max(1,msgs.length)});
   if(!r||r.status!=='success')throw Error(r&&/REJECT/i.test((r.type||'')+(r.message||''))?'REJECTED':(r&&(r.message||r.type))||'TX_FAILED');return r}
 /* 출격 기록: 랭킹 v2 + 보상을 한 번에 */
@@ -4623,6 +4627,7 @@ addEventListener('hashchange',()=>{passFromHash()});setTimeout(()=>{passFromHash
 const V2R={shop:'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop2',rank:'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank2',reward:'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2'};
 let V2ON=false;function v2Apply(){V2ON=true;SHOP.onyx.realm=V2R.shop;LB_V2=V2R.rank;LB_REALM=LB_V2;RW_REALM=V2R.reward}
 try{if(localStorage.getItem('gnome.rift.v2')==='1')v2Apply()}catch{}
+if(RR_MAIN){V2R.rank='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3';v2Apply()} // 메인넷에는 v2 상점·v3 랭킹·v2 보상만 배포됨
 async function v2Detect(){if(V2ON)return true;try{await Promise.all([V2R.shop,V2R.rank,V2R.reward].map(r=>rpcGet('vm/qeval',`${r}.PhoneOf("x")`)));v2Apply();try{localStorage.setItem('gnome.rift.v2','1')}catch{}return true}catch{return false}}
 function walletUI(){return !!window.adena&&(!COARSE||!!window.adena.__phone)}
 /* 서명 묶음(공식 gno-js-client 번들)은 필요할 때만 받아 SHA-256을 확인한 뒤 실행 */
@@ -4633,7 +4638,7 @@ let gpP=null;function gpLoad(){return gpP||(gpP=(async()=>{if(window.GnoPhone)re
 const PK_KEY='gnome.rift.phonekey';let PK=null;try{const k=JSON.parse(localStorage.getItem(PK_KEY)||'null');if(k&&/^[0-9a-f]{64}$/.test(k.priv)&&/^g1[0-9a-z]{38}$/.test(k.addr)&&/^g1[0-9a-z]{38}$/.test(k.owner))PK=k}catch{}
 const pkStore=()=>{try{PK?localStorage.setItem(PK_KEY,JSON.stringify(PK)):localStorage.removeItem(PK_KEY)}catch{}};
 const PK_FEE='100000ugnot',PK_FUND=3000000;
-function pkShim(){window.adena={__phone:true,AddEstablish:async()=>({status:'success'}),GetAccount:async()=>({status:'success',data:{address:PK.owner,chainId:'onyx-1'}}),
+function pkShim(){window.adena={__phone:true,AddEstablish:async()=>({status:'success'}),GetAccount:async()=>({status:'success',data:{address:PK.owner,chainId:RR_CHAIN}}),
   DoContract:async req=>{try{const calls=[];for(const m of req.messages||[]){if(m.type!=='/vm.m_call')throw Error(L('휴대폰에서는 이 동작을 할 수 없어요','Not available on the phone'));const v=m.value||{};if(v.send)throw Error(L('입금(GNOT 송금)은 PC의 Adena에서 해 주세요','Deposits (sending GNOT) are done in Adena on the PC'));calls.push({pkg_path:v.pkg_path,func:v.func,args:v.args||[],send:''})}
       const G=await gpLoad(),o={rpc:shopRpc(),calls,gasFee:PK_FEE,gasWanted:req.gasWanted||20000000};let r;try{r=await G.call(PK.priv,o)}catch(e){if(/insufficient fee|gas price|fee too low/i.test(String(e.message)))r=await G.call(PK.priv,{...o,gasFee:'1000000ugnot'});else throw e}
       PK.bal=null;return {status:'success',data:{hash:String(r)}}}
@@ -5421,7 +5426,7 @@ let gwP=null;function gwLoad(){return gwP||(gwP=(async()=>{if(window.GnoWallet)r
 let gwRealAdena=null;const gwFind=()=>{try{const a=window.adena;if(a&&!a.__phone&&!a.__game)gwRealAdena=a}catch{}return gwRealAdena};
 gwFind();{let n=0;const t=setInterval(()=>{if(gwFind()||++n>40)clearInterval(t)},250)}
 window.addEventListener('load',()=>{gwFind();setTimeout(gwFind,800)});
-function gwShim(){window.adena={__game:true,AddEstablish:async()=>({status:'success'}),GetAccount:async()=>({status:'success',data:{address:GW.addr,chainId:'onyx-1'}}),
+function gwShim(){window.adena={__game:true,AddEstablish:async()=>({status:'success'}),GetAccount:async()=>({status:'success',data:{address:GW.addr,chainId:RR_CHAIN}}),
   DoContract:async req=>{try{const calls=[];for(const m of req.messages||[]){if(m.type!=='/vm.m_call')throw Error(L('게임 지갑으로는 이 동작을 할 수 없어요','The game wallet cannot do this'));const v=m.value||{};calls.push({pkg_path:v.pkg_path,func:v.func,args:v.args||[],send:v.send||''})}
       const G=await gpLoad(),o={rpc:shopRpc(),calls,gasFee:'1000000ugnot',gasWanted:req.gasWanted||20000000};const r=await G.call(GW.priv,o);return{status:'success',data:{hash:String(r)}}}
     catch(e){const m=String((e&&e.message)||e);return{status:'failure',type:'TX_FAILED',message:/not initialized|insufficient (funds|coins)|unknown address/i.test(m)?L('게임 지갑에 테스트 GNOT가 없어요 — 지갑 창의 "무료 테스트 GNOT 받기"로 먼저 채워 주세요','The game wallet has no test GNOT yet — fill it first with "Get free test GNOT" in the wallet window'):m}}}}}
@@ -5473,7 +5478,7 @@ let RP_VER={};
 async function rpQ(expr,ms=10000){return await rpcGet('vm/qeval',`${RP_REALM}.${expr}`,ms)}
 const rpStr=raw=>{const t=String(raw).trim();if(/^\(\s*string\)$/.test(t))return '';const m=/^\("([\s\S]*)" string\)$/.exec(t);return m?JSON.parse('"'+m[1]+'"'):''};
 const rpInt=raw=>{const m=/^\((-?\d+)/.exec(String(raw).trim());return m?+m[1]:0};
-async function rpTx(func,args,gas=20000000){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if(acct.chain==='gnoland-1')throw Error('MAINNET');
+async function rpTx(func,args,gas=20000000){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if((!RR_MAIN&&acct.chain==='gnoland-1'))throw Error('MAINNET');
   const r=await adena.DoContract({messages:[{type:'/vm.m_call',value:{caller:acct.addr,send:'',pkg_path:RP_REALM,func,args}}],gasFee:1000000,gasWanted:gas});
   if(!r||r.status!=='success')throw Error(r&&/REJECT/i.test((r.type||'')+(r.message||''))?'REJECTED':(r&&(r.message||r.type))||'TX_FAILED');return r}
 async function rpLive(){try{await rpQ('Today()',6000);return true}catch{return false}}
@@ -5541,7 +5546,7 @@ async function drQ(expr,ms=9000){return await rpcGet('vm/qeval',`${DR_REALM}.${e
 const drStr=raw=>{const t=String(raw).trim();if(/^\(\s*string\)$/.test(t))return '';const m=/^\("([\s\S]*)" string\)$/.exec(t);if(!m)return '';let v;try{v=JSON.parse('"'+m[1].replace(/\\x([0-9a-fA-F]{2})/g,'\\u00$1')+'"')}catch{return ''}
   if(/[\u0080-\u00ff]/.test(v)&&!/[^\u0000-\u00ff]/.test(v)){try{v=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(v,ch=>ch.charCodeAt(0)))}catch{}}return v};
 const drBool=raw=>/^\(true/.test(String(raw).trim());
-async function drTx(func,args,send=''){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if(acct.chain==='gnoland-1')throw Error('MAINNET');
+async function drTx(func,args,send=''){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if((!RR_MAIN&&acct.chain==='gnoland-1'))throw Error('MAINNET');
   const r=await adena.DoContract({messages:[{type:'/vm.m_call',value:{caller:acct.addr,send,pkg_path:DR_REALM,func,args}}],gasFee:1000000,gasWanted:30000000});
   if(!r||r.status!=='success')throw Error(r&&/REJECT/i.test((r.type||'')+(r.message||''))?'REJECTED':(r&&(r.message||r.type))||'TX_FAILED');return r}
 function drParse(txt){return txt.trim()?txt.trim().split('\n').map(l=>{const[id,name,sup,cl,ch,on,vf]=l.split('|');return{id,name,supply:+sup,claimed:+cl,chance:+ch,active:on==='1',verify:vf==='1'}}):[]}
@@ -5795,7 +5800,7 @@ gcoinPick=function(){const r=R;const u=drill?G_COIN_U:zvFarm(G_COIN_U);r.gRun=(r
    - 지갑 연결(Adena · 게임 지갑) 상태로 일반 출격하면 체크박스 없이 자동으로 온체인 도전:
      출격 때 StartRun, 끝나면 Submit 자동 요청. Adena는 승인 창 2번, 게임 지갑은 승인 창 없음.
    - 구글만 연결: 체인에 서명할 열쇠가 없어서 체인 랭킹에는 못 올라감 (안내 문구로 표시). */
-const zwCan=()=>{try{return !!(acct.addr&&window.adena&&acct.chain!=='gnoland-1')}catch{return false}};
+const zwCan=()=>{try{return !!(acct.addr&&window.adena&&(RR_MAIN||acct.chain!=='gnoland-1'))}catch{return false}};
 const zwRanked=()=>{try{return !!(window.RR&&RR.on)||!!new URLSearchParams(location.search).get('ranked')}catch{return false}};
 /* 게임 지갑은 휴대폰에서도 서명 가능 → 휴대폰 게임 지갑도 랭킹 UI 허용 */
 walletUI=function(){return !!window.adena&&(!COARSE||!!window.adena.__phone||!!window.adena.__game)};
@@ -5860,7 +5865,7 @@ let zxBal=null,zxBalAt=0;
 async function zxBalance(force){const a=acct.addr||(GW&&GW.addr);if(!a)return null;if(!force&&zxBal!=null&&Date.now()-zxBalAt<60000)return zxBal;try{const G=await gpLoad();zxBal=Number(await G.balance(shopRpc(),a));zxBalAt=Date.now()}catch{}return zxBal}
 const zxEnough=()=>zxBal!=null&&zxBal>=2e6;
 /* 테스트 GNOT 받는 방법 가이드 */
-function zxFaucet(){const a=acct.addr||(GW&&GW.addr)||'';const d=modal('🚰 '+L('테스트 GNOT 받는 방법','How to get test GNOT'),L('무료입니다 · Onyx 테스트넷 전용 · 현금 가치 없음. 랭킹에 오르는 한 판(출격 기록 + 등록)에 약 2 GNOT가 수수료로 쓰이고, 한 번에 100 GNOT(약 50판)를 받을 수 있어요.','Free · Onyx testnet only · no cash value. A ranked run (open + submit) costs about 2 GNOT in fees; one request gives 100 GNOT (about 50 runs).'));
+function zxFaucet(){const a=acct.addr||(GW&&GW.addr)||'';const d=RR_MAIN?modal('🪙 '+L('GNOT 준비하기 (메인넷)','Getting GNOT (mainnet)'),L('지금은 Gno.land 메인넷이라 실제 GNOT가 필요해요. 랭킹에 오르는 한 판(출격 기록 + 등록)에 수수료 약 2 GNOT가 들어요. 거래소나 다른 지갑에서 아래 주소로 GNOT를 보내 주세요. 테스트넷 faucet은 메인넷에서 쓸 수 없어요.','This is Gno.land mainnet, so real GNOT is needed. A ranked run (open + submit) costs about 2 GNOT in fees. Send GNOT to the address below from an exchange or another wallet. The testnet faucet does not work on mainnet.')):modal('🚰 '+L('테스트 GNOT 받는 방법','How to get test GNOT'),L('무료입니다 · Onyx 테스트넷 전용 · 현금 가치 없음. 랭킹에 오르는 한 판(출격 기록 + 등록)에 약 2 GNOT가 수수료로 쓰이고, 한 번에 100 GNOT(약 50판)를 받을 수 있어요.','Free · Onyx testnet only · no cash value. A ranked run (open + submit) costs about 2 GNOT in fees; one request gives 100 GNOT (about 50 runs).'));
   const st=[[L('내 지갑 주소 복사','Copy my wallet address'),a?`<div class="gwaddr">${gwEsc(a)}</div>`:L('먼저 지갑이나 구글을 연결하세요','Connect a wallet or Google first')],
     [L('Faucet 열기','Open the faucet'),`<a href="${ZX_FAUCET}" target="_blank" rel="noopener">faucet.gno.land ↗</a> ${L('→ <b>Onyx Faucet</b> 카드를 누르세요','→ tap the <b>Onyx Faucet</b> card')}`],
     [L('주소 붙여넣기','Paste the address'),L('"Enter your wallet address" 칸에 붙여넣기 · 금액은 <b>100 $GNOT</b> 그대로','Paste into "Enter your wallet address" · keep <b>100 $GNOT</b>')],
