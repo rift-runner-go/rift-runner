@@ -1,19 +1,19 @@
 # Rift Runner
 
-> **Mainnet flagship realm: [`riftreplay` — replay-verified Ranked Rift](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay)** (Gno.land mainnet, passed GPAS, live since 2026-12-15, deployer `g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4`). Six realms, about 2,100 lines of Gno, 41 unit tests:
+> **v2 realms (2026-12-17, after the judges' review):** [`riftrank4`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank4) · [`riftreplay2`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay2) · [`gnomeshop3`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop3) (deployer `g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4`; these pages work once the mainnet deploy passes GPAS review). Source and tests are deployed together, so gno.land shows the `*_test.gno` files too.
 >
-> | Mainnet realm | What it does | Tests |
+> | Realm | What it does | Tests |
 > |---|---|---|
-> | [`riftreplay`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay) | Daily seed made on-chain; `StartRun` → `SubmitRanked` stores the score with its full input replay, checked against chain time; best per wallet per day | 8 |
-> | [`riftrank3`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3) | Weekly-ranking board: run opened on-chain, result checked against chain time, only the best run per wallet is kept (boss time > survival > kills) | 8 |
-> | [`riftdrops`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops) | Community coupon drops: admin-set supply cap, one coupon per address / per verified person, G with no withdraw function | 5 |
-> | [`riftreward2`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2) | Play rewards from a funded pool (`Fund`), capped by chain time, per run, per wallet per week and per weekly pool | 7 |
-> | [`gnomeshop2`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop2) | Account shop: deposit / buy / revive, daily attendance, locked rewards that never unlock to cash, wallet saves, phone-key link | 11 |
-> | [`evolution`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution) | Weapon evolution rule (pure function, no state) | 2 |
+> | [`riftrank4`](realms/riftrank4) | Ranking board **and the weekly prize on chain**: anyone funds the week (`FundWeek`), the realm keeps each wallet's best run of the week, anyone can `Challenge` a run, the admin can `Void` one only until 24 h after the week ends (reason shown on the page), then **anyone calls `Payout`** and the realm pays the top 10 (25/20/15/10/7.5/7.5/5/5/2.5/2.5 %). Boss time must be 13:00 or later (the boss appears at 780 s). | 13 |
+> | [`riftreplay2`](realms/riftreplay2) | Daily seed made on chain; `StartRun` → `SubmitRanked`. The replay must **start** with the day's seed header and its result block (`"res"`) must equal the submitted time, kills, boss time and win flag, so the stored replay is bound to the score. The tick-by-tick re-run is done in the browser (**Check**); if it disagrees, anyone `Challenge`s and the admin can `Void` within 7 days, in public. | 12 |
+> | [`gnomeshop3`](realms/gnomeshop3) | Account shop: deposit / buy / revive, daily attendance, locked rewards that never unlock to cash, wallet saves, phone-key link. Same rules as `gnomeshop2`, network-neutral page text. | 11 |
+> | [`riftdrops`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops) | Community coupon drops (unchanged, already on mainnet) | 5 |
 >
-> **Tests:** each realm folder has its `*_test.gno` files. The deploy script leaves test files out of the on-chain package to keep the storage deposit small, so gno.land shows only the code — the tests are here on GitHub. Run them: `cd realms/riftreplay && gno test -v .` (same for each folder; `realms/deploy-mainnet.sh` refuses to deploy unless all of them pass).
+> **How to check it yourself:** `cd realms/<name> && gno test -v .` for each folder; `realms/deploy-mainnet.sh` refuses to deploy unless all tests pass. Attack cases are tests: boss time 1 s is rejected, a seed placed anywhere but the header is rejected, a score that differs from its replay's result is rejected, payout before the dispute window is refused, a voided run drops out of the payout.
 >
-> **Two builds:** https://rift-runner-go.vercel.app/ is the Onyx testnet build (free test GNOT, default) and https://rift-runner-go.vercel.app/mainnet is the mainnet build (real GNOT). Mainnet has a **weekly ranking**: it ends every Sunday 22:00 KST, entries close 5 hours earlier, one wallet per IP, and the top 10 share 20 GNOT, paid after the count (each entry is checked against its on-chain `riftrank3.Submit` transaction by `api/weekly.js`). Mirror: add `?net=main` for mainnet.
+> **Old versions (kept on mainnet because deployed Gno code cannot be changed or deleted; the game no longer uses them once v2 is live):** `riftrank3`, `riftreplay`, `gnomeshop2` (their pages still show the old testnet wording), `riftreward2` (retired: it paid per run from a pool and could be farmed without playing; it has no admin withdraw, so its ~20 GNOT stays there and the game stops calling it — the weekly prize in `riftrank4` replaces it), `evolution` (a 23-line pure rule, dropped from the flagship list).
+>
+> **Two builds:** https://rift-runner-go.vercel.app/ is the Onyx testnet build (free test GNOT, default) and https://rift-runner-go.vercel.app/mainnet is the mainnet build (real GNOT). Mainnet has a **weekly ranking**: it ends every Sunday 22:00 KST. The first week (ends 2026-12-20) runs on `riftrank3` and is paid by the admin after the count (each entry is checked against its on-chain `Submit` transaction by `api/weekly.js`, which also rejects a boss time under 13:00). From the week after `riftrank4` is live, the prize is held and paid by the realm. Mirror: add `?net=main` for mainnet.
 >
 > **Deployment (Gno.land Onyx testnet, deployer `g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4`)**: [evolution](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution) · [gnomeshop2](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop2) · [riftrank3](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3) · [riftreplay](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay) · [riftdrops](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops) · [riftreward2](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2) — source in [`realms/`](realms/).
 
@@ -30,17 +30,17 @@ Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks).
 
 > ### ⏱ 30-second summary for judges
 > - **Play with no wallet, no install** — a full survivors-style shooter (6 systems, bosses, evolutions, mini-games, 15 original tracks). Wallet only when you want trust.
-> - **Ranked Rift — replay-verified scores.** Same daily seed for everyone, fixed 60-tick simulation. The score is stored on-chain *with its full input recording*; anyone presses **Check** and the browser re-runs the run tick by tick and must land on the same time and kills. The realm itself checks the day's seed, that the run was opened on-chain, and that the claimed time fits real chain time. Realm: [`realms/riftreplay`](./realms/riftreplay) · in game: `?ranked=1`.
+> - **Ranked Rift — replay-verified scores.** Same daily seed for everyone, fixed 60-tick simulation. The score is stored on-chain *with its full input recording*; anyone presses **Check** and the browser re-runs the run tick by tick and must land on the same time and kills. The realm checks the day's seed header, that the replay's result equals the submitted score, that the run was opened on-chain and that the claimed time fits real chain time; disputes are public. Realm: [`realms/riftreplay2`](./realms/riftreplay2) · in game: `?ranked=1`.
 > - **GA coupon drops** — any community admin can run limited coupons by type (**🍗 chicken**, **☕ coffee**, each with its own **period and number of pieces**, released evenly over the period, one coupon per run at most, only for players who linked wallet + Google) from one admin page: total supply and **one per person** (optional verified wallets: Telegram ID / phone checked off-chain, only a keyed hash on-chain) are enforced by the realm, so once they are gone nothing more drops. G stays a game balance with **no withdraw function** and a **daily farming cap of 3 G** (30 G coins, resets at midnight KST); cash-out only happens if the admin opens it and pays from the admin's own wallet. [`realms/riftdrops`](./realms/riftdrops) · [COMMUNITY.md](./COMMUNITY.md)
 > - **Play anywhere** — browser, Telegram Mini App (`t.me/RiftRunnerGameBot/play`), and TV / PC with a **gamepad** (A fire-confirm, X grenade, Y map, START pause; big-UI mode for TVs).
-> - **Ranking without extra steps** — guests are not ranked; with a wallet connected, every normal run is opened and submitted to the on-chain board (`riftrank3`) automatically. Linking only Google creates a game wallet for you, backed up to that Google account's app folder; a step-by-step **🚰 Test GNOT** guide (menu bar and pre-flight checklist) covers the free faucet for fees. A live TOP-10 ticker runs across the home screen, and **🏅 Check my rank** shows your place.
+> - **Ranking without extra steps** — guests are not ranked; with a wallet connected, every normal run is opened and submitted to the on-chain board (`riftrank4`, or `riftrank3` until v2 is live) automatically. Linking only Google creates a game wallet for you, backed up to that Google account's app folder; a step-by-step **🚰 Test GNOT** guide (menu bar and pre-flight checklist) covers the free faucet for fees. A live TOP-10 ticker runs across the home screen, and **🏅 Check my rank** shows your place.
 > - **Coupon exchange with abuse checks** — winners file an exchange request (Telegram handle, phone, wallet, consent) that is stored off-chain and accepted only if the realm shows a real claim; the admin sees a spreadsheet with rows sharing an IP, device, Google account, phone or Telegram marked red.
 > - **Locked save files** — an exported save opens only with the same wallet, Google account and PIN, so shared files cannot be used to climb the board.
 > - **Built to be replayed** — smart auto-upgrade cuts level-up interruptions by about 40%, a 7-minute Quick sortie starts mid-run, mid-run events (gold shower, rift surge, emergency supply) break up minutes 8–12, and the result screen shows the next hull to unlock. A support ship helps a little in the first 3 minutes of sector 1, each commander triggers a 1:1 duel in a ring, and every sector has its own trait and event order.
 > - **Phone-friendly update (Dec 10, from real iPhone/Android feedback)** — lighter on battery and heat (battle capped at 60 fps, the home screen barely redraws, glow animations and blur effects off on phones, lower starting resolution), no more flickering text or jumping layout on the home screen, hull cards that no longer get cut off, a clear 3-way auto-upgrade choice (always ask / every 30 s / always auto) that never loops on the "replace gear" window, beacon guidance paused during commander duels, a faster 2nd drone and a 3rd drone that splits in three, and the race / Tetris / meteor field now come in a random order each run (ranked runs keep one fixed order).
 > - **One-click game wallet** — create a 12-word wallet in the browser in one tap (or install Adena); phone keys can sign for a PC wallet.
-> - **Also on-chain:** free evolution rules (`evolution`), account shop + wallet saves with locked rewards (`gnomeshop2`), capped rewards (`riftreward2`), leaderboard (`riftrank3`). Onyx testnet, no cash value.
-> - **Where to look:** [`/realms`](./realms) (41 `gno test` unit tests, kept on GitHub — mainnet packages leave test files out), the **⛓ On-chain** tab in the game, demo video above.
+> - **Also on-chain:** account shop + wallet saves with locked rewards (`gnomeshop3`), ranking board with the weekly prize held and paid by the realm (`riftrank4`).
+> - **Where to look:** [`/realms`](./realms) (`gno test` in each folder; the v2 realms are deployed with their tests), the **⛓ On-chain** tab in the game, demo video above.
 
 ## What the game is
 
@@ -99,11 +99,10 @@ flowchart LR
 
 ## Known limits (honest notes)
 
-- **Mainnet realm pages still say "Onyx testnet · no prizes".** The mainnet realms are the testnet code deployed unchanged, and deployed Gno code cannot be edited. The weekly prize is not run by a realm: `api/weekly.js` reads each `riftrank3.Submit` transaction from mainnet and the admin pays the top 10 from the admin's own wallet.
-- **Replays are checked in the browser, not on chain.** `riftreplay` checks that the replay carries the day's seed, that the run was opened on chain and that the claimed time fits real chain time. Re-running the replay tick by tick happens in the game (**Check** button), where anyone can do it.
-- **Boss clear time.** The deployed `riftrank3` / `riftreplay` only check `boss <= survival time`. The weekly ranking server already rejects a boss time under 13:00 (780 s, when the boss first appears).
-- **Fixes after judging.** Deployed Gno code cannot be edited, so the next versions are ready in this repo with tests: [`realms/riftrank4`](realms/riftrank4) and [`realms/riftreplay2`](realms/riftreplay2) check the boss time floor on chain and use network-neutral page text. They will be deployed and the game switched to them **after judging** (the weekly ranking that ends 2026-12-20 stays on `riftrank3`).
-- **Usage so far is small.** The on-chain boards hold only a few runs; the first mainnet weekly ranking ends 2026-12-20.
+- **The score is still produced by the game client.** The chain cannot run the game. v2 binds each score to its full replay and makes disputes public and time-boxed; it does not make cheating impossible. Kill counts are capped by a rate per second of real chain time, not by a per-phase table yet.
+- **Admin role.** The admin can only `Void` (inside the window, with a public reason). The admin cannot change scores, move the weekly prize, or stop `Payout`.
+- **v2 waits for GPAS review.** Until the v2 realms are approved, the game keeps using `riftrank3` / `riftreplay` / `gnomeshop2` and switches by itself when v2 answers.
+- **Usage so far is small.** The first mainnet weekly ranking ends 2026-12-20; a ModuDAO community event on mainnet comes next.
 
 ## Tech
 
@@ -131,7 +130,7 @@ flowchart LR
 
 ## License
 
-© 2026 Suno. All rights reserved for the game client, art, music and story — public only for playing and judging. The on-chain Gno code in `/realms` is licensed under the GNO Network GPL (Gno.land CLA). See [LICENSE](./LICENSE).
+© 2026 Suno. All rights reserved for the game client, art, music and story — public only for playing and judging. The on-chain Gno code in `/realms` is licensed under the GNO Network General Public License — see [realms/LICENSE](./realms/LICENSE). Game client and assets: [LICENSE](./LICENSE).
 
 ---
 

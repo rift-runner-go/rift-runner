@@ -19,6 +19,15 @@ func reset() {
 	total = 0
 }
 
+// rr: 결과 칸까지 든 리플레이 (게임의 rrPack 모양)
+func rr(day, sec, kills, boss int64, win bool) string {
+	w := "false"
+	if win {
+		w = "true"
+	}
+	return "{\"v\":1,\"seed\":" + strconv.FormatInt(SeedOf(day), 10) + ",\"day\":" + strconv.FormatInt(day, 10) + ",\"W\":840,\"mob\":false,\"ship\":0,\"res\":{\"win\":" + w + ",\"t\":" + strconv.FormatInt(sec, 10) + ".25,\"kills\":" + strconv.FormatInt(kills, 10) + ",\"boss\":" + strconv.FormatInt(boss, 10) + ",\"steps\":10,\"hp\":5},\"log\":\"0.4,1g.x\",\"ev\":\"\"}"
+}
+
 func rp(day int64) string {
 	return "{\"v\":1,\"seed\":" + strconv.FormatInt(SeedOf(day), 10) + ",\"day\":" + strconv.FormatInt(day, 10) + ",\"W\":840,\"log\":\"0.4,1g.x\",\"ev\":\"\"}"
 }
@@ -64,19 +73,19 @@ func TestReplayChecks(t *testing.T) {
 func TestBestPerDayAndReplayKept(t *testing.T) {
 	reset()
 	d := int64(20261209)
-	if ok, err := submit(alice, "Suno", d, 300, 120, 0, false, rp(d), 1); !ok || err != nil {
+	if ok, err := submit(alice, "Suno", d, 300, 120, 0, false, rr(d, 300, 120, 0, false), 1); !ok || err != nil {
 		t.Fatalf("first: %v %v", ok, err)
 	}
-	if ok, _ := submit(alice, "Suno", d, 100, 10, 0, false, rp(d), 2); ok {
+	if ok, _ := submit(alice, "Suno", d, 100, 10, 0, false, rr(d, 100, 10, 0, false), 2); ok {
 		t.Fatal("lower score must not replace")
 	}
-	if ok, _ := submit(alice, "Suno", d, 800, 900, 790, true, rp(d)+" ", 3); !ok {
+	if ok, _ := submit(alice, "Suno", d, 800, 900, 790, true, rr(d, 800, 900, 790, true)+" ", 3); !ok {
 		t.Fatal("boss clear must replace")
 	}
-	if ReplayOf(d, alice) != rp(d)+" " {
+	if ReplayOf(d, alice) != rr(d, 800, 900, 790, true)+" " {
 		t.Fatal("replay of the best run is kept")
 	}
-	if ok, _ := submit(bob, "Bob", d, 900, 2000, 0, false, rp(d), 4); !ok {
+	if ok, _ := submit(bob, "Bob", d, 900, 2000, 0, false, rr(d, 900, 2000, 0, false), 4); !ok {
 		t.Fatal("bob")
 	}
 	top := Top(d, 10)
@@ -117,10 +126,36 @@ func TestRender(t *testing.T) {
 func TestBossBeforeItAppearsIsRejected(t *testing.T) {
 	reset()
 	d := int64(20261209)
-	if _, err := submit(alice, "x", d, 900, 1, BossMin-1, true, rp(d), 1); err != ErrRange {
+	if _, err := submit(alice, "x", d, 900, 1, BossMin-1, true, rr(d, 900, 1, BossMin-1, true), 1); err != ErrRange {
 		t.Fatal("boss before 13:00 must fail")
 	}
-	if ok, err := submit(alice, "x", d, 900, 1, BossMin, true, rp(d), 1); !ok || err != nil {
+	if ok, err := submit(alice, "x", d, 900, 1, BossMin, true, rr(d, 900, 1, BossMin, true), 1); !ok || err != nil {
 		t.Fatal("boss at 13:00 is fine")
+	}
+}
+
+func TestSeedOnlyInTheHeader(t *testing.T) {
+	d := int64(20261209)
+	fake := "{\"v\":1,\"seed\":1,\"day\":1,\"x\":\"\\\"seed\\\":" + strconv.FormatInt(SeedOf(d), 10) + ",\"}" + strings.Repeat(" ", 40)
+	fake2 := "{\"v\":1,\"seed\":1,\"day\":1,\"pad\":\"\",\"seed\":" + strconv.FormatInt(SeedOf(d), 10) + ",\"day\":" + strconv.FormatInt(d, 10) + ",\"z\":0}"
+	if checkReplay(d, fake2) != ErrSeed || checkReplay(d, fake) == nil {
+		t.Fatal("the day's seed must be in the header, not anywhere in the text")
+	}
+}
+
+func TestScoreMustMatchReplayResult(t *testing.T) {
+	reset()
+	d := int64(20261209)
+	if _, err := submit(alice, "x", d, 1200, 500, 0, false, rr(d, 300, 500, 0, false), 1); err != ErrResult {
+		t.Fatal("claimed time must match the replay result")
+	}
+	if _, err := submit(alice, "x", d, 900, 9999, 0, false, rr(d, 900, 10, 0, false), 1); err != ErrResult {
+		t.Fatal("claimed kills must match the replay result")
+	}
+	if _, err := submit(alice, "x", d, 300, 10, 0, false, rp(d), 1); err != ErrResult {
+		t.Fatal("a replay without a result is refused")
+	}
+	if _, err := submit(alice, "x", d, 900, 10, 0, true, rr(d, 900, 10, 0, false), 1); err != ErrResult {
+		t.Fatal("win flag must match")
 	}
 }

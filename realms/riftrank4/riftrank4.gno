@@ -12,7 +12,7 @@
 //   - 처치 수 <= 생존 초 x 40 + 100 (최대 처치 속도)
 //   - 출격 기록은 1회용, 3시간이 지나면 만료
 //   - 보스 처치 시간은 보스가 처음 나오는 13:00(780초) 이후여야 함 (v3에서 빠졌던 검사)
-// 주소마다 최고 기록 1개만 남깁니다. 이 realm은 상금을 주지 않습니다 (주간 상금은 관리자가 집계 뒤 직접 보냄).
+// 주소마다 최고 기록 1개만 남깁니다. 주간 랭킹과 상금 지급은 weekly.gno (상금은 realm이 보관하고 Payout 으로 자동 지급).
 package riftrank4
 
 import (
@@ -144,6 +144,8 @@ func submit(addr, name string, stage int, sec, kills int64, win bool, boss, mini
 	if sc > MaxScore {
 		return false, ErrRange
 	}
+	e := &Entry{addr, nm, sc, stage, sec, kills, win, boss, mini, now}
+	recordWeek(e)
 	old := best[addr]
 	if old == nil && len(best) >= MaxPlayers {
 		return false, ErrFull
@@ -152,7 +154,7 @@ func submit(addr, name string, stage int, sec, kills int64, win bool, boss, mini
 		old.Name = nm
 		return false, nil
 	}
-	best[addr] = &Entry{addr, nm, sc, stage, sec, kills, win, boss, mini, now}
+	best[addr] = e
 	return true, nil
 }
 
@@ -252,7 +254,8 @@ func Count() int { return len(best) }
 func Render(_ string) string {
 	var b strings.Builder
 	b.WriteString("# Rift Runner leaderboard v4\n\n")
-	b.WriteString("Ranked by boss clear time, then survival time, then kills + mini-game points · runs opened on-chain (StartRun) and checked against chain time · boss clear time must be 13:00 or later (when the boss first appears) · one best run per address · this realm pays no prizes; the weekly prize is paid by the admin after the count.\n\n")
+	b.WriteString("Ranked by boss clear time, then survival time, then kills + mini-game points · runs opened on-chain (StartRun) and checked against chain time · boss clear time must be 13:00 or later (when the boss first appears) · one best run per address. The weekly prize is held by this realm and paid by Payout (see below).\n\n")
+	b.WriteString(renderWeek(time.Now().Unix()) + "\n## All-time board\n\n")
 	b.WriteString("| # | pilot | boss clear | sector | time | kills+mini |\n|---|---|---|---|---|---|\n")
 	for i, e := range sorted() {
 		if i >= 20 {

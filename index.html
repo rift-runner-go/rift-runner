@@ -3034,9 +3034,9 @@ async function lbTx(func,args){if(!window.adena||!acct.addr)throw Error('NO_WALL
 async function lbStartRun(){await lbQ('Count()');if(!lbV2())return 'v1';const runOf=async()=>{const m=/^\((-?\d+)/.exec(await lbQ(`RunOf(${JSON.stringify(acct.addr)})`));return m?+m[1]:0};const before=await runOf().catch(()=>0);
   await lbTx('StartRun',[]);let now=0;if(!await chainWait(async()=>(now=await runOf())>0&&now!==before))throw Error('NOT_CONFIRMED');return now}
 async function lbSubmit(e){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if((!RR_MAIN&&acct.chain==='gnoland-1'))throw Error('MAINNET');if(acct.chain&&acct.chain!==RR_CHAIN)throw Error(L(`Adena 네트워크를 ${RR_KO}(${RR_CHAIN})로 바꿔주세요`,`Switch Adena to ${RR_EN} (${RR_CHAIN})`));
-  const r=await adena.DoContract({messages:[{type:'/vm.m_call',value:{caller:acct.addr,send:'',pkg_path:LB_REALM,func:'Submit',args:LB_REALM===LB3?[e.n,String(e.st),String(e.t),String(e.k),e.w?'true':'false',String(e.b|0),String(e.m|0)]:[e.n,String(e.st),String(e.t),String(e.k),e.w?'true':'false']}}],gasFee:1000000,gasWanted:20000000});
+  const r=await adena.DoContract({messages:[{type:'/vm.m_call',value:{caller:acct.addr,send:'',pkg_path:LB_REALM,func:'Submit',args:(LB_REALM===LB3||LB_REALM===LB4)?[e.n,String(e.st),String(e.t),String(e.k),e.w?'true':'false',String(e.b|0),String(e.m|0)]:[e.n,String(e.st),String(e.t),String(e.k),e.w?'true':'false']}}],gasFee:1000000,gasWanted:20000000});
   if(!r||r.status!=='success')throw Error(r&&/REJECT/i.test((r.type||'')+(r.message||''))?'REJECTED':(r&&(r.message||r.type))||'TX_FAILED');
-  let mine=null;if(!await chainWait(async()=>{mine=await lbMine(acct.addr);return mine&&mine.s>=(LB_REALM===LB3?e.s:lbScore(e.st,e.t,e.k,e.w))}))throw Error('NOT_CONFIRMED');if(RR_MAIN)try{RRW.report(r)}catch{}return mine}
+  let mine=null;if(!await chainWait(async()=>{mine=await lbMine(acct.addr);return mine&&mine.s>=((LB_REALM===LB3||LB_REALM===LB4)?e.s:lbScore(e.st,e.t,e.k,e.w))}))throw Error('NOT_CONFIRMED');if(RR_MAIN)try{RRW.report(r)}catch{}return mine}
 const lbWhy=e=>{e=String(e&&e.message||e);if(/no open run/i.test(e))return L('체인에 출격 기록이 없어요 (출격 전에 ⛓ 온체인 랭킹 도전을 켜야 해요)','No on-chain run (turn on ⛓ on-chain challenge before launch)');if(/claimed time/i.test(e))return L('체인 시간보다 긴 기록이라 거절됐어요','Rejected: longer than the real run');if(/kills too high/i.test(e))return L('처치 수가 비정상이라 거절됐어요','Rejected: kill count too high');if(/run expired/i.test(e))return L('출격 기록이 만료됐어요 (3시간)','Run expired (3 h)');return e==='REALM_UNAVAILABLE'?L('온체인 랭킹 realm이 아직 배포되지 않았어요','Leaderboard realm not deployed yet'):e==='TIMEOUT'?L('네트워크 응답이 늦어요','Network timed out'):typeof shopErr==='function'?shopErr(e):e};
 const lbClock=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
 function lbTable(rows,me){if(!rows.length)return`<p class="rk-empty">${L('아직 기록이 없어요. 첫 기록의 주인공이 되어보세요!','No records yet — be the first!')}</p>`;
@@ -3561,7 +3561,7 @@ let RW_REALM='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward';co
 let rwOK=null,rwInfo=null,rwMsg='',rwAt=0;
 const rwFmt=u=>(u/RW_G).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+' G';
 async function rwQ(expr){return await chainQ('vm/qeval',RW_REALM+'.'+expr)}
-async function rwCheck(){try{await rwQ('Pool()');rwOK=true}catch{rwOK=false}return rwOK}
+async function rwCheck(){if(RR_MAIN){rwOK=false;return false} /* 12/17 메인넷 riftreward2 은 은퇴 (게임 없이 받을 수 있다는 지적): 주간 상금은 riftrank4 가 보관·지급 */try{await rwQ('Pool()');rwOK=true}catch{rwOK=false}return rwOK}
 async function rwLoad(){if(!acct.addr)return null;const s=lbStr((await rwQ(`Info(${JSON.stringify(acct.addr)})`)).trim()),f=s.split('|').map(Number);if(f.length<5||f.some(n=>!Number.isFinite(n)))throw Error('BAD_RESPONSE');rwInfo={earned:f[0],wallet:f[1],week:f[2],pool:f[3],run:f[4]};rwAt=Date.now();return rwInfo}
 setTimeout(()=>{rwCheck()},2500);
 function chainGuard(){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if((!RR_MAIN&&acct.chain==='gnoland-1'))throw Error('MAINNET');if(acct.chain&&acct.chain!==RR_CHAIN)throw Error(L(`Adena 네트워크를 ${RR_KO}(${RR_CHAIN})로 바꿔주세요`,`Switch Adena to ${RR_EN} (${RR_CHAIN})`))}
@@ -5174,12 +5174,17 @@ function zeVoice(k,gap=14){try{if(!ac||P.mute||document.hidden)return;const now=
 {const base=warn;warn=function(ko,en,...a){const res=base(ko,en,...a);try{if(/숨겨진 통로 신호/.test(String(ko))&&R){const r=R;if(!r.zeHid||r.t-r.zeHid>20){r.zeHid=r.t;qBanner(L('🌀 숨겨진 통로가 열렸어요!','🌀 A hidden passage opened!'),L('화면 가장자리 ? 표시를 따라가면 보물 구역이 나와요','Follow the ? marker at the screen edge to a treasure sector'),'#c9a8ff',4.2)}}}catch{}return res}}
 /* ===== END ZE ===== */
 /* ===== ZF: 랭킹 v3 — 1) 보스 처치 시간 2) 버틴 시간 3) 처치 + 미니게임 점수 · G로 이어한 출격도 등록 ===== */
-const LB3='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3';
+const LB3='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3',LB4='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank4';
 function lbScore3(sec,k,b,m){let s=0;if(b>0)s=(3601-b)*1e9;s+=Math.min(3600,sec|0)*1e5;return s+Math.min(99999,(k|0)+(m|0))}
 const lbClk=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function lbSum(e){return (e.b>0?L(`보스 처치 <b>${lbClk(e.b)}</b>`,`Boss down <b>${lbClk(e.b)}</b>`):L('보스 미처치','Boss not down'))+` · ${L('버틴 시간','Survived')} <b>${lbClk(e.t)}</b> · ${L('처치+미니게임','Kills+mini')} <b>${((e.k|0)+(e.m|0)).toLocaleString()}</b>`+(e.rv?` <small>🔁 ${L('이어하기 포함','continued')}</small>`:'')}
+/* 메인넷: riftrank4·riftreplay2·gnomeshop3 이 열려 있으면 그쪽으로 (승인 전이면 기존 realm 그대로) */
+window.rr4Detect=(async()=>{if(!RR_MAIN)return;const q=async e=>{const r=await fetch(`${GNO_SRC.onyx.rpc}/abci_query?path=%22vm/qeval%22&data=0x${hexOf(e)}`,{cache:'no-store'});const j=await r.json();const rb=j.result&&j.result.response&&j.result.response.ResponseBase;return !!(rb&&!rb.Error&&rb.Data)};
+  try{if(await q(LB4+'.WeekNow()')){V2R.rank=LB4;LB_V2=LB4;LB_REALM=LB4;window.LB4_ON=true;if(mode==='home'){lbCache=null;lbErr='';try{lbCard(true)}catch{}}}}catch{}
+  try{if(await q('gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay2.Admin()'))RP_REALM='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay2'}catch{}
+  try{if(await q('gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop3.PhoneOf("x")')){V2R.shop='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop3';SHOP.onyx.realm=V2R.shop}}catch{}})();
 /* 체인에 v3가 있으면 v3로 (없으면 v2 그대로) */
-(async()=>{try{const r=await fetch(`${GNO_SRC.onyx.rpc}/abci_query?path=%22vm/qeval%22&data=0x${hexOf(LB3+'.Count()')}`,{cache:'no-store'});const j=await r.json();const rb=j.result&&j.result.response&&j.result.response.ResponseBase;if(rb&&!rb.Error&&rb.Data){V2R.rank=LB3;LB_V2=LB3;LB_REALM=LB3;window.LB3_ON=true;if(mode==='home'){lbCache=null;lbErr='';try{lbCard(true)}catch{}}}}catch{}})();
+(async()=>{try{const r=await fetch(`${GNO_SRC.onyx.rpc}/abci_query?path=%22vm/qeval%22&data=0x${hexOf(LB3+'.Count()')}`,{cache:'no-store'});const j=await r.json();const rb=j.result&&j.result.response&&j.result.response.ResponseBase;if(rb&&!rb.Error&&rb.Data&&!window.LB4_ON){V2R.rank=LB3;LB_V2=LB3;LB_REALM=LB3;window.LB3_ON=true;if(mode==='home'){lbCache=null;lbErr='';try{lbCard(true)}catch{}}}}catch{}})();
 const lbRows3=s=>s.split('\n').filter(Boolean).map(l=>{const f=l.split('|');const x={r:+f[0],addr:f[1],n:f[2],s:+f[3],st:+f[4],t:+f[5],k:+f[6],w:f[7]==='1'};if(f.length>=10){x.b=+f[8];x.m=+f[9]}return x});
 lbTop=async function(){return lbRows3(lbStr(await lbQ('Top(10)')))};
 lbMine=async function(addr){const s=lbStr(await lbQ(`RankOf(${JSON.stringify(addr)})`));return s?lbRows3(s)[0]:null};
@@ -5489,7 +5494,7 @@ function gwHookTop(){const b=$('wtop');if(!b||b.dataset.gw)return;b.dataset.gw='
 {const base=home;home=function(...a){const res=base(...a);try{gwHookTop()}catch{}return res}}
 setTimeout(()=>{try{gwHookTop()}catch{}try{if(GW&&localStorage.getItem('gnome.rift.wallet')==='game'&&!acct.addr)gwUse()}catch{}},800);
 /* ===== ZN: 랭킹 보드 화면 — 시작 · 체인 등록(리플레이 포함) · 오늘의 순위 · 리플레이 검증 ===== */
-const RP_REALM='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay';
+let RP_REALM='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay';
 const RP_ON=!!RRQ.get('ranked');
 let RP_VER={};
 async function rpQ(expr,ms=10000){return await rpcGet('vm/qeval',`${RP_REALM}.${expr}`,ms)}
@@ -6538,7 +6543,7 @@ let s=document.getElementById('rrweek');if(!s){s=document.createElement('section
 const n=Date.now(),w=wk(n),cl=n>=w.close,top=(board&&board.week===w.id&&board.top)||[];let me='';try{me=acct.addr||''}catch{}
 const rows=top.slice(0,10).map((x,i)=>`<li${x.addr===me?' class="me"':''}><b>${i+1}</b><span>${esc(x.name)}</span><em>${x.boss>0?'👑 '+clk(x.boss)+' · ':''}⏱ ${clk(x.sec)} · ☠ ${x.kills+x.mini}</em><i>${PR[i]} GNOT</i></li>`).join('')||`<li class="empty">${L('아직 이번 주 기록이 없어요. 첫 1위가 되어 보세요!','No entries yet this week. Be the first!')}</li>`;
 const st=RRW.last;const msg=why();
-const html=`<div class="wk-h"><b>🏆 ${L('주간 랭킹','Weekly ranking')}</b><span class="wk-t">${cl?'🔒 '+L('참가 마감 · 결과 발표까지','Entries closed · results in')+' <b>'+fmt(w.dl-n)+'</b>':'⏳ '+L('참가 마감까지','Entries close in')+' <b>'+fmt(w.close-n)+'</b>'}</span></div><small class="wk-s">${L('매주 일요일 22:00(KST) 마감 · 참가는 17:00까지 · 1~10위 상금 총 20 GNOT · IP 1개당 지갑 1개 · 상금은 집계 후 지갑으로 보내 드려요','Ends every Sunday 22:00 KST · entries until 17:00 · top 10 share 20 GNOT · one wallet per IP · prizes are sent to wallets after the count')}</small><ol class="wk-l">${rows}</ol>${msg?'<p class="wk-w">⚠ '+msg+'</p>':''}${st&&st.wait?'<small class="wk-ok">⏳ '+L('이번 주 랭킹에 접수하는 중…','Entering this week’s ranking…')+'</small>':st&&st.ok&&!st.dup?'<small class="wk-ok">✅ '+L('이번 주 랭킹에 접수됐어요','Entered in this week’s ranking')+'</small>':st&&st.error?'<small class="wk-w">⚠ '+L('주간 랭킹 접수 안 됨','Not entered this week')+': '+esc(errTxt(st.error))+'</small>':''}`;
+const html=`<div class="wk-h"><b>🏆 ${L('주간 랭킹','Weekly ranking')}</b><span class="wk-t">${cl?'🔒 '+L('참가 마감 · 결과 발표까지','Entries closed · results in')+' <b>'+fmt(w.dl-n)+'</b>':'⏳ '+L('참가 마감까지','Entries close in')+' <b>'+fmt(w.close-n)+'</b>'}</span></div><small class="wk-s">${L('매주 일요일 22:00(KST) 마감 · 참가는 17:00까지 · 1~10위 상금 총 20 GNOT · IP 1개당 지갑 1개 · '+(window.LB4_ON?'상금은 realm이 보관하고, 마감 24시간 이의제기 뒤 상위 10명에게 자동으로 보내져요':'상금은 집계 후 지갑으로 보내 드려요'),'Ends every Sunday 22:00 KST · entries until 17:00 · top 10 share 20 GNOT · one wallet per IP · '+(window.LB4_ON?'the realm holds the prize and pays the top 10 automatically after a 24 h dispute window':'prizes are sent to wallets after the count'))}</small><ol class="wk-l">${rows}</ol>${msg?'<p class="wk-w">⚠ '+msg+'</p>':''}${st&&st.wait?'<small class="wk-ok">⏳ '+L('이번 주 랭킹에 접수하는 중…','Entering this week’s ranking…')+'</small>':st&&st.ok&&!st.dup?'<small class="wk-ok">✅ '+L('이번 주 랭킹에 접수됐어요','Entered in this week’s ranking')+'</small>':st&&st.error?'<small class="wk-w">⚠ '+L('주간 랭킹 접수 안 됨','Not entered this week')+': '+esc(errTxt(st.error))+'</small>':''}`;
 if(s.dataset.h!==html){s.innerHTML=html;s.dataset.h=html}
 document.querySelectorAll('#home button.go').forEach(b=>{if(!/랭킹전|Ranked/.test(b.innerText))return;if(msg){b.disabled=true;b.dataset.wk='1';b.style.opacity='.45';b.title=msg}else if(b.dataset.wk){b.disabled=false;delete b.dataset.wk;b.style.opacity='';b.title=''}})
 }catch(e){}}

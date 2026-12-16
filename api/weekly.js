@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const RPC = 'https://rpc.gno.land';
 const REALM = 'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3';
+const REALMS = [REALM, 'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank4']; // v4 keeps the weekly board and prize on chain; both count here while the game moves over
 const PRIZES = [5, 4, 3, 2, 1.5, 1.5, 1, 1, 0.5, 0.5];
 const WEEK = 7 * 864e5, CLOSE_BEFORE = 5 * 3600e3;
 const BOSS_MIN = 780; // same as BOSS_T in index.html: the boss appears at 13:00
@@ -123,9 +124,9 @@ module.exports = async (req, res) => {
       const str = f => { const x = v.find(y => y[0] === f); return x && typeof x[1] !== 'number' ? Buffer.from(x[1]).toString() : ''; };
       const caller = str(1), pkg = str(4), func = str(5);
       const args = v.filter(y => y[0] === 6 && typeof y[1] !== 'number').map(y => Buffer.from(y[1]).toString());
-      if (pkg !== REALM || func !== 'Submit' || args.length !== 7) return send(res, 400, { error: 'NOT_RANK_SUBMIT' });
+      if (!REALMS.includes(pkg) || func !== 'Submit' || args.length !== 7) return send(res, 400, { error: 'NOT_RANK_SUBMIT' });
       let owner = caller;
-      try { const m = /^\("([^"]*)" string\)/.exec((await qeval(REALM + '.OwnerOf(' + JSON.stringify(caller) + ')')).trim()); if (m && m[1]) owner = m[1]; } catch {}
+      try { const m = /^\("([^"]*)" string\)/.exec((await qeval(pkg + '.OwnerOf(' + JSON.stringify(caller) + ')')).trim()); if (m && m[1]) owner = m[1]; } catch {}
       if (owner !== addr) return send(res, 403, { error: 'NOT_YOUR_TX' });
       const blk = await (await fetch(RPC + '/block?height=' + t.height, { cache: 'no-store' })).json();
       const at = Date.parse(blk.result.block.header.time);

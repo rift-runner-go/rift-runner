@@ -1,5 +1,5 @@
 /* ===== ZN: 랭킹 보드 화면 — 시작 · 체인 등록(리플레이 포함) · 오늘의 순위 · 리플레이 검증 ===== */
-const RP_REALM='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay';
+let RP_REALM='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay';
 const RP_ON=!!RRQ.get('ranked');
 let RP_VER={};
 async function rpQ(expr,ms=10000){return await rpcGet('vm/qeval',`${RP_REALM}.${expr}`,ms)}

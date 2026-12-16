@@ -8,7 +8,7 @@ let RW_REALM='gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward';co
 let rwOK=null,rwInfo=null,rwMsg='',rwAt=0;
 const rwFmt=u=>(u/RW_G).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+' G';
 async function rwQ(expr){return await chainQ('vm/qeval',RW_REALM+'.'+expr)}
-async function rwCheck(){try{await rwQ('Pool()');rwOK=true}catch{rwOK=false}return rwOK}
+async function rwCheck(){if(RR_MAIN){rwOK=false;return false} /* 12/17 메인넷 riftreward2 은 은퇴 (게임 없이 받을 수 있다는 지적): 주간 상금은 riftrank4 가 보관·지급 */try{await rwQ('Pool()');rwOK=true}catch{rwOK=false}return rwOK}
 async function rwLoad(){if(!acct.addr)return null;const s=lbStr((await rwQ(`Info(${JSON.stringify(acct.addr)})`)).trim()),f=s.split('|').map(Number);if(f.length<5||f.some(n=>!Number.isFinite(n)))throw Error('BAD_RESPONSE');rwInfo={earned:f[0],wallet:f[1],week:f[2],pool:f[3],run:f[4]};rwAt=Date.now();return rwInfo}
 setTimeout(()=>{rwCheck()},2500);
 function chainGuard(){if(!window.adena||!acct.addr)throw Error('NO_WALLET');if(acct.chain==='gnoland-1')throw Error('MAINNET');if(acct.chain&&acct.chain!=='onyx-1')throw Error(L('Adena 네트워크를 Onyx(onyx-1)로 바꿔주세요','Switch Adena to Onyx (onyx-1)'))}

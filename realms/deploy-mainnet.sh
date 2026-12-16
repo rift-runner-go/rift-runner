@@ -5,6 +5,7 @@
 #
 # Usage (inside WSL, in the realms folder):   bash deploy-mainnet.sh            (all six)
 #                                             bash deploy-mainnet.sh gnomeshop2 (only the ones named)
+#                                             KEEP_TESTS=1 bash deploy-mainnet.sh riftrank4 riftreplay2   (also upload the *_test.gno files, so gno.land shows the tests)
 # - It finds the gnokey key whose address is the deployer address below.
 # - gnokey asks for your key password once per realm. Never paste your password or recovery phrase anywhere else.
 set -euo pipefail
@@ -39,7 +40,7 @@ for R in $REALMS; do
   PKG="gno.land/r/$ADDR_WANT/$R"
   if gnokey query vm/qfile -remote "$REMOTE" -data "$PKG" 2>/dev/null | grep -q "\.gno"; then echo "   $R is already on mainnet - skipping"; continue; fi
   if curl -s "https://gpas.gno.land/?path=$PKG" | grep -q "in review queue\|passed"; then echo "   $R is already deployed and waiting for review - skipping"; continue; fi
-  mkdir -p "$OUT/$R"; cp "$R"/*.gno "$OUT/$R/"; rm -f "$OUT/$R"/*_test.gno
+  mkdir -p "$OUT/$R"; cp "$R"/*.gno "$OUT/$R/"; [ "${KEEP_TESTS:-0}" = 1 ] || rm -f "$OUT/$R"/*_test.gno
   printf 'module = "%s"\ngno = "0.9"\n' "$PKG" > "$OUT/$R/gnomod.toml"
   echo "   -> $R (password prompt)"
   gnokey maketx addpkg -pkgdir "$OUT/$R" -pkgpath "$PKG" -gas-fee 200000ugnot -gas-wanted 100000000 \
