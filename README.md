@@ -93,9 +93,17 @@ flowchart LR
 
 - **Wallet:** [Adena](https://adena.app) is a browser extension, so wallet features work in desktop Chrome. On phones the game runs fully without a wallet.
 - **Connect your phone (📱 button in the top bar):** phones have no Adena, so each phone gets its own key. The PC wallet signs `gnomeshop2.Link(phone)` once; after that the phone signs its own game transactions on the owner's account. A phone key **can never withdraw**, and the owner can `Unlink` at any time. The key lives in the phone browser and can be backed up to the player's own Google Drive (app data folder), encrypted with a PIN (PBKDF2-SHA256 + AES-GCM), so clearing the browser does not lose it. The PC keeps showing the pairing QR until the phone is linked.
-- **Safety:** mainnet is disabled in the client. Only Onyx test GNOT is used. Test GNOT and G have **no cash value**.
+- **Safety:** the default build uses Onyx test GNOT only (no cash value). The separate mainnet build (`/mainnet`) uses real GNOT only for the weekly ranking prize, which the admin pays by hand after checking the top entries.
 - **Honesty:** the game never shows a local calculation or a failed query as an on-chain success. Every write waits until the chain confirms it.
 - **Leaderboard v2 (`riftrank`):** with *On-chain ranking run* on, the game opens the run on-chain (`StartRun`) at launch. `Submit` is rejected if the claimed survival time is longer than the real chain time (+30 s) or the kill count is impossible. It is not full anti-cheat (the client still reports the score), but it blocks the easy fakes. If `riftrank` is not deployed, the game falls back to v1 `gnomerank`.
+
+## Known limits (honest notes)
+
+- **Mainnet realm pages still say "Onyx testnet · no prizes".** The mainnet realms are the testnet code deployed unchanged, and deployed Gno code cannot be edited. The weekly prize is not run by a realm: `api/weekly.js` reads each `riftrank3.Submit` transaction from mainnet and the admin pays the top 10 from the admin's own wallet.
+- **Replays are checked in the browser, not on chain.** `riftreplay` checks that the replay carries the day's seed, that the run was opened on chain and that the claimed time fits real chain time. Re-running the replay tick by tick happens in the game (**Check** button), where anyone can do it.
+- **Boss clear time.** The deployed `riftrank3` / `riftreplay` only check `boss <= survival time`. The weekly ranking server already rejects a boss time under 13:00 (780 s, when the boss first appears).
+- **Fixes after judging.** Deployed Gno code cannot be edited, so the next versions are ready in this repo with tests: [`realms/riftrank4`](realms/riftrank4) and [`realms/riftreplay2`](realms/riftreplay2) check the boss time floor on chain and use network-neutral page text. They will be deployed and the game switched to them **after judging** (the weekly ranking that ends 2026-12-20 stays on `riftrank3`).
+- **Usage so far is small.** The on-chain boards hold only a few runs; the first mainnet weekly ranking ends 2026-12-20.
 
 ## Tech
 

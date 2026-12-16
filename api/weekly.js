@@ -10,6 +10,7 @@ const RPC = 'https://rpc.gno.land';
 const REALM = 'gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3';
 const PRIZES = [5, 4, 3, 2, 1.5, 1.5, 1, 1, 0.5, 0.5];
 const WEEK = 7 * 864e5, CLOSE_BEFORE = 5 * 3600e3;
+const BOSS_MIN = 780; // same as BOSS_T in index.html: the boss appears at 13:00
 
 const kvUrl = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
 const kvTok = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
@@ -130,6 +131,8 @@ module.exports = async (req, res) => {
       const at = Date.parse(blk.result.block.header.time);
       const w = weekOf(at);
       if (at >= w.closeAt) return send(res, 200, { ok: false, error: 'CLOSED', week: w.id });
+      // riftrank3 only checks boss <= sec, so a clear before the boss even appears is not a real run
+      if (+args[5] > 0 && +args[5] < BOSS_MIN) return send(res, 200, { ok: false, error: 'BOSS_TOO_EARLY', week: w.id });
       if (dry) { const [n, st, sc, k, wn, bo, mi] = args; return send(res, 200, { ok: true, dry: true, week: w.id, at, name: n, stage: +st, sec: +sc, kills: +k, win: wn === 'true', boss: +bo, mini: +mi, score: score(+sc | 0, +k | 0, +bo | 0, +mi | 0) }); }
       const ipKey = 'rift:wk:' + w.id + ':ip', ih = ipHash(req);
       await kv(['HSETNX', ipKey, ih, addr]);

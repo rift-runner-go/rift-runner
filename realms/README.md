@@ -12,6 +12,8 @@ The `.gno` files in each folder are byte-for-byte the code that is live on chain
 | `riftdrops` | [gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops) | limited community coupon drops |
 | `riftreward2` | [gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2) | capped play rewards |
 
-Each folder has its own `*_test.gno` tests. Run them inside the folder: `cd realms/<name> && gno test -v .` (41 tests in all). The mainnet packages leave the test files out to keep the storage deposit small, so the tests live only here.
+**Next versions (code and tests ready, deployed after judging):** `riftrank4` and `riftreplay2` are `riftrank3` / `riftreplay` plus an on-chain boss-time floor (a boss clear before 13:00, when the boss first appears, is rejected) and page text that no longer says "testnet".
+
+Each folder has its own `*_test.gno` tests. Run them inside the folder: `cd realms/<name> && gno test -v .` (41 tests in the six live realms, plus the next versions). The mainnet packages leave the test files out to keep the storage deposit small, so the tests live only here.
 
 Older versions that the game no longer uses are kept in [`legacy/realms`](../legacy/realms) for history only.
