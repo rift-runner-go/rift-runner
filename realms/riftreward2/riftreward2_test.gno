@@ -101,3 +101,16 @@ func TestWithdrawMinimum(t *testing.T) {
 		t.Fatal("withdraw all")
 	}
 }
+
+func TestFundAddsToPoolOnly(t *testing.T) {
+	reset()
+	if fund(0) != ErrNoFunds || fund(-5) != ErrNoFunds || pool != 0 {
+		t.Fatal("Fund with nothing sent must fail and leave the pool alone")
+	}
+	if fund(3*G) != nil || fund(2*G) != nil || pool != 5*G {
+		t.Fatalf("Fund adds up: %d", pool)
+	}
+	if earned[alice] != 0 || totalGiven != 0 {
+		t.Fatal("funding gives nobody a reward")
+	}
+}

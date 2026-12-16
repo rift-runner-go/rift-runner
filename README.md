@@ -1,6 +1,19 @@
 # Rift Runner
 
-> **Mainnet (Gno.land, passed GPAS, live since 2026-12-15, deployer `g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4`)**: [evolution](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution) · [gnomeshop2](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop2) · [riftrank3](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3) · [riftreplay](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay) · [riftdrops](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops) · [riftreward2](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2) — **two builds:** https://rift-runner-go.vercel.app/ is the Onyx testnet build (free test GNOT, default) and https://rift-runner-go.vercel.app/mainnet is the mainnet build (real GNOT). Mainnet has a **weekly ranking**: it ends every Sunday 22:00 KST, entries close 5 hours earlier, one wallet per IP, and the top 10 share 20 GNOT, paid after the count (each entry is checked against its on-chain `riftrank3.Submit` transaction by `api/weekly.js`). Mirror: add `?net=main` for mainnet.
+> **Mainnet flagship realm: [`riftreplay` — replay-verified Ranked Rift](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay)** (Gno.land mainnet, passed GPAS, live since 2026-12-15, deployer `g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4`). Six realms, about 2,100 lines of Gno, 41 unit tests:
+>
+> | Mainnet realm | What it does | Tests |
+> |---|---|---|
+> | [`riftreplay`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay) | Daily seed made on-chain; `StartRun` → `SubmitRanked` stores the score with its full input replay, checked against chain time; best per wallet per day | 8 |
+> | [`riftrank3`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3) | Weekly-ranking board: run opened on-chain, result checked against chain time, only the best run per wallet is kept (boss time > survival > kills) | 8 |
+> | [`riftdrops`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops) | Community coupon drops: admin-set supply cap, one coupon per address / per verified person, G with no withdraw function | 5 |
+> | [`riftreward2`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2) | Play rewards from a funded pool (`Fund`), capped by chain time, per run, per wallet per week and per weekly pool | 7 |
+> | [`gnomeshop2`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop2) | Account shop: deposit / buy / revive, daily attendance, locked rewards that never unlock to cash, wallet saves, phone-key link | 11 |
+> | [`evolution`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution) | Weapon evolution rule (pure function, no state) | 2 |
+>
+> **Tests:** each realm folder has its `*_test.gno` files. The deploy script leaves test files out of the on-chain package to keep the storage deposit small, so gno.land shows only the code — the tests are here on GitHub. Run them: `cd realms/riftreplay && gno test -v .` (same for each folder; `realms/deploy-mainnet.sh` refuses to deploy unless all of them pass).
+>
+> **Two builds:** https://rift-runner-go.vercel.app/ is the Onyx testnet build (free test GNOT, default) and https://rift-runner-go.vercel.app/mainnet is the mainnet build (real GNOT). Mainnet has a **weekly ranking**: it ends every Sunday 22:00 KST, entries close 5 hours earlier, one wallet per IP, and the top 10 share 20 GNOT, paid after the count (each entry is checked against its on-chain `riftrank3.Submit` transaction by `api/weekly.js`). Mirror: add `?net=main` for mainnet.
 >
 > **Deployment (Gno.land Onyx testnet, deployer `g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4`)**: [evolution](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/evolution) · [gnomeshop2](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop2) · [riftrank3](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank3) · [riftreplay](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay) · [riftdrops](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftdrops) · [riftreward2](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreward2) — source in [`realms/`](realms/).
 
@@ -27,7 +40,7 @@ Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks).
 > - **Phone-friendly update (Dec 10, from real iPhone/Android feedback)** — lighter on battery and heat (battle capped at 60 fps, the home screen barely redraws, glow animations and blur effects off on phones, lower starting resolution), no more flickering text or jumping layout on the home screen, hull cards that no longer get cut off, a clear 3-way auto-upgrade choice (always ask / every 30 s / always auto) that never loops on the "replace gear" window, beacon guidance paused during commander duels, a faster 2nd drone and a 3rd drone that splits in three, and the race / Tetris / meteor field now come in a random order each run (ranked runs keep one fixed order).
 > - **One-click game wallet** — create a 12-word wallet in the browser in one tap (or install Adena); phone keys can sign for a PC wallet.
 > - **Also on-chain:** free evolution rules (`evolution`), account shop + wallet saves with locked rewards (`gnomeshop2`), capped rewards (`riftreward2`), leaderboard (`riftrank3`). Onyx testnet, no cash value.
-> - **Where to look:** [`/realms`](./realms) (each with `gno test`), the **⛓ On-chain** tab in the game, demo video above.
+> - **Where to look:** [`/realms`](./realms) (41 `gno test` unit tests, kept on GitHub — mainnet packages leave test files out), the **⛓ On-chain** tab in the game, demo video above.
 
 ## What the game is
 
