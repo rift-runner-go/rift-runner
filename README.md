@@ -102,6 +102,8 @@ flowchart LR
 - **The score is still produced by the game client.** The chain cannot run the game. v2 binds each score to its full replay and makes disputes public and time-boxed; it does not make cheating impossible. Kill counts are capped by a rate per second of real chain time, not by a per-phase table yet.
 - **Admin role.** The admin can only `Void` (inside the window, with a public reason). The admin cannot change scores, move the weekly prize, or stop `Payout`.
 - **The game switches to v2 by itself.** On mainnet it checks that `riftrank4` / `riftreplay2` / `gnomeshop3` answer and uses them; if they do not answer it falls back to `riftrank3` / `riftreplay` / `gnomeshop2`. The first weekly ranking (ends 2026-12-20) already runs on v2, and `api/weekly.js` still accepts `riftrank3` entries.
+- **Unclaimed prize share rolls over.** If fewer than ten players qualify in a week, the unclaimed share is not lost: it rolls into the prize of the week in progress.
+- **Fix planned after judging.** `riftrank5` will add a test that a failed transfer leaves no payout record. We expect the chain to revert the whole transaction, but we have not tested that yet.
 - **Usage so far is small.** The first mainnet weekly ranking ends 2026-12-20; a ModuDAO community event on mainnet comes next.
 
 ## Tech
