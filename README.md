@@ -1,6 +1,6 @@
 # Rift Runner
 
-> **v2 realms (2026-12-17, after the judges' review):** [`riftrank4`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank4) · [`riftreplay2`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay2) · [`gnomeshop3`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop3) (deployer `g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4`; these pages work once the mainnet deploy passes GPAS review). Source and tests are deployed together, so gno.land shows the `*_test.gno` files too.
+> **v2 realms (live on mainnet since 2026-12-16 UTC, passed GPAS):** [`riftrank4`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank4) · [`riftreplay2`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftreplay2) · [`gnomeshop3`](https://gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop3) (deployer `g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4`). Source and tests are deployed together, so gno.land shows the `*_test.gno` files too.
 >
 > | Realm | What it does | Tests |
 > |---|---|---|
@@ -101,7 +101,7 @@ flowchart LR
 
 - **The score is still produced by the game client.** The chain cannot run the game. v2 binds each score to its full replay and makes disputes public and time-boxed; it does not make cheating impossible. Kill counts are capped by a rate per second of real chain time, not by a per-phase table yet.
 - **Admin role.** The admin can only `Void` (inside the window, with a public reason). The admin cannot change scores, move the weekly prize, or stop `Payout`.
-- **v2 waits for GPAS review.** Until the v2 realms are approved, the game keeps using `riftrank3` / `riftreplay` / `gnomeshop2` and switches by itself when v2 answers.
+- **The game switches to v2 by itself.** On mainnet it checks that `riftrank4` / `riftreplay2` / `gnomeshop3` answer and uses them; if they do not answer it falls back to `riftrank3` / `riftreplay` / `gnomeshop2`. The first weekly ranking (ends 2026-12-20) already runs on v2, and `api/weekly.js` still accepts `riftrank3` entries.
 - **Usage so far is small.** The first mainnet weekly ranking ends 2026-12-20; a ModuDAO community event on mainnet comes next.
 
 ## Tech
